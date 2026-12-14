@@ -7,6 +7,8 @@ Transport and logistics tycoon games. Every game is a single self-contained `ind
 | Folder | Game | Mode |
 | --- | --- | --- |
 | [`/`](index.html) | Freightworks landing page | Links to every game |
+| [`jetstream/`](jetstream/) | Jetstream Airline Tycoon · Live clock | Air, real-time |
+| [`jetstream-weekly/`](jetstream-weekly/) | Jetstream · Weekly | Air, week by week |
 | [`freight-tycoon/`](freight-tycoon/) | Mile Marker Freight Tycoon | Trucking |
 | [`rail-tycoon/`](rail-tycoon/) | Railhead Freight Tycoon | Rail |
 | [`shipping-tycoon/`](shipping-tycoon/) | Deep Draft Freight Tycoon | Ocean shipping |
@@ -18,7 +20,7 @@ Transport and logistics tycoon games. Every game is a single self-contained `ind
 
 The live-clock editions run on a game clock from January 1 with pause, 1×, 10× and 60× speeds (Jetstream's method) instead of one turn per week. Every midnight the day settles at a seventh of the weekly rate; contracts, the market and events turn over every 7 days. Saves are kept separately from the weekly editions.
 
-Jetstream (air) lives in its own repo, [`jetstream-`](https://github.com/tenstp10-maker/jetstream-).
+Every game page links to its other edition (weekly or live clock) and back to the landing page. The live Jetstream copied here is the latest from its own repo, [`jetstream-`](https://github.com/tenstp10-maker/jetstream-).
 
 ## Documents
 
