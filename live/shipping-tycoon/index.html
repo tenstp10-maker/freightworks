@@ -1,0 +1,828 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Deep Draft Freight Tycoon · Live clock</title>
+<meta name="claude:search" content="A real-time, live-clock ocean shipping tycoon game where you run a shipping line out of a home port. Charter feeder ships, container ships and bulk carriers, hire captains from a crew market whose pay moves with freight conditions, put vessels on container and bulk trade lanes, set fleet speed against bunker fuel prices, book spot voyages from a cargo board and win shipper contracts. Drawn as a sea chart with ships sailing lanes out of the home port. The clock starts on January 1 and runs with pause, 1x, 10x and 60x speeds.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday tycoon swagger: a shipping line you run one week at a time
+   IDEA the same dispatcher's board as Mile Marker, moved to the harbor office: deep-water navy, buoy yellow, signal orange for action and trouble
+   PICTURE the home port with trade lanes fanning out to far harbors, ships sailing each lane
+   TYPE Barlow Condensed for labels and figures, Barlow for text
+   LAYOUT laptop: stats strip, chart left with harbor desk right, wire and margins beneath; phone: stats, chart, sticky advance bar, desk */
+:root{color-scheme:dark;--bg:#0e1924;--bg2:#142332;--card:#1c3043;--line:#3a5670;--ink:#eef3f6;--mute:#a7bccc;--red:#ff7a1a;--bad:#ff5b5b;--ok:#5fd39a;--yel:#ffd23f;--feeder:#7cc4ff;--boxs:#ffd23f;--handy:#5fd3c4;--cape:#c9a2ff;--off:#ffab5e}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.5 Barlow,system-ui,sans-serif;overflow-x:clip}
+button,select,input{font:inherit;color:inherit}
+h1,h2,h3{font-family:"Barlow Condensed",Barlow,sans-serif;line-height:1.05;letter-spacing:-.01em;margin:0}
+.top{display:flex;flex-wrap:wrap;align-items:center;gap:12px 20px;padding:14px max(2.5vw,16px);background:var(--bg2);border-bottom:2px dashed var(--yel)}
+.brand{display:flex;align-items:center;gap:10px;margin-right:auto}
+.brand h1{font-size:32px}
+.brand small{display:block;color:var(--mute);font-size:14px}
+.stats{display:flex;flex-wrap:wrap;gap:8px 22px}
+.stat b{display:block;font:700 24px/1.1 "Barlow Condensed",sans-serif;white-space:nowrap;font-variant-numeric:tabular-nums}
+.stat span{font-size:13px;color:var(--mute)}
+.adv{display:flex;gap:8px}
+.btn{min-height:44px;padding:8px 16px;border-radius:10px;border:1.5px solid var(--line);background:var(--card);cursor:pointer;font-weight:600}
+.btn:hover{border-color:var(--ink)}
+.btn:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--yel);outline-offset:2px}
+.btn.go{background:var(--red);border-color:var(--red);color:#1b1205}
+.btn.sm{min-height:36px;padding:4px 12px;font-size:14px}
+.btn.warn{border-color:var(--bad);color:var(--bad)}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.main{display:grid;grid-template-columns:minmax(0,1.45fr) minmax(0,1fr);gap:18px;padding:18px max(2.5vw,16px)}
+.fig{position:relative;height:500px;border-radius:16px;background:var(--bg2);border:1.5px solid var(--line);overflow:hidden}
+.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+.legend{font-size:13px;color:var(--mute);margin:8px 2px 0}
+.desk{background:var(--bg2);border:1.5px solid var(--line);border-radius:16px;display:flex;flex-direction:column;max-height:calc(500px + 30px)}
+.pane{padding:16px;overflow-y:auto}
+.pane h3{font-size:22px;margin:4px 0 8px}
+.pane h4{margin:18px 0 6px;font:700 18px "Barlow Condensed",sans-serif}
+.pane p{margin:6px 0;color:var(--mute);font-size:15px}
+.pane p b,.pane td b,.unit b{color:var(--ink)}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th{text-align:left;color:var(--mute);font-weight:500;padding:6px 6px;border-bottom:1px solid var(--line)}
+td{padding:6px 6px;border-bottom:1px solid color-mix(in srgb,var(--line) 50%,transparent)}
+.num{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+.scroll{overflow-x:auto}
+input[type=number],select{min-height:40px;padding:4px 8px;border-radius:8px;border:1.5px solid var(--line);background:var(--bg);font-size:16px}
+input[type=number]{width:7em}
+select{max-width:100%}
+label.row{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;margin:8px 0}
+label.row>span{min-width:8em;color:var(--mute);font-size:15px}
+.book{border:1.5px dashed var(--line);border-radius:12px;padding:10px 12px;margin:12px 0;background:color-mix(in srgb,var(--card) 60%,transparent)}
+.book p{font-size:14px}
+.book code{font-family:inherit;color:var(--ink);font-weight:600}
+.unit{border:1.5px solid var(--line);border-radius:12px;padding:10px 12px;margin:10px 0;background:var(--card);font-size:14px;color:var(--mute)}
+.unit .hd{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 10px;margin-bottom:6px}
+.unit .hd b{font:700 19px "Barlow Condensed",sans-serif}
+.unit .ctl{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;margin:6px 0}
+.unit .ctl label{display:flex;flex-direction:column;gap:2px;font-size:13px}
+.unit .acts{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.chip{display:inline-block;padding:1px 8px;border-radius:99px;font-size:13px;font-weight:600;white-space:nowrap}
+.chip.red{background:var(--bad);color:#fff}.chip.ok{background:var(--ok);color:#10241a}.chip.dim{background:var(--line)}.chip.warn{background:var(--off);color:#2a1600}
+.chip.box{background:#2b4a66;color:var(--feeder)}.chip.bulk{background:#24504b;color:var(--handy)}
+.meter{display:inline-block;width:70px;height:8px;border-radius:4px;background:var(--bg);overflow:hidden;vertical-align:middle;margin-left:4px}
+.meter i{display:block;height:100%}
+.lower{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:18px;padding:0 max(2.5vw,16px) 28px}
+.panel{background:var(--bg2);border:1.5px solid var(--line);border-radius:16px;padding:16px}
+.panel h2{font-size:24px;margin-bottom:8px}
+.feed{list-style:none;margin:0;padding:0;max-height:440px;overflow-y:auto}
+.feed li{padding:10px 0;border-bottom:1px solid var(--line)}
+.feed .wk{font:700 14px "Barlow Condensed",sans-serif;color:var(--mute);margin-right:6px}
+.feed .t{font-weight:600}
+.feed .tag-risk .t{color:var(--off)}.feed .tag-deal .t{color:var(--ok)}.feed .tag-bad .t{color:var(--bad)}
+.feed p{margin:3px 0;font-size:14px;color:var(--mute)}
+.feed .note{color:var(--ink);font-size:14px;border-left:3px solid var(--red);padding-left:8px}
+.bars .r{display:grid;grid-template-columns:9em minmax(0,1fr) 4.8em;gap:8px;align-items:center;font-size:14px;margin:6px 0}
+.bars .tr{position:relative;height:14px;background:var(--bg);border-radius:4px;overflow:hidden}
+.bars .tr i{position:absolute;top:0;bottom:0;display:block}
+.bars .tr::after{content:"";position:absolute;left:50%;top:0;bottom:0;width:1px;background:var(--line)}
+.mini{position:relative;height:170px}
+.mini>svg{position:absolute;inset:0;width:100%;height:100%}
+.modal{position:fixed;inset:0;background:#070d14cc;display:none;place-items:center;padding:16px;z-index:9}
+.modal.on{display:grid}
+.modal>div{background:var(--bg2);border:2px dashed var(--yel);border-radius:18px;max-width:560px;width:100%;padding:22px;max-height:90vh;overflow:auto}
+.modal h2{font-size:40px}
+.grade{font:700 72px/1 "Barlow Condensed",sans-serif;color:var(--red)}
+.foot{font-size:13px;color:var(--mute);padding:0 max(2.5vw,16px) 24px}
+svg text{font-family:Barlow,sans-serif;paint-order:stroke;stroke:var(--card);stroke-width:3px}
+.nav{display:flex;flex-wrap:wrap;align-items:center;gap:4px;padding:0 max(2.5vw,16px);background:var(--bg2);border-bottom:1.5px solid var(--line);position:sticky;top:0;z-index:4}
+.nav button.t{background:none;border:0;padding:12px 14px;min-height:48px;cursor:pointer;color:var(--mute);font:700 19px "Barlow Condensed",sans-serif;letter-spacing:.02em;border-bottom:3px solid transparent;display:flex;align-items:center;gap:6px}
+.nav button.t[aria-selected=true]{color:var(--ink);border-bottom-color:var(--red)}
+.nav button.t .chip{font-family:Barlow,sans-serif}
+.nav .sp{margin-left:auto}
+.page[hidden]{display:none}
+.wide{margin:18px max(2.5vw,16px) 28px}
+.wide .pane{padding:4px 2px;overflow:visible}
+.units{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,380px),1fr));gap:12px;align-items:start}
+.units .unit{margin:0}
+.depbar{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 10px}.depbar .btn.on{border-color:var(--yel);color:var(--yel)}
+.lower.one{grid-template-columns:minmax(0,1fr)}
+.spd{display:flex;flex-wrap:wrap;gap:6px}.spd .btn.on{border-color:var(--yel);color:var(--yel)}
+@media(max-width:1100px){.main{grid-template-columns:minmax(0,1fr)}.desk{max-height:none}}
+@media(max-width:760px){.lower{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){.brand h1{font-size:28px}.fig{height:540px}.adv{position:fixed;left:0;right:0;bottom:0;z-index:5;padding:10px 16px;background:var(--bg2);border-top:2px dashed var(--yel)}.adv .btn{flex:1}body{padding-bottom:70px}.stat b{font-size:20px}.bars .r{grid-template-columns:7em minmax(0,1fr) 4.4em}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+
+.clk{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.clk .when{display:flex;flex-direction:column;line-height:1.1;margin-right:4px;min-width:7.6em}
+.clk .when b{font-size:18px;font-variant-numeric:tabular-nums}.clk .when span{font-size:12px;color:var(--mute)}
+.clk .btn.on{border-color:var(--yel);color:var(--yel)}
+.clk .btn{min-width:3em}
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="brand">
+    <svg width="44" height="40" viewBox="0 0 44 40" aria-hidden="true"><path d="M2 24h40l-6 10H8z" fill="#ff7a1a"/><rect x="8" y="16" width="8" height="8" fill="#ffd23f"/><rect x="17" y="16" width="8" height="8" fill="#7cc4ff"/><rect x="12" y="9" width="8" height="7" fill="#5fd3c4"/><rect x="29" y="10" width="7" height="14" rx="1" fill="#eef3f6"/><rect x="31" y="12" width="3" height="3" fill="#0e1924"/><path d="M2 37c4-3 8 3 12 0s8 3 12 0 8 3 12 0" stroke="#7cc4ff" stroke-width="2" fill="none"/></svg>
+    <div><h1>Deep Draft Freight</h1><small id="sub">Ocean shipping freight tycoon</small></div>
+  </div>
+  <div class="stats" id="stats"></div>
+  <div class="adv clk" role="group" aria-label="Game clock"><div class="when"><b id="clkT">Jan 1 · 06:00</b><span id="clkD">Week 1</span></div><button class="btn" data-act="clk:0" aria-label="Pause">❚❚</button><button class="btn" data-act="clk:1">1×</button><button class="btn" data-act="clk:10">10×</button><button class="btn on" data-act="clk:60">60×</button></div>
+</header>
+<nav class="nav" id="nav" role="tablist" aria-label="Sections"></nav>
+<div class="page" id="pg-dash">
+<main class="main">
+  <section>
+    <div id="depmap"></div><div class="fig" id="map" aria-label="Sea chart"></div>
+    <p class="legend">Click the home port or any lane to manage it. Lane colour shows service: yellow is covered, orange is short on capacity, red is a lane with paying shippers and no ship on it.</p>
+  </section>
+  <section class="desk"><div class="pane" id="dmk"></div></section>
+</main>
+<section class="lower">
+  <div class="panel"><h2>Harbor wire</h2><ul class="feed" id="feed"></ul></div>
+  <div class="panel"><h2>Lane margins</h2><p style="color:var(--mute);font-size:14px;margin:0 0 6px">Last week's freight revenue minus charter hire, crew, captains, bunker fuel, maintenance and rolled-cargo claims on each lane. Port overhead is not included.</p><div class="bars" id="rm"></div><h2 style="margin-top:14px">Cash</h2><div class="mini" id="cashfig"></div></div>
+</section>
+<section class="lower one"><div class="panel pane" id="dledger" style="overflow:visible"></div></section>
+</div>
+<div class="page panel wide" id="pg-other" hidden><div class="pane" id="pane"></div></div>
+<p class="foot">All shipping lines, shippers, ports, ships and people are invented for the game. Progress saves in this browser.</p>
+<div class="modal" id="modal"><div id="mbody"></div></div>
+
+<script id="model">
+window.DD=(()=>{
+const R=Math.random;
+const gauss=()=>{let u=0,v=0;while(!u)u=R();while(!v)v=R();return Math.sqrt(-2*Math.log(u))*Math.cos(2*Math.PI*v)};
+const clamp=(x,a,b)=>Math.max(a,Math.min(b,x));
+const sum=a=>a.reduce((x,y)=>x+y,0);
+const bump=(w,c,s)=>Math.exp(-(((w-c)/s)**2));
+const pick=a=>a[Math.floor(R()*a.length)];
+const C={YARD:30000,PERLANE:12000,WEEKS:26,CON:13,DAYS:7,TURN:1,PORTD:{box:.35,bulk:.9},IDLEF:1.5,SEA:.8,PITCH:25000,HIRE:{Coastal:8000,Ocean:15000},
+  ROLL:{box:30,bulk:1500},UP:{berth:900000,bridge:700000,welfare:350000},WELWK:1500,MISSLOAD:25000,MOVE:60000,RELOC:5000,SPOTK:{box:18,bulk:400}};
+const SPD={eco:{l:'Slow steaming',m:.85,f:.614},std:{l:'Service speed',m:1,f:1},full:{l:'Full ahead',m:1.12,f:1.405}};
+const VT={
+  feeder:{name:'Feeder boxship',short:'Feeder',cargo:'box',cap:1000,kn:16,fuel:22,pfuel:2.5,maint:4,hire:42000,crew:12000,lic:'Coastal',setup:120000,wear:800,deep:false},
+  boxs:{name:'Container ship',short:'Boxship',cargo:'box',cap:4200,kn:19,fuel:68,pfuel:5,maint:9,hire:120000,crew:19000,lic:'Ocean',setup:320000,wear:1900,deep:true},
+  handy:{name:'Handysize bulker',short:'Handy',cargo:'bulk',cap:35,kn:13,fuel:19,pfuel:2.5,maint:4,hire:38000,crew:12000,lic:'Coastal',setup:110000,wear:1000,deep:false},
+  cape:{name:'Capesize bulker',short:'Cape',cargo:'bulk',cap:170,kn:13,fuel:42,pfuel:4,maint:8,hire:105000,crew:18000,lic:'Ocean',setup:300000,wear:2400,deep:true}};
+const UNIT={box:'TEU',bulk:'kt'};
+const CARGO={box:'Container',bulk:'Bulk'};
+const PORTS=[
+  {id:'cal',name:'Calloway Harbor',town:'Port Calloway',price:6000000,blurb:'A big mixed harbor: coastal feeders, island runs, a grain coast, a strait express and two long ocean lines.'},
+  {id:'srh',name:'Saltreach terminal',town:'Saltreach',price:5500000,blurb:'A river-mouth port: a short sound feeder, a shallow timber coast, delta bulk and a long eastern pendulum line.'},
+  {id:'kes',name:'Kestrel Sound docks',town:'Kestrel Sound',price:4500000,blurb:'A northern deep-water sound: a short island shuttle, a heavy coal line and a north express container service.'}];
+const LANES=[
+  {id:'cf',dep:'cal',price:900000,name:'Coastal Feeder',short:'Coastal',to:'Brightwater Bay',nm:620,cargo:'box',shallow:true,blurb:'Short hops to small harbors up the coast. Too shallow for deep-draft ships.'},
+  {id:'ir',dep:'cal',price:1100000,name:'Island Run',short:'Islands',to:'Port Marisol',nm:1150,cargo:'box',shallow:true,blurb:'Island harbors that boom in summer. Too shallow for deep-draft ships.'},
+  {id:'gc',dep:'cal',price:1300000,name:'Grain Coast',short:'Grain',to:'Wheatley Roads',nm:1900,cargo:'bulk',blurb:'Grain elevators and fertilizer plants down the coast. Busiest at harvest.'},
+  {id:'se',dep:'cal',price:1900000,name:'Strait Express',short:'Strait',to:'Narrows City',nm:3200,cargo:'box',blurb:'A busy container service through the strait to a big manufacturing port.'},
+  {id:'ore',dep:'cal',price:2600000,name:'Iron Ore Line',short:'Ore',to:'Redcliff Point',nm:7400,cargo:'bulk',blurb:'Long hauls from a mining port. Built for big bulkers.'},
+  {id:'ol',dep:'cal',price:3400000,name:'Ocean Line',short:'Ocean',to:'Far Harbor',nm:9800,cargo:'box',blurb:'A long transocean liner service. Big ships, big boxes, big fuel bills.'},
+  {id:'sf',dep:'srh',price:900000,name:'Sound Feeder',short:'Sound',to:'Gullwing Quay',nm:540,cargo:'box',shallow:true,blurb:'Little harbors around the sound. Too shallow for deep-draft ships.'},
+  {id:'tc',dep:'srh',price:1100000,name:'Timber Coast',short:'Timber',to:'Tall Pine Landing',nm:1600,cargo:'bulk',shallow:true,blurb:'Logging ports up a rocky coast. Shallow berths, handy bulkers only.'},
+  {id:'dl',dep:'srh',price:1500000,name:'Delta Bulk',short:'Delta',to:'Sunfield Delta',nm:2600,cargo:'bulk',blurb:'Fertilizer, sugar and grain from the river delta.'},
+  {id:'ep',dep:'srh',price:3200000,name:'Eastern Pendulum',short:'Eastern',to:'Orient Reach',nm:8600,cargo:'box',blurb:'A long container loop to the factory ports in the east.'},
+  {id:'ks',dep:'kes',price:700000,name:'Kestrel Shuttle',short:'Shuttle',to:'Skerry Isles',nm:480,cargo:'box',shallow:true,blurb:'Groceries and seafood to the outer isles. Too shallow for deep-draft ships.'},
+  {id:'nx',dep:'kes',price:2200000,name:'North Express',short:'North',to:'Polar Gate',nm:4400,cargo:'box',blurb:'A container service to the northern trade cities.'},
+  {id:'cl',dep:'kes',price:2400000,name:'Coal Line',short:'Coal',to:'Hollow Ridge',nm:5200,cargo:'bulk',blurb:'Coal for power plants, heaviest in winter. Built for big bulkers.'}];
+const KIND={
+  retail:{l:'General retail',s:w=>1+.3*bump(w,38,6)},
+  bev:{l:'Beverages',s:w=>1+.35*bump(w,26,7)},
+  paper:{l:'Paper and pulp',s:w=>1+.1*bump(w,36,8)},
+  furniture:{l:'Furniture',s:w=>1+.25*bump(w,38,6)},
+  island:{l:'Island supplies',s:w=>.85+.5*bump(w,27,6)},
+  fruit:{l:'Fruit and seafood (reefer)',s:w=>.8+.6*bump(w,25,6)},
+  machinery:{l:'Machinery',s:w=>1+.2*bump(w,15,6)},
+  electronics:{l:'Electronics',s:w=>1+.4*bump(w,38,5)-.1*bump(w,6,3)},
+  apparel:{l:'Apparel',s:w=>1+.35*bump(w,36,6)-.1*bump(w,6,3)},
+  autos:{l:'Auto parts',s:w=>1+.15*bump(w,14,6)},
+  toys:{l:'Toys',s:w=>.85+.7*bump(w,38,5)},
+  grain:{l:'Grain',s:w=>.8+.7*bump(w,40,6)},
+  fert:{l:'Fertilizer',s:w=>.9+.5*bump(w,11,5)},
+  ore:{l:'Iron ore',s:w=>1+.08*bump(w,20,10)},
+  coal:{l:'Coal',s:w=>1+.35*bump(w,2,6)+.35*bump(w,52,6)},
+  timber:{l:'Timber',s:w=>.9+.35*bump(w,22,8)}};
+// [id,name,kind,lane,base,rate,anchor]
+const SHIPPERS=[
+  ['harlow','Harlow Appliance Co.','retail','cf',420,96,1],['bayline','Bayline Beverages','bev','cf',380,94,1],['coastpaper','Coastal Paper Mills','paper','cf',300,98],['sandpiper','Sandpiper Furniture','furniture','cf',280,97],
+  ['isleprov','Isle Provisions','island','ir',420,120,1],['palmetta','Palmetta Fruit Growers','fruit','ir',520,122,1],['reefside','Reefside Builders Supply','machinery','ir',330,118],
+  ['prairie','Prairie Gold Grain','grain','gc',24,5520,1],['stoneford','Stoneford Fertilizer','fert','gc',14,5600],['millrace','Millrace Feed','grain','gc',12,5450],
+  ['brightwire','Brightwire Electronics','electronics','se',900,204,1],['loomhouse','Loomhouse Apparel','apparel','se',700,206],['northgate','Northgate Auto Parts','autos','se',600,200],['kindred','Kindred Toys','toys','se',400,210],
+  ['redcliff','Redcliff Mining','ore','ore',60,9920,1],['blackwater','Blackwater Steel','ore','ore',45,9800],
+  ['meridian','Meridian Retail Group','retail','ol',1200,482,1],['ashgrove','Ashgrove Machinery','machinery','ol',700,476],['crestline','Crestline Electronics','electronics','ol',900,490],
+  ['srbrew','Saltreach Brewing','bev','sf',450,93,1],['gullpaper','Gullwing Paper','paper','sf',380,92],['harborlight','Harborlight Home','furniture','sf',420,94,1],
+  ['tallpine','Tall Pine Timber','timber','tc',22,5280,1],['cedarbank','Cedarbank Pulp','timber','tc',12,5300],
+  ['deltafert','Delta Fertilizer Works','fert','dl',25,6080,1],['riverbend','Riverbend Grain Co-op','grain','dl',30,6000],['sunfield','Sunfield Sugar','grain','dl',15,6150],
+  ['orbit','Orbit Electronics','electronics','ep',1100,431,1],['weftline','Weftline Textiles','apparel','ep',800,428],['kestmotors','Kestrel Motors','autos','ep',700,425],
+  ['soundgro','Sound Grocers','island','ks',420,90,1],['fjordline','Fjordline Seafood','fruit','ks',380,92,1],['outerhw','Outer Isles Hardware','machinery','ks',260,91],
+  ['polar','Polar Outfitters','apparel','nx',600,255,1],['tundra','Tundra Toolworks','machinery','nx',500,252],['lumen','Lumen Electronics','electronics','nx',700,258],
+  ['hollow','Hollow Ridge Coal','coal','cl',50,8160,1],['ironhaven','Ironhaven Power','coal','cl',35,8100]];
+const FIRST=['Alex','Jordan','Sam','Priya','Luis','Kim','Andre','Nina','Omar','Grace','Tyrell','Hana','Victor','Rae','Colin','Mei','Darius','Lena','Jamal','Ines','Wes','Tara','Diego','Joy','Bo','Carmen','Eli','Fatima','Gus','Ivy','Soren','Maren','Anouk','Kofi'];
+const LAST=['Okafor','Brandt','Nguyen','Silva','Kowalski','Reyes','Fischer','Mahoney','Patel','Lindqvist','Castillo','Haddad','Morrow','Tanaka','Bishop','Varga','Quinn','Adeyemi','Holt','Serrano','Pike','Navarro','Osei','Larkin','Halvorsen','Ferreira'];
+const SHIPNAMES=['Tern','Kittiwake','Petrel','Halyard','Bosun','Fathom','Sea Lark','Corrie','Marram','Skerry','Gannet','Shearwater','Ardent','Wayfarer','Lodestar','Helmsman','Driftwood','Brine Rose','North Wind','Fair Isle','Tidecaller','Swell','Larkspur','Osprey','Cormorant','Galeforce','Harbinger','Seastack','Sound Spirit','Merrow','Saltire','Bright Haven','Long Reach','Spindrift','Keel Star','Silver Shoal'];
+const DESTS=['Port Ellery','Ashby Roads','Fenwick Quay','Granger Sound','Oldbridge','Mercer Haven','Halverton','Quarry Point','Sable Point','Tamsin Bay','Cobb Harbor','Wrenfield','Dunmore Reach','Kestrel Head'];
+const GOODS={box:['consumer electronics','furniture flat-packs','auto parts','frozen seafood','sports gear','kitchen appliances','garden tools','textiles','solar panels','bottled water'],
+  bulk:['wheat','soybeans','iron ore','coal','fertilizer','raw sugar','wood pellets','bauxite','cement clinker','road salt']};
+
+const fxOn=(g,t)=>g.fx.find(f=>f.type===t);
+const lane=id=>LANES.find(r=>r.id===id);
+const port=id=>PORTS.find(d=>d.id===id);
+const owns=(g,rid)=>g.own.includes(rid);
+const ownedLanes=g=>LANES.filter(r=>owns(g,r.id));
+const laneRate=r=>r.cargo==='box'?125+.035*r.nm:5600+.7*r.nm;
+const mkShipper=([id,name,kind,ln,base,rate0,anchor],i)=>{const rate=Math.round(laneRate(LANES.find(r=>r.id===ln))*(1+((i*7)%5-2)/100));return{id,name,kind,lane:ln,base,rate,list:rate,mult:1,signed:false,sat:70,left:0,last:null,anchor:!!anchor}};
+function migrate(g){for(const st of SHIPPERS)if(!g.ships.find(x=>x.id===st[0]))g.ships.push(mkShipper(st,SHIPPERS.indexOf(st)));g.cong=g.cong||{};for(const r of LANES)if(g.cong[r.id]==null)g.cong[r.id]=1;return g}
+function buyPort(g,id){const D=port(id);if(!D||g.deps.includes(id)||g.cash<D.price)return false;book(g,'prop',D.price);g.deps.push(id);
+  log(g,'deal',`Bought ${D.name}`,`${money0(D.price)} for the terminal at ${D.town}, plus ${money0(C.YARD)}/wk overhead and ${money0(C.PERLANE)}/wk for each lane you run there. Buy a lane there to get anchor shippers, then charter ships and hire captains for it.`,'Each home port runs its own fleet and captains. Ships only sail lanes out of the port they are based at.');return true}
+function buyLane(g,rid){const r=lane(rid);if(!r||owns(g,rid)||!g.deps.includes(r.dep)||g.cash<r.price)return false;book(g,'prop',r.price);g.own.push(rid);
+  const an=g.ships.filter(x=>x.lane===rid&&x.anchor);for(const x of an){x.signed=true;x.sat=75;x.left=C.CON;x.rate=x.list}
+  log(g,'deal',`Opened ${r.name}`,`Berth rights cost ${money0(r.price)}. ${an.map(x=>x.name).join(' and ')} signed on as anchor shippers, about ${fmtU(sum(an.map(x=>shipMean(x,g.week))),r.cargo)} a week. Put a ${CARGO[r.cargo].toLowerCase()} ship on it before their cargo gets rolled.`,'The rest of the lane\'s shippers are prospects you can pitch or win by offer.');return true}
+function depFixed(g,id){return C.YARD+C.PERLANE*g.own.filter(r=>lane(r).dep===id).length}
+const money0=n=>'$'+Math.round(n).toLocaleString('en-US');
+const fmtU=(n,cargo)=>Math.round(n).toLocaleString('en-US')+' '+UNIT[cargo];
+let K=1;
+function book1(g,f,a){const k=K;K=1;book(g,f,a);K=k}
+function book(g,f,a){a*=K;g.cur[f]=(g.cur[f]||0)+a;g.ytd[f]=(g.ytd[f]||0)+a;g.cash-=a}
+function earn(g,f,a){a*=K;g.cur[f]=(g.cur[f]||0)+a;g.ytd[f]=(g.ytd[f]||0)+a;g.cash+=a}
+function log(g,tag,title,text,note,extra){g.feed.unshift(Object.assign({id:g.nid++,w:g.week,t:g.t,tag,title,text,note},extra||{}));g.feed.length=Math.min(g.feed.length,70)}
+
+function wageMkt(g,lic){return lic==='Ocean'?5400*g.mkt.lab:3300*(.4+.6*g.mkt.lab)}
+function spotIdx(g){return 1000*g.mkt.s}
+function bunker(g){return g.mkt.bunker}
+const cal=w=>((w-1)%52+52)%52+1; // live clock: game week n is calendar week n from Jan 1
+const endW=g=>g.end||C.WEEKS;
+function shipMean(s,w){return s.base*s.mult*KIND[s.kind].s(cal(w))}
+function signedOn(g,rid){return g.ships.filter(s=>s.lane===rid&&s.signed)}
+function laneNm(g,r){return r.nm*(fxOn(g,'canal')&&r.nm>=6000?1.3:1)}
+function cong(g,r){const st=g.fx.find(f=>f.type==='strike'&&f.lane===r.id);return (g.cong[r.id]||1)*(st?2.5:1)}
+function voy(g,r,type){const T=VT[type],sp=T.kn*SPD[g.pol.spd].m*(fxOn(g,'storm')?(g.up.bridge?.9:.8):1);
+  const sea=laneNm(g,r)/(sp*24),port=Math.max(1,signedOn(g,r.id).length)*C.PORTD[T.cargo]*(g.up.berth?.75:1)*cong(g,r)+C.TURN;return{sea,port,tot:sea+port}}
+function canSail(c,v){return VT[v.type].lic!=='Ocean'||c.lic==='Ocean'}
+function canRun(v,r){const T=VT[v.type];return T.cargo===r.cargo&&!(r.shallow&&T.deep)}
+function capOf(g,v){return v.captain?g.capt.find(d=>d.id===v.captain):null}
+function spotD(g,v){return sum(g.spot.filter(L=>L.veh===v.id).map(L=>L.days))}
+function capEst(g,r){return sum(g.veh.filter(v=>v.lane===r.id&&capOf(g,v)&&v.down<=0&&!v.shop&&canRun(v,r)).map(v=>Math.max(0,C.DAYS-spotD(g,v))/voy(g,r,v.type).tot*VT[v.type].cap))}
+function demEst(g,r){return sum(signedOn(g,r.id).map(s=>shipMean(s,g.week)))}
+function freeEst(g,v){const r=v.lane&&lane(v.lane);let used=spotD(g,v);
+  if(r&&canRun(v,r)){const vs=g.veh.filter(x=>x.lane===r.id&&capOf(g,x)&&x.down<=0&&canRun(x,r)),tot=sum(vs.map(x=>VT[x.type].cap*C.DAYS/voy(g,r,x.type).tot))||1;
+    const share=demEst(g,r)*(VT[v.type].cap*C.DAYS/voy(g,r,v.type).tot)/tot;used+=Math.min(Math.max(0,C.DAYS-used),share/VT[v.type].cap*voy(g,r,v.type).tot)}
+  return Math.max(0,C.DAYS-used)}
+function mkCaptain(g,lic){const exp=Math.round(5+R()**1.5*25),mk=wageMkt(g,lic);
+  return{id:g.nid++,name:pick(FIRST)+' '+pick(LAST),lic,exp,sea:Math.round(clamp(55+exp*1.2+gauss()*10,30,98)),ask:Math.round(mk*(.92+exp*.004+R()*.08)/25)*25}}
+function mkLoad(g){const t=R(),s=g.mkt.s;let L;
+  if(t<.3)L={cargo:'box',kind:'Feeder relay',qty:Math.round((400+R()*600)/50)*50,days:2+Math.floor(R()*3)};
+  else if(t<.5)L={cargo:'box',kind:'Liner overflow',qty:Math.round((1800+R()*2300)/100)*100,days:4+Math.floor(R()*4)};
+  else if(t<.8)L={cargo:'bulk',kind:'Part cargo',qty:Math.round(18+R()*17),days:3+Math.floor(R()*4)};
+  else L={cargo:'bulk',kind:'Full cargo',qty:Math.round((90+R()*75)/5)*5,days:5+Math.floor(R()*3)};
+  L.pay=Math.round(L.days*L.qty*C.SPOTK[L.cargo]*s*(.9+R()*.2)/1000)*1000;L.id=g.nid++;L.to=pick(DESTS);L.goods=pick(GOODS[L.cargo]);return L}
+function fuelT(g,v){const T=VT[v.type];return (v.sea*T.fuel*SPD[g.pol.spd].f+Math.max(0,v.days-v.sea)*T.pfuel+Math.max(0,C.DAYS-v.days)*C.IDLEF)*(g.up.bridge?.94:1)}
+
+function step(g,quiet,f=1,end=true){K=f;try{
+  const w=g.week,P=x=>1-Math.pow(1-Math.min(1,x),f);
+  g.cur=Object.assign({w,rev:0,spot:0,dem:0,del:0,byR:{},quits:0},g.cur||{});
+  const c=g.cur;
+  for(const v of g.veh){v.days=0;v.sea=0;v.nm=0;v.voy=0;v.moved=0;v.broke=false;const d=capOf(g,v);
+    if(v.shop){v.shop=false;book1(g,'maint',Math.round((100-v.cond)*VT[v.type].hire/12+20000));v.cond=96;v.down=Math.max(v.down,1)}
+    v.avail=v.down<=1e-6&&d?C.DAYS:0;
+    if(v.avail>0&&(v.lane||g.spot.some(L=>L.veh===v.id))){const p=((100-v.cond)/100)**2*.5;
+      if(R()<P(p)){const cost=Math.round((60000+R()*140000)/1000)*1000;book1(g,'maint',cost);v.avail=+(v.avail*.45).toFixed(2);v.cond=Math.min(100,v.cond+12);v.broke=true;if(f<1)v.down=Math.max(v.down,.35);
+        if(!quiet)log(g,'bad',`${v.unit}: engine failure`,`Towage and repairs cost ${money0(cost)} and ${f<1?'a few days':'most of the week'}.`,'Breakdown risk climbs fast as condition drops. A planned drydock costs less than a failure at sea and a lane with no ship.')}}}
+  // spot voyages sail first: a booked voyage starts at the next midnight and is paid over the following 7 days
+  for(const L of g.spot){const v=g.veh.find(x=>x.id===L.veh);
+    if(!L.go){if(v&&v.avail-v.days>=L.days&&VT[v.type].cargo===L.cargo&&VT[v.type].cap>=L.qty){L.go=1;L.d=0}
+      else{L.dead=1;book1(g,'charge',C.MISSLOAD);g.rep=Math.max(0,g.rep-2);if(!quiet)log(g,'bad','Spot voyage missed',`${v?v.unit:'The ship'} could not lift the ${L.goods} cargo to ${L.to}. The charterer billed a ${money0(C.MISSLOAD)} dead-freight claim.`,'Spot voyages take days from the same week as the lane. Check free days before booking.');continue}}
+    if(v){const u=Math.min(L.days,Math.max(0,v.avail-v.days));v.days+=u;v.sea+=u*C.SEA;v.nm+=u*C.SEA*24*VT[v.type].kn*SPD[g.pol.spd].m}
+    earn(g,'spot',L.pay);L.d+=f;if(L.d>=1-1e-6){L.dead=1;c.spotN=(c.spotN||0)+1}}
+  g.spot=g.spot.filter(L=>!L.dead);
+  // lanes
+  for(const r of ownedLanes(g)){const ss=signedOn(g,r.id),b={dem:0,del:0,cap:0,rev:0,cost:0,voy:0};
+    const ds=ss.map(s=>Math.max(0,shipMean(s,w)*Math.exp(gauss()*.12-.0072)));
+    b.dem=sum(ds);let rem=b.dem;
+    const vs=g.veh.filter(v=>v.lane===r.id&&v.avail>0&&canRun(v,r)).sort((a,z)=>VT[z.type].cap-VT[a.type].cap);
+    for(const v of vs){const T=VT[v.type],V=voy(g,r,v.type),free=Math.max(0,v.avail-v.days),cap=T.cap*free/V.tot;b.cap+=cap;
+      const take=Math.min(rem,cap);if(take<=0)continue;rem-=take;const n=take/T.cap;v.voy+=n;v.days+=n*V.tot;v.sea+=n*V.sea;v.nm+=n*laneNm(g,r);b.voy+=n;v.moved+=take}
+    b.del=b.dem-rem;const fl=b.dem?b.del/b.dem:1;
+    ss.forEach((s,i)=>{const dl=ds[i]*fl,rv=dl*s.rate,miss=ds[i]-dl;earn(g,'rev',rv);b.rev+=rv;
+      if(miss>0){book(g,'charge',miss*C.ROLL[r.cargo]);b.cost+=miss*C.ROLL[r.cargo]}
+      s.last={dem:ds[i],del:dl};s.sat=clamp(s.sat+(fl>=.98?2.5:clamp((fl-.95)*70,-12,1))*f,0,100)});
+    const a=c.byR[r.id]=c.byR[r.id]||{dem:0,del:0,cap:0,rev:0,cost:0,voy:0};for(const k of ['dem','del','cap','voy'])a[k]+=b[k]*f;a.rev+=b.rev*f;a.cost+=b.cost*f;a.fill=a.dem?a.del/a.dem:1;
+    c.dem+=b.dem*f*(r.cargo==='box'?1:40);c.del+=b.del*f*(r.cargo==='box'?1:40)}
+  // ships: running costs, wear, casualties
+  for(const v of g.veh){const T=VT[v.type],d=capOf(g,v);
+    const fuel=fuelT(g,v)*bunker(g),mt=v.nm*T.maint*(1+(100-v.cond)/100);
+    book(g,'fuel',fuel);book(g,'maint',mt);book(g,'hire',T.hire);book(g,'crew',T.crew);
+    v.cond=Math.max(5,v.cond-v.nm/T.wear*f);
+    const A=v.acc=v.acc||{nm:0,voy:0,days:0,moved:0,cost:0,broke:false,fuelT:0};
+    A.nm+=v.nm*f;A.voy+=v.voy*f;A.days+=v.days*f;A.moved+=v.moved*f;A.cost+=(fuel+mt+T.hire+T.crew)*f;A.broke=A.broke||v.broke;A.fuelT+=fuelT(g,v)*f;
+    if(v.lane&&c.byR[v.lane])c.byR[v.lane].cost+=(fuel+mt+T.hire+T.crew)*f;
+    if(v.down>0)v.down=Math.max(0,+(v.down-f).toFixed(4));
+    if(d&&v.nm>0){const p=v.nm/1000*.0025*(115-d.sea)/50*(g.up.bridge?.5:1);
+      if(R()<P(p)){const cost=Math.round((150000+R()*450000)/1000)*1000,what=pick(['ran aground leaving','collided with a fishing boat near','had a cargo fire off','lost containers in heavy weather near']);book1(g,'acc',cost);v.down=2;d.morale=Math.max(0,d.morale-10);
+        for(const s of signedOn(g,v.lane||''))s.sat=Math.max(0,s.sat-4);
+        if(!quiet)log(g,'bad',`Casualty: ${v.unit}`,`The ship ${what} ${v.lane?lane(v.lane).to:pick(DESTS)}. Nobody was hurt, but salvage, claims and the deductible cost ${money0(cost)} and she is out for 2 weeks.`,'Casualty risk scales with sea miles and falls with the captain\'s seamanship. The bridge and weather-routing suite halves it.')}}}
+  // captains: pay, morale, quits
+  for(const d of g.capt){const mk=wageMkt(g,d.lic),v=g.veh.find(x=>x.captain===d.id);book(g,'wage',d.wage);
+    if(v&&v.lane&&c.byR[v.lane])c.byR[v.lane].cost+=d.wage*f;
+    const busy=v?v.days:0;
+    const tgt=68+(d.wage/mk-1)*300-(g.pol.spd==='full'&&busy>5?5:0)-(busy<1?6:0)+(g.up.welfare?10:0);
+    d.morale=clamp(d.morale+P(.3)*(tgt-d.morale),0,100);d.last={days:busy,pay:d.wage};d.exp+=f/52}
+  for(const d of [...g.capt]){const p=d.morale<45?(45-d.morale)/80:.003;
+    if(R()<P(p)){g.capt=g.capt.filter(x=>x!==d);const v=g.veh.find(x=>x.captain===d.id);if(v)v.captain=null;c.quits++;g.quits=(g.quits||0)+1;
+      if(!quiet)log(g,'bad',`Captain ${d.name} quit`,`${v?v.unit+' has no captain now.':'They had no ship.'} ${d.morale<45?`Morale was ${Math.round(d.morale)}/100.`:'They took a shore job.'}`,d.morale<45?`They earned ${money0(d.wage)}/wk against a market rate of ${money0(wageMkt(g,d.lic))}. Pay below market pushes captains to rival lines.`:null)}}
+  book(g,'fixed',sum(g.deps.map(id=>depFixed(g,id))));
+  if(g.up.welfare)book(g,'welfare',C.WELWK*g.capt.length);
+  const sg=g.ships.filter(s=>s.signed);g.rep=sg.length?sum(sg.map(s=>s.sat))/sg.length:40;
+  K=1;
+  if(!end)return;
+  for(const v of g.veh){const A=v.acc||{nm:0,voy:0,days:0,moved:0,cost:0,broke:false,fuelT:0};v.last=A;v.acc=null}
+  if(!quiet)for(const o of g.offers)log(g,'info','Offer lapsed',`${o.name} booked with another line.`);
+  g.offers=[];
+  // shipper contracts
+  for(const s of g.ships){if(!s.signed)continue;s.left--;
+    if(s.sat<25){s.signed=false;if(!quiet)log(g,'bad',`${s.name} cancelled`,`They moved their cargo to another line after too many rolled shipments on ${lane(s.lane).name}.`,'Every rolled container or tonne costs a claim. Keep capacity above demand, especially before seasonal peaks.')}
+    else if(s.left<=0){
+      if(s.sat>=60){const nr=Math.round(s.rate*(.97+.06*g.mkt.s));if(!quiet)log(g,'deal',`${s.name} renewed`,`Another ${C.CON} weeks at ${money0(nr)}/${UNIT[lane(s.lane).cargo]} (was ${money0(s.rate)}).`);s.rate=nr;s.left=C.CON}
+      else if(R()<.5){s.signed=false;if(!quiet)log(g,'bad',`${s.name} did not renew`,`Satisfaction was ${Math.round(s.sat)}/100 at renewal.`)}
+      else{s.rate=Math.round(s.rate*.95);s.left=C.CON;if(!quiet)log(g,'risk',`${s.name} renewed at a discount`,`They stayed, but only at ${money0(s.rate)}/${UNIT[lane(s.lane).cargo]} after patchy service.`)}}}
+  const sg2=g.ships.filter(s=>s.signed);g.rep=sg2.length?sum(sg2.map(s=>s.sat))/sg2.length:40;
+  for(const r of ownedLanes(g))if(!c.byR[r.id])c.byR[r.id]={dem:0,del:0,cap:0,rev:0,cost:0,voy:0,fill:1};
+  const costs=['wage','crew','fuel','maint','hire','charge','acc','fixed','hirefee','welfare','pitch'].reduce((a,k)=>a+(c[k]||0),0);
+  c.costs=costs;c.profit=c.rev+c.spot-costs;c.cash=g.cash;c.rep=g.rep;c.fill=c.dem?c.del/c.dem:1;
+  g.hist.push(c);
+  if(!quiet){const short=ownedLanes(g).filter(r=>c.byR[r.id].dem>0&&c.byR[r.id].fill<.95);
+    if(short.length)log(g,'bad','Cargo rolled',short.map(r=>{const b=c.byR[r.id];return `${r.name}: ${fmtU(b.del,r.cargo)} of ${fmtU(b.dem,r.cargo)} loaded${b.cap===0?' (no ship sailing it)':''}`}).join('. ')+'.',`Rolled cargo costs ${money0(C.ROLL.box)} per TEU or ${money0(C.ROLL.bulk)} per kt in claims and lowers shipper satisfaction. Below 25 a shipper cancels.`)}
+  if(!quiet)events(g);
+  market(g);refresh(g);
+  g.cur={};
+  g.week++;if(g.week>endW(g))g.over=true;
+}finally{K=1}}
+
+function market(g){const m=g.mkt,w=cal(g.week+1);
+  let ts=1+.15*bump(w,38,6)+.05*bump(w,15,6)-.08*bump(w,6,3)-.05*bump(w,58,3);if(fxOn(g,'boom'))ts+=.28;if(fxOn(g,'slump'))ts-=.22;
+  m.s=clamp(m.s+.3*(ts-m.s)+gauss()*.03,.6,1.7);
+  const tl=1+.5*(m.s-1)+(fxOn(g,'shortage')?.12:0);m.lab=clamp(m.lab+.12*(tl-m.lab)+gauss()*.006,.8,1.45);
+  const tb=620*(fxOn(g,'bunker')?1.25:1);m.bunker=clamp(m.bunker+.2*(tb-m.bunker)+gauss()*7,420,950);
+  for(const r of LANES){const tc=1+.25*bump(w,38,6)*(r.cargo==='box'?1:.4)+(r.cargo==='bulk'?.2*bump(w,40,5):0);g.cong[r.id]=clamp((g.cong[r.id]||1)+.3*(tc-(g.cong[r.id]||1))+gauss()*.05,.85,2)}
+  g.mh.push({w,spot:spotIdx(g),bunker:m.bunker,ocean:wageMkt(g,'Ocean'),coastal:wageMkt(g,'Coastal')});if(g.mh.length>70)g.mh.shift()}
+function refresh(g){
+  g.pool=g.pool.filter(()=>R()>.35);while(g.pool.length<5)g.pool.push(mkCaptain(g,R()<.4?'Ocean':'Coastal'));
+  g.loads=[];for(let i=0;i<4;i++)g.loads.push(mkLoad(g))}
+
+function events(g){
+  for(const f of g.fx)f.weeks--;g.fx=g.fx.filter(f=>f.weeks>0);
+  const w=cal(g.week+1),stormy=w<10||w>46||(w>30&&w<42),r=R();
+  if(r<.025&&!fxOn(g,'boom')&&!fxOn(g,'slump')){g.fx.push({type:'boom',weeks:4});log(g,'risk','Freight rate boom','Shippers are scrambling for space. Spot voyage rates will climb for about 4 weeks, and captain pay follows.','A hot market is good for the cargo board and bad for payroll. Captains paid below the new market rate start looking around.')}
+  else if(r<.045&&!fxOn(g,'slump')&&!fxOn(g,'boom')){g.fx.push({type:'slump',weeks:5});log(g,'risk','Freight slump','Too many ships chasing too little cargo. Spot rates will sag for about 5 weeks.','Shipper contracts are your ballast when the spot market falls.')}
+  else if(r<.07&&!fxOn(g,'bunker')){g.fx.push({type:'bunker',weeks:4});log(g,'risk','Bunker price spike','Refinery trouble pushes marine fuel about 25% higher for 4 weeks.','Fuel burn rises with the cube of speed. Slow steaming saves the most when bunker is dear.')}
+  else if(r<(stormy?.12:.08)&&stormy&&!fxOn(g,'storm')){g.fx.push({type:'storm',weeks:1});log(g,'risk','Storm season: heavy weather next week','Ships will make 20% less speed at sea, so every voyage takes longer and capacity drops.','Slack capacity is insurance. A lane run at 100% of ship days has nothing left when voyages slow down.')}
+  else if(r<.105&&!fxOn(g,'shortage')){g.fx.push({type:'shortage',weeks:5});log(g,'risk','Officer shortage','Rival lines are raising pay to fill bridges. Captain wages will rise for about 5 weeks.','Check every captain\'s pay against the market rate on the Captains tab.')}
+  else if(r<.125&&!fxOn(g,'canal')){g.fx.push({type:'canal',weeks:3});log(g,'risk','Canal closed','A grounded ship blocks the canal. Ocean lanes over 6,000 nm sail 30% farther for about 3 weeks.','Long lanes lose capacity fastest. Short coastal lanes are untouched.')}
+  else if(r<.14){const ol=ownedLanes(g);if(ol.length){const ln=pick(ol);g.fx.push({type:'strike',lane:ln.id,weeks:2});log(g,'risk',`Dock strike at ${ln.to}`,`Port time on ${ln.name} will run 2.5× longer for about 2 weeks.`,'Lanes with many shipper calls lose the most to slow ports. Priority berth windows help.')}}
+  else if(r<.155){const bad=g.veh.filter(v=>v.cond<55);
+    if(bad.length){for(const v of bad){v.down=Math.max(v.down,1);book(g,'maint',40000)}log(g,'bad','Port state control detention',`${bad.map(v=>v.unit).join(', ')} failed inspection: $40,000 in fines and repairs each and detained next week.`,'Worn ships fail inspections and break down. Drydock them before condition drops below 55%.')}
+    else log(g,'deal','Port state control: clean sheet','Every ship passed inspection.')}
+  if(R()<.05){const s=pick(g.ships.filter(s=>s.signed));if(s){s.mult*=1.2;log(g,'deal',`${s.name} is expanding`,`They will ship about 20% more cargo from now on.`,'More demand on the same lane. Check that the lane still has spare ship days.')}}
+  if(g.mkt.lab>1.08&&R()<.12){const low=g.capt.filter(d=>d.wage<wageMkt(g,d.lic)*.97);for(const d of low)d.morale=Math.max(0,d.morale-8);
+    if(low.length)log(g,'risk','Rival line recruiting',`A competitor is calling your captains. ${low.map(d=>d.name).join(', ')} ${low.length>1?'are':'is'} paid below market and listening.`)}
+  const pros=g.ships.filter(s=>!s.signed&&owns(g,s.lane));
+  if(pros.length&&g.week<endW(g)-3&&R()<.08+g.rep/900){const s=pick(pros),rate=Math.round(s.list*(.93+R()*.12)*Math.sqrt(g.mkt.s));
+    const o={id:g.nid++,sid:s.id,name:s.name,rate,lane:s.lane};g.offers.push(o);const ln=lane(s.lane);
+    log(g,'deal',`Contract offer: ${s.name}`,`${KIND[s.kind].l} on ${ln.name}, about ${fmtU(shipMean(s,g.week),ln.cargo)} a week at ${money0(rate)}/${UNIT[ln.cargo]} for ${C.CON} weeks. Answer before next week.`,null,{offer:o.id})}
+}
+
+function bestType(g,r){const ts=Object.keys(VT).filter(k=>canRun({type:k},r)),dem=demEst(g,r);
+  const cap=k=>VT[k].cap*C.DAYS/voy(g,r,k).tot;const ok=ts.filter(k=>cap(k)>=dem*1.05).sort((a,b)=>VT[a].hire-VT[b].hire);return ok[0]||ts.sort((a,b)=>cap(b)-cap(a))[0]}
+function newGame(){
+  const home=pick(PORTS).id,cash=Math.round((2500000+R()*1500000)/50000)*50000;
+  const g={week:-11,cash,startCash:cash,rep:70,pol:{spd:'std'},up:{},fx:[],offers:[],veh:[],capt:[],pool:[],loads:[],spot:[],quits:0,
+    ships:SHIPPERS.map(mkShipper),deps:[home],own:[],cong:{},
+    mkt:{s:.9+R()*.2,lab:.95+R()*.1,bunker:560+R()*120},mh:[],hist:[],feed:[],ytd:{},cur:{},nid:1,over:false,names:[]};
+  for(const r of LANES)g.cong[r.id]=1;
+  for(let i=0;i<12;i++){market(g);g.week++}
+  g.week=1;g.ss={w:1,worth:cash};
+  // a small start: two shorter lanes at the home port
+  const rs=LANES.filter(r=>r.dep===home),small=rs.filter(r=>r.nm<4500).sort(()=>R()-.5),own=small.slice(0,2);
+  g.own=own.map(r=>r.id);
+  let won=0;for(const r of own)for(const x of g.ships.filter(y=>y.lane===r.id)){
+    if(x.anchor||R()<.5){x.signed=true;x.sat=Math.round(55+R()*30);x.left=3+Math.floor(R()*10);x.rate=Math.round(x.list*(.95+R()*.08));won++}}
+  const V=(type,ln)=>{const v={id:g.nid++,type,unit:shipName(g),cond:Math.round(58+R()*32),lane:ln,depot:home,captain:null,down:0,shop:false,last:null};g.veh.push(v);return v};
+  for(const r of own){const ts=Object.keys(VT).filter(k=>canRun({type:k},r)),cap=k=>VT[k].cap*C.DAYS/voy(g,r,k).tot,dem=demEst(g,r);
+    const sm=ts.find(k=>!VT[k].deep),need=sm?Math.max(1,Math.ceil(dem*1.02/cap(sm))):9;
+    if(need<=2)for(let i=0;i<need;i++)V(sm,r.id);else V(ts.find(k=>VT[k].deep),r.id)}
+  const openings=1+Math.floor(R()*2),nCap=Math.max(1,g.veh.length+1-openings);
+  while(g.veh.length<nCap+openings)V(own[0].cargo==='box'?'feeder':'handy',null);
+  const order=[...g.veh].sort((a,b)=>(b.lane?1:0)-(a.lane?1:0)||R()-.5);
+  for(let i=0;i<nCap;i++){const v=order[i],d=mkCaptain(g,VT[v.type].lic==='Ocean'?'Ocean':(R()<.25?'Ocean':'Coastal'));
+    const dd={id:d.id,name:d.name,lic:d.lic,exp:d.exp,sea:d.sea,wage:Math.round(wageMkt(g,d.lic)*(.88+R()*.2)/25)*25,morale:Math.round(35+R()*50),depot:home,hired:0,last:null};g.capt.push(dd);v.captain=dd.id}
+  refresh(g);
+  const D=port(home),low=g.capt.filter(d=>d.morale<50),unserved=own.filter(r=>!g.veh.some(v=>v.lane===r.id&&v.captain));
+  log(g,'info',`You start a small shipping line out of ${D.name}`,`${money0(cash)} in the bank, ${g.veh.length} chartered ship${g.veh.length>1?'s':''}, ${g.capt.length} captain${g.capt.length>1?'s':''}, and ${won} shipper contract${won>1?'s':''} on ${own.map(r=>r.name).join(' and ')}. Grow the line: win shippers, open lanes and ports, and charter ships and hire captains as the cargo comes in.`,
+    [`${openings} ship${openings>1?'s have':' has'} no captain: hire on the Captains tab.`,unserved.length?`${unserved.map(r=>r.name).join(' and ')} ${unserved.length>1?'have':'has'} paying shippers but no captain yet.`:'',low.length?`Captain ${low.map(d=>d.name).join(' and ')} ${low.length>1?'are':'is'} unhappy (morale under 50). Check pay against the market.`:''].filter(Boolean).join(' '));
+  return g;
+}
+function shipName(g){g.names=g.names||[];const used=new Set(g.veh.map(v=>v.unit));let n=SHIPNAMES.find(x=>!used.has('MV '+x));if(!n){let k=2;do{n=pick(SHIPNAMES)+' '+['II','III','IV','V','VI'][Math.min(4,k-2)];k++}while(used.has('MV '+n)&&k<9)}return 'MV '+n}
+function grade(g){
+  const ss=g.ss||{w:1,worth:g.startCash},h=g.hist.filter(x=>x.w>=ss.w),dem=sum(h.map(x=>x.dem)),fill=dem?sum(h.map(x=>x.del))/dem:1;
+  const worth=g.cash+.6*(g.ytd.capex||0)+.9*(g.ytd.prop||0),gain=worth-ss.worth,op=sum(h.map(x=>x.profit));
+  let gr='D';if(gain>=C.GA&&fill>=.97)gr='A';else if(gain>=C.GB&&fill>=.94)gr='B';else if(gain>=C.GC)gr='C';
+  return{worth,gain,fill,gr,op,season:g.season||1,from:ss.w,to:g.week-1};
+}
+C.GA=3500000;C.GB=2000000;C.GC=750000;
+function extend(g){const s=grade(g);g.seasons=(g.seasons||[]).concat([s]);g.ss={w:g.week,worth:s.worth};g.end=endW(g)+C.WEEKS;g.season=(g.season||1)+1;g.over=false;
+  log(g,'info',`Season ${g.season} begins`,`Your line, cash, fleet, captains and contracts carry over. Play on to week ${g.end} for another season grade.`,'Each season is graded on the net worth you add during it and that season\'s loaded-on-time rate, so a strong first season does not carry the second.')}
+return{depFixed,extend,endW,PORTS,port,owns,ownedLanes,migrate,buyPort,buyLane,C,VT,SPD,UNIT,CARGO,LANES,KIND,newGame,step,book,earn,log,sum,fxOn,wageMkt,spotIdx,bunker,shipMean,signedOn,voy,laneNm,cong,canSail,canRun,capOf,spotD,capEst,demEst,freeEst,mkCaptain,grade,lane,shipName,fmtU,fuelT,bestType};
+})();
+</script>
+
+<script>
+{
+const W=window.DD,{C,VT,SPD,UNIT,CARGO,LANES,KIND}=W;
+const $=s=>document.querySelector(s);
+const fmt=n=>Math.round(n).toLocaleString('en-US');
+const money=n=>(n<0?'−$':'$')+Math.abs(Math.round(n)).toLocaleString('en-US');
+const kmoney=n=>Math.abs(n)>=1e6?(n<0?'−$':'$')+(Math.abs(n)/1e6).toFixed(2)+'M':Math.abs(n)>=1e4?(n<0?'−$':'$')+Math.round(Math.abs(n)/1000)+'k':money(n);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const KEY='deepdraft-live-v1';
+let g,tab='dash',confirm=null,dep='cal';
+const homeDep=()=>{dep=g.deps[0]};
+const depVeh=()=>g.veh.filter(v=>v.depot===dep);
+const depCapt=()=>g.capt.filter(d=>d.depot===dep);
+const depLanes=()=>LANES.filter(r=>r.dep===dep);
+const depName=id=>W.port(id).name;
+const U=r=>UNIT[r.cargo];
+const fu=(n,r)=>W.fmtU(n,r.cargo);
+function depBar(){if(g.deps.length<2)return '';return `<div class="depbar" role="group" aria-label="Home port">${g.deps.map(id=>`<button class="btn sm${id===dep?' on':''}" data-act="dep:${id}">${esc(depName(id))}</button>`).join('')}</div>`}
+const lastH=()=>g.hist[g.hist.length-1]||{};
+const hy=()=>g.hist.filter(x=>x.w>=1);
+const COL={feeder:'var(--feeder)',boxs:'var(--boxs)',handy:'var(--handy)',cape:'var(--cape)'};
+const vehBy=id=>g.veh.find(v=>v.id===id);
+const captBy=id=>g.capt.find(d=>d.id===id);
+const satChip=s=>`<span class="chip ${s>=70?'ok':s>=45?'warn':'red'}">${Math.round(s)}</span>`;
+const condCol=c=>c>=70?'var(--ok)':c>=55?'var(--off)':'var(--bad)';
+const meter=(f,col)=>`<span class="meter"><i style="width:${Math.max(0,Math.min(1,f))*100}%;background:${col}"></i></span>`;
+const cargoChip=k=>`<span class="chip ${k}">${CARGO[k]}</span>`;
+
+function save(){try{localStorage.setItem(KEY,JSON.stringify(g))}catch(e){}}
+function start(data){if(!clockOn){clockOn=true;requestAnimationFrame(frame)}
+  g=data&&data.week?data:null;
+  if(!g){try{const s=localStorage.getItem(KEY);if(s)g=JSON.parse(s)}catch(e){g=null}}
+  if(!g||!g.pol||!g.veh)g=W.newGame();W.migrate(g);homeDep();
+  window.claude?.hot?.snapshot?.(()=>g);
+  renderAll();
+}
+
+function stats(){stats0();statsLive()}
+function stats0(){
+  const h=lastH(),y=hy(),dem=W.sum(y.map(x=>x.dem)),fill=dem?W.sum(y.map(x=>x.del))/dem:null;
+  const wk=Math.min(g.week,W.endW(g));
+  const season=['Winter','Winter','Spring','Spring','Spring','Summer','Summer','Summer','Peak season','Peak season','Fall','Fall','Winter'][Math.floor(((2*wk-2)%52)/4.34)]||'';
+  $('#sub').textContent=`${g.season>1?`Season ${g.season} · `:''}Week ${wk} of ${W.endW(g)} · ${season}`;
+  $('#stats').innerHTML=[['Cash',kmoney(g.cash)],['Profit last week',y.length?kmoney(h.profit||0):'—'],['Profit to date',kmoney(W.sum(y.map(x=>x.profit)))],['Loaded on time',fill==null?'—':(fill*100).toFixed(1)+'%'],['Reputation',Math.round(g.rep)+'/100']]
+    .map(([a,b])=>`<div class="stat"><b>${b}</b><span>${a}</span></div>`).join('');
+  document.querySelectorAll('[data-act=next],[data-act=next4]').forEach(b=>b.disabled=g.over);
+  if(g.over&&!document.getElementById('reopen'))$('.adv').insertAdjacentHTML('beforeend','<button class="btn go" id="reopen" data-act="review">Season review</button>');if(!g.over)document.getElementById('reopen')?.remove();
+}
+
+/* ---------- sea chart ---------- */
+const map=$('#map');
+function laneState(r){const dem=W.demEst(g,r),cap=W.capEst(g,r);return{dem,cap,st:dem<=0?'none':cap<=0?'none-cap':cap<dem*1.02?'short':'ok'}}
+function drawMap(){
+  const Wd=map.clientWidth,H=map.clientHeight;if(!Wd)return;
+  const vert=Wd<560,pad=12,h=lastH(),pos={},RS=depLanes(),nl=Math.ceil(RS.length/2),left=RS.slice(0,nl).map(r=>r.id),right=RS.slice(nl).map(r=>r.id);
+  const FY=k=>[[.5],[.27,.73],[.17,.5,.83]][k-1]||[];
+  if(!vert){const rw=Math.min(222,Wd*.3),dw=Math.min(200,Wd*.27);
+    left.forEach((id,i)=>pos[id]={x:pad,y:H*FY(left.length)[i]-62,w:rw,h:124});
+    right.forEach((id,i)=>pos[id]={x:Wd-pad-rw,y:H*FY(right.length)[i]-62,w:rw,h:124});
+    pos.depot={x:Wd/2-dw/2,y:H/2-92,w:dw,h:184};
+  }else{const cw=(Wd-pad*4)/3;
+    left.forEach((id,i)=>pos[id]={x:pad+i*(cw+pad),y:pad,w:cw,h:128});
+    right.forEach((id,i)=>pos[id]={x:pad+i*(cw+pad),y:H-pad-128,w:cw,h:128});
+    const dw=Math.min(240,Wd*.7);pos.depot={x:Wd/2-dw/2,y:H/2-80,w:dw,h:160}}
+  const D=pos.depot;
+  const lanePath=(r,col,wid,dash)=>{const a=pos[r.id],isL=left.includes(r.id);let d;
+    if(!vert){const side=isL?left:right,x1=isL?D.x:D.x+D.w,y1=D.y+D.h/2+(side.indexOf(r.id)-(side.length-1)/2)*34,x2=isL?a.x+a.w:a.x,y2=a.y+a.h/2,cx=(x1+x2)/2;d=`M${x1},${y1} C${cx},${y1} ${cx},${y2} ${x2},${y2}`}
+    else{const x1=D.x+D.w/2+((isL?left:right).indexOf(r.id)-((isL?left:right).length-1)/2)*50,y1=isL?D.y:D.y+D.h,x2=a.x+a.w/2,y2=isL?a.y+a.h:a.y,cy=(y1+y2)/2;d=`M${x1},${y1} C${x1},${cy} ${x2},${cy} ${x2},${y2}`}
+    return `<path d="${d}" fill="none" stroke="#1a3a52" stroke-width="${wid+10}" stroke-linecap="round" opacity=".8"/><path id="L${r.id}" d="${d}" fill="none" stroke="${col}" stroke-width="${wid}" stroke-dasharray="${dash}" stroke-linecap="round"/>`};
+  let s=`<defs><pattern id="sea" width="28" height="18" patternUnits="userSpaceOnUse"><rect width="28" height="18" fill="#122536"/><path d="M2 6q3-3 6 0t6 0" stroke="#1b3549" stroke-width="1.2" fill="none"/><path d="M16 14q3-3 6 0t6 0" stroke="#183147" stroke-width="1.2" fill="none"/></pattern></defs><rect width="${Wd}" height="${H}" fill="url(#sea)"/>`;
+  // a little coastline behind the home port
+  s+=vert?`<path d="M0,${H/2-30} Q${Wd*.25},${H/2-60} ${Wd*.5},${H/2-40} T${Wd},${H/2-30} L${Wd},${H/2+30} Q${Wd*.75},${H/2+55} ${Wd*.5},${H/2+40} T0,${H/2+30}Z" fill="#1d3329" opacity=".55"/>`
+    :`<path d="M${Wd/2-30},0 Q${Wd/2-70},${H*.25} ${Wd/2-40},${H*.5} T${Wd/2-30},${H} L${Wd/2+30},${H} Q${Wd/2+60},${H*.75} ${Wd/2+40},${H*.5} T${Wd/2+30},0Z" fill="#1d3329" opacity=".55"/>`;
+  const LS={};
+  for(const r of RS){const L=LS[r.id]=laneState(r);if(!W.owns(g,r.id)){s+=lanePath(r,'var(--line)',1.5,'2 7');continue}
+    const col=L.st==='none'?'var(--line)':L.st==='none-cap'?'var(--bad)':L.st==='short'?'var(--off)':'var(--yel)';
+    s+=lanePath(r,col,L.st==='none'?1.5:2+Math.min(5,L.dem/(r.cargo==='box'?500:15)),L.st==='none'?'2 7':'10 8')}
+  const card=(p,stroke,dashed)=>`<rect x="${p.x}" y="${p.y}" width="${p.w}" height="${p.h}" rx="12" fill="var(--card)" stroke="${stroke}" stroke-width="1.5" ${dashed?'stroke-dasharray="5 5"':''}/>`;
+  const tx=(x,y,t,o='')=>`<text x="${x}" y="${y}" ${o}>${esc(t)}</text>`;
+  const bar=(x,y,w,f,col)=>`<rect x="${x}" y="${y}" width="${w}" height="7" rx="3" fill="var(--bg)"/><rect x="${x}" y="${y}" width="${Math.max(0,Math.min(1,f))*w}" height="7" rx="3" fill="${col}"/>`;
+  for(const r of RS){const p=pos[r.id],L=LS[r.id],x=p.x+12,bw=p.w-24,b=(h.byR||{})[r.id],ss=W.signedOn(g,r.id),vs=g.veh.filter(v=>v.lane===r.id);
+    const tag=`${r.cargo==='box'?'Box':'Bulk'} · ${fmt(r.nm)} nm`;
+    if(!W.owns(g,r.id)){const n=g.ships.filter(x=>x.lane===r.id).length;s+=`<g data-tab="lanes" data-lane="${r.id}" style="cursor:pointer">${card(p,'var(--mute)',true)}`+tx(x,p.y+22,vert?r.short:r.name,'font-size="14" font-weight="600" fill="var(--mute)"')+(vert?'':tx(p.x+p.w-12,p.y+22,tag,'font-size="12" fill="var(--mute)" text-anchor="end"'))+tx(x,p.y+46,vert?`${n} shippers`:`To ${r.to} · ${n} shippers`,'font-size="12" fill="var(--mute)"')+tx(x,p.y+70,vert?kmoney(r.price):`For sale · ${kmoney(r.price)}`,'font-size="13" font-weight="600" fill="var(--yel)"')+tx(x,p.y+94,vert?'tap to open':'Click to open the lane','font-size="12" fill="var(--mute)"')+'</g>';continue}
+    const stc=L.st==='none-cap'?'var(--bad)':L.st==='short'?'var(--off)':L.st==='ok'?'var(--ink)':'var(--mute)';
+    s+=`<g data-tab="lanes" data-lane="${r.id}" style="cursor:pointer">${card(p,stc,L.st==='none')}`;
+    s+=tx(x,p.y+22,vert?r.short:r.name,'font-size="14" font-weight="600" fill="var(--ink)"');
+    if(!vert)s+=tx(p.x+p.w-12,p.y+22,tag,'font-size="12" fill="var(--mute)" text-anchor="end"');
+    s+=tx(x,p.y+41,vert?`${ss.length} shipper${ss.length===1?'':'s'}`:`${ss.length} shipper${ss.length===1?'':'s'} · ~${fu(L.dem,r)}/wk`,'font-size="12" fill="var(--mute)"');
+    s+=tx(x,p.y+60,vert?`cap ${fmt(L.cap)}`:`Capacity ~${fu(L.cap,r)}`,`font-size="12" fill="${stc==='var(--ink)'?'var(--mute)':stc}"`)+bar(x,p.y+66,bw,L.dem?L.cap/L.dem/1.5:0,L.st==='ok'?'var(--yel)':L.st==='short'?'var(--off)':'var(--bad)');
+    if(L.dem)s+=`<line x1="${x+bw/1.5}" x2="${x+bw/1.5}" y1="${p.y+63}" y2="${p.y+76}" stroke="var(--ink)" stroke-width="1.5"/>`;
+    s+=tx(x,p.y+94,vs.length?vs.map(v=>v.unit.replace('MV ','')+(W.capOf(g,v)?'':'*')).join(vert?' ':', '):(ss.length?'No ship assigned':'No contracts yet'),`font-size="12" font-weight="600" fill="${vs.length?'var(--ink)':ss.length?'var(--bad)':'var(--mute)'}"`);
+    if(b&&b.dem)s+=tx(x,p.y+p.h-10,vert?`${Math.round(b.fill*100)}% loaded`:`Loaded ${Math.round(b.fill*100)}% last week`,`font-size="12" font-weight="600" fill="${b.fill<.95?'var(--bad)':'var(--ok)'}"`);
+    s+='</g>'}
+  {const p=D,x=p.x+14,DV=depVeh(),anch=DV.filter(v=>!v.lane),idle=depCapt().filter(d=>!g.veh.some(v=>v.captain===d.id)),noc=DV.filter(v=>!v.captain);
+    s+=`<g data-tab="fleet" style="cursor:pointer">${card(p,'var(--yel)')}<rect x="${p.x}" y="${p.y}" width="${p.w}" height="8" rx="4" fill="var(--yel)"/>`;
+    s+=tx(x,p.y+30,depName(dep),'font-size="15" font-weight="600" fill="var(--ink)"');
+    s+=tx(x,p.y+52,`Bunker $${fmt(W.bunker(g))}/t · Index ${fmt(W.spotIdx(g))}`,'font-size="12" fill="var(--mute)"');
+    s+=tx(x,p.y+74,`Fleet ${DV.length} · ${anch.length} at anchor`,`font-size="13" fill="${anch.length?'var(--off)':'var(--ink)'}"`);
+    s+=tx(x,p.y+94,`Captains ${depCapt().length} · ${idle.length} ashore`,`font-size="13" fill="${idle.length?'var(--off)':'var(--ink)'}"`);
+    s+=tx(x,p.y+114,noc.length?`${noc.length} ship${noc.length>1?'s':''} without a captain`:'Every ship has a captain',`font-size="13" fill="${noc.length?'var(--bad)':'var(--ok)'}"`);
+    s+=tx(x,p.y+134,`${SPD[g.pol.spd].l} · ${g.spot.length} spot voyage${g.spot.length===1?'':'s'}`,'font-size="13" fill="var(--mute)"');
+    const ty=p.y+p.h-26;DV.forEach((v,i)=>{const vx=x+i*22;if(vx>p.x+p.w-24)return;s+=`<path d="M${vx},${ty} h18 l-3,10 h-12z" fill="${COL[v.type]}" opacity="${v.lane&&v.captain?1:.35}"/>`});
+    s+='</g>'}
+  // ships sailing lanes
+  const rm=matchMedia('(prefers-reduced-motion: reduce)').matches;
+  let tk='';g.veh.forEach((v,i)=>{const r=v.lane&&W.lane(v.lane);if(!r||r.dep!==dep||!v.captain||v.down>0||!W.canRun(v,r))return;
+    const dur=(6+r.nm/900).toFixed(1),off=((i*2.3)%Number(dur)).toFixed(1),big=VT[v.type].deep;
+    const shape=`<path d="M-${big?13:10},-4 L${big?9:7},-4 L${big?14:11},0 L${big?9:7},4 L-${big?13:10},4 Z" fill="${COL[v.type]}" stroke="var(--bg)" stroke-width="1.5"/><rect x="-${big?11:8}" y="-3" width="5" height="6" rx="1" fill="var(--ink)"/><title>${esc(v.unit)} on ${esc(r.name)}</title>`;
+    tk+=`<g class="mv" style="visibility:hidden" data-l="${r.id}" data-p="${W.voy(g,r,v.type).tot.toFixed(3)}" data-o="${((i*.37)%1).toFixed(3)}" data-rot="1">${shape}</g>`});
+  s+=tk;
+  map.innerHTML=`<svg viewBox="0 0 ${Wd} ${H}" role="img" aria-label="Sea chart with the home port and its trade lanes">${s}</svg>`;
+}
+map.addEventListener('click',e=>{const t=e.target.closest('[data-tab]');if(t){tab=t.dataset.tab;renderPane();window.scrollTo({top:0});
+  if(t.dataset.lane){const el=document.getElementById('rt-'+t.dataset.lane);if(el)el.scrollIntoView({block:'start'})}}});
+const mapRO=new ResizeObserver(()=>drawMap());mapRO.observe(map);
+
+/* ---------- harbor desk ---------- */
+const TABS=[['dash','Dashboard'],['fleet','Fleet'],['captains','Captains'],['cargo','Cargo'],['lanes','Lanes']];
+function renderPane(){
+  const badge=id=>{const n=id==='cargo'?g.loads.length+g.offers.length:id==='fleet'?g.veh.filter(v=>!v.captain||!v.lane||v.down>0).length:id==='captains'?g.capt.filter(d=>d.morale<45).length:id==='lanes'?W.ownedLanes(g).filter(r=>laneState(r).st==='none-cap'||laneState(r).st==='short').length:0;
+    return n?` <span class="chip ${id==='cargo'?'dim':'red'}">${n}</span>`:''};
+  $('#nav').innerHTML=TABS.map(([id,l])=>`<button class="t" role="tab" aria-selected="${tab===id}" data-act="tab:${id}">${l}${badge(id)}</button>`).join('')+'<span class="sp"></span><button class="btn sm" data-act="guide">Guide</button>';
+  const dash=tab==='dash';$('#pg-dash').hidden=!dash;$('#pg-other').hidden=dash;
+  if(dash){$('#depmap').innerHTML=depBar();$('#dmk').innerHTML=paneMarket();$('#dledger').innerHTML=paneLedger();drawMarket();drawMap();renderRM();drawCash()}
+  else $('#pane').innerHTML=({fleet:paneFleet,captains:paneCaptains,cargo:paneCargo,lanes:paneLanes})[tab]();
+}
+const dockCost=v=>Math.round((100-v.cond)*VT[v.type].hire/12+20000);
+function paneFleet(){
+  const units=depVeh().map(v=>{const T=VT[v.type],d=W.capOf(g,v),r=v.lane&&W.lane(v.lane),l=v.last||{};
+    const st=v.down>0?`<span class="chip red">Out ${Math.max(1,Math.ceil(v.down*7-1e-6))} days</span>`:v.shop?'<span class="chip warn">Drydock at midnight</span>':!d?'<span class="chip red">No captain</span>':!r?'<span class="chip warn">At anchor</span>':'<span class="chip ok">Sailing</span>';
+    const dopts=`<option value="">No captain</option>`+g.capt.filter(x=>x.depot===v.depot).map(x=>{const on=g.veh.find(y=>y.captain===x.id&&y!==v),ok=W.canSail(x,v);
+      return `<option value="${x.id}" ${v.captain===x.id?'selected':''} ${ok?'':'disabled'}>${esc(x.name)} (${x.lic==='Ocean'?'ocean':'coastal'})${!ok?' needs ocean master':on?' · on '+esc(on.unit):''}</option>`}).join('');
+    const ropts=`<option value="">At anchor (idle)</option>`+W.ownedLanes(g).filter(x=>x.dep===v.depot).map(x=>{const ok=W.canRun(v,x);return `<option value="${x.id}" ${v.lane===x.id?'selected':''} ${ok?'':'disabled'}>${x.name}${ok?'':T.cargo!==x.cargo?` (${CARGO[x.cargo].toLowerCase()} only)`:' (too shallow)'}</option>`}).join('');
+    const fuelDay=T.fuel*SPD[g.pol.spd].f*(g.up.bridge?.94:1)*W.bunker(g);
+    return `<div class="unit"><div class="hd"><b>${esc(v.unit)}</b><span>${T.name} · ${fmt(T.cap)} ${UNIT[T.cargo]} · ${T.kn} kn</span>${st}</div>
+    <div class="ctl"><label>Captain<select data-veh="${v.id}" data-f="captain" id="vd-${v.id}">${dopts}</select></label><label>Lane<select data-veh="${v.id}" data-f="lane" id="vr-${v.id}">${ropts}</select></label></div>
+    <div>Condition <b style="color:${condCol(v.cond)}">${Math.round(v.cond)}%</b>${meter(v.cond/100,condCol(v.cond))} · breakdown risk ${(((100-v.cond)/100)**2*50).toFixed(1)}%/wk · fuel at sea ~${kmoney(fuelDay)}/day${l.nm!=null?` · last week ${l.voy.toFixed(1)} voyages, ${fmt(l.nm)} nm, ${fmt(l.moved||0)} ${UNIT[T.cargo]}, ${l.days.toFixed(1)} of 7 days busy`:''}</div>
+    <div class="acts"><button class="btn sm" data-act="shop:${v.id}" ${v.shop||v.cond>=95||v.down>0?'disabled':''}>Drydock, ${kmoney(dockCost(v))}</button>${g.deps.filter(id=>id!==v.depot).map(id=>`<button class="btn sm" data-act="vmove:${v.id}:${id}">Reposition to ${esc(depName(id))}, ${kmoney(C.MOVE)}</button>`).join('')}<button class="btn sm warn" data-act="ret:${v.id}">${confirm==='ret'+v.id?'Click again to redeliver':'Redeliver early, '+kmoney(3*T.hire)}</button></div></div>`}).join('');
+  return `<h3>Fleet${g.deps.length>1?` · ${esc(depName(dep))}`:''}</h3>${depBar()}
+  <h4 style="margin-top:4px">Fleet speed</h4><div class="spd" role="group" aria-label="Fleet speed">${Object.entries(SPD).map(([k,o])=>`<button class="btn sm${g.pol.spd===k?' on':''}" data-act="spd:${k}">${o.l} · ${Math.round(o.m*100)}% speed, ${Math.round(o.f*100)}% fuel</button>`).join('')}</div>
+  <p>Fuel burn rises with the cube of speed. Slow steaming saves a lot of bunker but every voyage takes longer, so a lane needs more ship days. Full ahead squeezes more voyages out of each ship and wears captains down.</p>
+  <p>Every ship needs a captain and a lane. Charter hire and crew wages are paid every week whether a ship sails or swings at anchor.</p>${units?`<div class="units">${units}</div>`:'<p><b>No ships at this port yet.</b> Charter one below; it will be based here.</p>'}
+  <h4>Charter another ship${g.deps.length>1?` for ${esc(depName(dep))}`:''}</h4>
+  <div class="scroll"><table><thead><tr><th>Type</th><th class="num">Carries</th><th class="num">Hire + crew /wk</th><th class="num">Delivery</th><th></th></tr></thead><tbody>
+  ${Object.entries(VT).map(([k,T])=>`<tr><td><b>${T.name}</b><br><span style="color:var(--mute)">${T.lic==='Ocean'?'Needs an ocean master':'Any captain'} · ${T.kn} kn · ${T.fuel} t/day${T.deep?' · deep draft':''}</span></td><td class="num">${fmt(T.cap)} ${UNIT[T.cargo]}</td><td class="num">${kmoney(T.hire+T.crew)}</td><td class="num">${kmoney(T.setup)}</td><td><button class="btn sm" data-act="lease:${k}">Charter</button></td></tr>`).join('')}</tbody></table></div>
+  <h4>Fleet upgrades</h4>
+  <p><button class="btn sm" data-act="upg:berth" ${g.up.berth?'disabled':''}>${g.up.berth?'Done':'Fund'}</button> <b>Priority berth windows</b>, ${kmoney(C.UP.berth)}: time in port per shipper call falls 25%, so more voyages fit in a ship's week.</p>
+  <p><button class="btn sm" data-act="upg:bridge" ${g.up.bridge?'disabled':''}>${g.up.bridge?'Done':'Fund'}</button> <b>Bridge and weather-routing suite</b>, ${kmoney(C.UP.bridge)}: casualty risk halves, fuel use falls 6% and storms slow you half as much.</p>`;
+}
+function paneCaptains(){
+  const roster=depCapt().map(d=>{const mk=W.wageMkt(g,d.lic),v=g.veh.find(x=>x.captain===d.id),l=d.last||{},gap=d.wage/mk-1;
+    const mc=d.morale>=60?'var(--ok)':d.morale>=45?'var(--off)':'var(--bad)';
+    return `<div class="unit"><div class="hd"><b>Capt. ${esc(d.name)}</b><span class="chip ${d.lic==='Ocean'?'ok':'dim'}">${d.lic==='Ocean'?'Ocean master':'Coastal master'}</span><span>${Math.floor(d.exp)} yrs · seamanship ${d.sea}</span>${v?`<span>commands <b>${esc(v.unit)}</b></span>`:'<span class="chip warn">Ashore</span>'}</div>
+    <div class="ctl"><label>Pay, $/week<input type="number" step="25" min="1000" value="${Math.round(d.wage)}" data-drv="${d.id}" id="dw-${d.id}"></label>
+    <div>Market rate <b>${money(mk)}</b><br><span style="color:${gap<-.03?'var(--bad)':gap>.02?'var(--ok)':'var(--mute)'}">${gap>=0?'+':''}${(gap*100).toFixed(0)}% vs market</span></div></div>
+    <div>Morale <b style="color:${mc}">${Math.round(d.morale)}</b>${meter(d.morale/100,mc)}${d.morale<45?' · <b style="color:var(--bad)">likely to quit</b>':''}${l.days!=null?` · last week ${l.days.toFixed(1)} days on duty`:''}</div>
+    <div class="acts">${g.deps.filter(id=>id!==d.depot).map(id=>`<button class="btn sm" data-act="dmove:${d.id}:${id}">Relocate to ${esc(depName(id))}, ${kmoney(C.RELOC)}</button>`).join('')}<button class="btn sm warn" data-act="fire:${d.id}">${confirm==='fire'+d.id?'Click again to let go':'Let go (2 weeks severance)'}</button></div></div>`}).join('');
+  const pool=g.pool.map(p=>`<tr><td><b>${esc(p.name)}</b><br><span style="color:var(--mute)">${p.exp} yrs · seamanship ${p.sea}</span></td><td><span class="chip ${p.lic==='Ocean'?'ok':'dim'}">${p.lic==='Ocean'?'Ocean':'Coastal'}</span></td><td class="num">${money(p.ask)}/wk</td><td><button class="btn sm" data-act="hire:${p.id}">Hire ${kmoney(C.HIRE[p.lic])}</button></td></tr>`).join('');
+  return `<h3>Captains${g.deps.length>1?` · ${esc(depName(dep))}`:''}</h3>${depBar()}
+  <p>Captains are paid a weekly salary; the rest of each ship's crew is included in its running cost. Pay below the market rate wears morale down, so does a captain left ashore or pushed at full ahead all week, and captains below 45 morale start to quit. Container ships and capesize bulkers need an ocean master.</p>
+  ${roster?`<div class="units">${roster}</div>`:'<p><b>No captains at this port.</b> Hire from the pool below; new hires start here.</p>'}
+  <h4>Officer market</h4>
+  <p>Market pay now: ocean master <b>${money(W.wageMkt(g,'Ocean'))}/wk</b>, coastal master <b>${money(W.wageMkt(g,'Coastal'))}/wk</b>. Candidates are hired at their asking pay through a crewing agency. The pool changes every week.</p>
+  <div class="scroll"><table><thead><tr><th>Candidate</th><th>Licence</th><th class="num">Asks</th><th></th></tr></thead><tbody>${pool}</tbody></table></div>
+  <h4>Crew welfare</h4>
+  <p><button class="btn sm" data-act="upg:welfare" ${g.up.welfare?'disabled':''}>${g.up.welfare?'Done':'Fund'}</button> <b>Crew welfare and connectivity program</b>, ${kmoney(C.UP.welfare)} up front plus ${money(C.WELWK)} per captain per week: morale settles 10 points higher for everyone.</p>`;
+}
+function paneLanes(){
+  const h=lastH(),D=W.port(dep),DV=depVeh(),anch=DV.filter(v=>!v.lane);
+  const cards=depLanes().map(r=>{const ss=g.ships.filter(s=>s.lane===r.id),own=W.owns(g,r.id),u=U(r);
+    const vt=Object.keys(VT).filter(k=>W.canRun({type:k},r)).map(k=>VT[k].short).join(' or ');
+    if(!own)return `<div class="unit" id="rt-${r.id}" style="border-style:dashed"><div class="hd"><b>${r.name}</b>${cargoChip(r.cargo)}<span>to ${esc(r.to)} · ${fmt(r.nm)} nm round voyage</span><span class="chip dim">For sale</span></div>
+      <div>${esc(r.blurb)} Ships: ${vt}.</div>
+      <div class="scroll"><table><tbody>${ss.map(s=>`<tr><td><b>${esc(s.name)}</b><br><span style="color:var(--mute)">${KIND[s.kind].l}${s.anchor?' · <b style="color:var(--yel)">anchor, signs on purchase</b>':' · prospect'}</span></td><td class="num">~${fu(W.shipMean(s,g.week),r)}</td><td class="num">${money(s.list)}/${u}</td></tr>`).join('')}</tbody></table></div>
+      <div class="acts"><button class="btn sm go" data-act="buylane:${r.id}" ${g.cash<r.price?'disabled':''}>Buy berth rights, ${kmoney(r.price)}</button></div></div>`;
+    const L=laneState(r),vs=g.veh.filter(v=>v.lane===r.id),b=(h.byR||{})[r.id];
+    const st=L.st==='none'?'<span class="chip dim">No contracts</span>':L.st==='none-cap'?'<span class="chip red">Unserved</span>':L.st==='short'?'<span class="chip warn">Short</span>':'<span class="chip ok">Covered</span>';
+    const vtimes=Object.keys(VT).filter(k=>W.canRun({type:k},r)).map(k=>{const V=W.voy(g,r,k);return `${VT[k].short} <b>${V.tot.toFixed(1)} days</b> (${V.sea.toFixed(1)} at sea, ${V.port.toFixed(1)} in port), ~${fu(VT[k].cap*C.DAYS/V.tot,r)}/wk`}).join(' · ');
+    const cg=W.cong(g,r);
+    return `<div class="unit" id="rt-${r.id}"><div class="hd"><b>${r.name}</b>${cargoChip(r.cargo)}<span>to ${esc(r.to)} · ${fmt(W.laneNm(g,r))} nm round voyage</span>${st}</div>
+    <div>${esc(r.blurb)} Port congestion <b style="color:${cg>1.3?'var(--bad)':cg>1.1?'var(--off)':'var(--ink)'}">${cg.toFixed(2)}×</b>. One round voyage: ${vtimes}.</div>
+    <div>Demand ~<b>${fu(L.dem,r)}</b>/wk · capacity ~<b>${fu(L.cap,r)}</b> · ${vs.length?vs.map(v=>`<b>${esc(v.unit)}</b>${W.capOf(g,v)?'':' (no captain)'}`).join(', '):'no ships'}${b&&b.dem?` · last week ${Math.round(b.fill*100)}% loaded, margin <b style="color:${b.rev-b.cost>=0?'var(--ok)':'var(--bad)'}">${kmoney(b.rev-b.cost)}</b>`:''}</div>
+    <div class="scroll"><table><tbody>${ss.map(s=>`<tr><td><b>${esc(s.name)}</b><br><span style="color:var(--mute)">${KIND[s.kind].l}${s.signed?` · ${s.left} wk left`:''}</span></td><td class="num">~${fu(W.shipMean(s,g.week),r)}</td><td class="num">${money(s.signed?s.rate:s.list)}/${u}</td><td class="num">${s.signed?satChip(s.sat):`<button class="btn sm" data-act="pitch:${s.id}" ${s.pitched===g.week?'disabled':''}>${s.pitched===g.week?'Pitched':'Pitch'}</button>`}</td></tr>`).join('')}</tbody></table></div></div>`}).join('');
+  const forSale=W.PORTS.filter(x=>!g.deps.includes(x.id)).map(x=>{const rs=LANES.filter(r=>r.dep===x.id);
+    return `<div class="unit" style="border-style:dashed"><div class="hd"><b>${esc(x.name)}</b><span>${esc(x.town)}</span><span class="chip dim">For sale</span></div><div>${esc(x.blurb)}</div>
+    <div>Price <b>${kmoney(x.price)}</b> · overhead <b>${kmoney(C.YARD)}/wk + ${kmoney(C.PERLANE)} per lane</b> · ${rs.length} lanes for sale there (${rs.map(r=>`${r.name} ${kmoney(r.price)}`).join(', ')}).</div>
+    <div class="acts"><button class="btn sm go" data-act="buydep:${x.id}" ${g.cash<x.price?'disabled':''}>Buy terminal, ${kmoney(x.price)}</button></div></div>`}).join('');
+  return `<h3>Lanes</h3>${depBar()}<div class="unit" style="border-color:var(--yel)"><div class="hd"><b>${esc(D.name)}</b><span>${esc(D.town)}${dep===g.deps[0]?' · head office':''}</span></div><div>Overhead ${kmoney(W.depFixed(g,dep))}/wk · ${DV.length} ships (${anch.length} at anchor${anch.length?': '+anch.map(v=>esc(v.unit)).join(', '):''}) · ${depCapt().length} captains · bunker $${fmt(W.bunker(g))}/t</div></div>
+  <h4>Trade lanes and shippers</h4><p>Shippers pay per TEU (containers) or per kt (thousand tonnes of bulk) you load. Cargo you cannot lift gets rolled: a claim of ${money(C.ROLL.box)}/TEU or ${money(C.ROLL.bulk)}/kt and a hit to that shipper's satisfaction. Pitch a prospect for ${kmoney(C.PITCH)}; the odds rise with your reputation (now <b>${Math.round(pitchOdds()*100)}%</b>). Lanes for sale come with anchor shippers that sign when you buy.</p>
+  <div class="units">${cards}</div>
+  <h4>Expand: buy another home port</h4>${forSale?`<p>A new home port has its own fleet, captains and lanes. Terminals and berth rights count at 90% of their price in net worth.</p><div class="units">${forSale}</div>`:'<p>You own every port on the chart.</p>'}`;
+}
+const pitchOdds=()=>Math.max(.1,Math.min(.75,(g.rep-30)/80));
+function paneCargo(){
+  const offers=g.offers.map(o=>{const s=g.ships.find(x=>x.id===o.sid),r=W.lane(o.lane),L=laneState(r);return `<div class="unit"><div class="hd"><b>${esc(o.name)}</b>${cargoChip(r.cargo)}<span>${KIND[s.kind].l} · ${r.name}</span></div><div>About <b>${fu(W.shipMean(s,g.week),r)}</b> a week at <b>${money(o.rate)}/${U(r)}</b> for ${C.CON} weeks. Lane capacity ~${fu(L.cap,r)} vs demand ~${fu(L.dem,r)} now. Answer before next week.</div><div class="acts"><button class="btn sm go" data-act="accept:${o.id}">Accept</button><button class="btn sm" data-act="decline:${o.id}">Decline</button></div></div>`}).join('');
+  return `<h3>Cargo</h3><h4>Shipper contract offers</h4>${offers?`<div class="units">${offers}</div>`:'<p>No contract offers this week. Shippers reach out more often when your reputation is high, or you can pitch prospects on the Lanes tab.</p>'}`+paneLoads();
+}
+function paneLoads(){
+  const elig=L=>g.veh.filter(v=>W.capOf(g,v)&&v.down<=0&&VT[v.type].cargo===L.cargo&&VT[v.type].cap>=L.qty);
+  const rows=g.loads.map(L=>{const vs=elig(L);return `<div class="unit"><div class="hd"><b>${kmoney(L.pay)}</b>${cargoChip(L.cargo)}<span>${L.kind} to ${esc(L.to)}</span><span class="chip dim">${kmoney(L.pay/L.days)}/day</span></div>
+    <div>${fmt(L.qty)} ${UNIT[L.cargo]} of ${esc(L.goods)} · takes <b>${L.days} days</b> of a ship's week, about ${Math.round(C.SEA*100)}% of it at sea</div>
+    <div class="acts">${vs.length?`<select id="ld-${L.id}" aria-label="Ship for this voyage">${vs.map(v=>`<option value="${v.id}">${esc(v.unit)} (${VT[v.type].short}) · ~${W.freeEst(g,v).toFixed(1)} days free</option>`).join('')}</select><button class="btn sm go" data-act="bookload:${L.id}">Book</button>`:`<span style="color:var(--bad)">No crewed ${CARGO[L.cargo].toLowerCase()} ship can lift ${fmt(L.qty)} ${UNIT[L.cargo]}.</span>`}</div></div>`}).join('');
+  const booked=g.spot.map(L=>{const v=vehBy(L.veh);return `<tr><td><b>${kmoney(L.pay)}</b> ${esc(L.to)}<br><span style="color:var(--mute)">${fmt(L.qty)} ${UNIT[L.cargo]} · ${L.days} days</span></td><td>${v?esc(v.unit):'?'}</td><td><button class="btn sm" data-act="unbook:${L.id}">Cancel</button></td></tr>`}).join('');
+  const fd=k=>kmoney(VT[k].fuel*SPD[g.pol.spd].f*W.bunker(g));
+  return `<h4>Spot cargo board</h4><p>One-off voyage charters from brokers, priced off the spot freight index (now <b>${fmt(W.spotIdx(g))}</b>). Booked voyages start at the next midnight and run over the following 7 days <b>before</b> lane work, so they take days away from the lane. A voyage the ship cannot make costs a ${kmoney(C.MISSLOAD)} dead-freight claim.</p>
+  ${rows?`<div class="units">${rows}</div>`:'<p>No cargo posted. Check back next week.</p>'}
+  <h4>Booked and running</h4>${booked?`<div class="scroll"><table><tbody>${booked}</tbody></table></div>`:'<p>Nothing booked.</p>'}
+  <div class="book"><p><b>Is a voyage worth it?</b> Its real cost is mostly the bunker burned at sea, since hire and crew are paid anyway. At ${SPD[g.pol.spd].l.toLowerCase()} a feeder burns about <code>${fd('feeder')}/day</code>, a container ship <code>${fd('boxs')}/day</code>, a handy bulker <code>${fd('handy')}/day</code> and a capesize <code>${fd('cape')}/day</code>.</p></div>`;
+}
+function paneMarket(){
+  const m=g.mh[g.mh.length-1],p=g.mh[Math.max(0,g.mh.length-5)],ch=(a,b,f=0)=>`${a>=b?'▲':'▼'} ${Math.abs(a-b).toFixed(f)}`;
+  const fx=g.fx.map(f=>({boom:'Rate boom',slump:'Freight slump',bunker:'Bunker spike',storm:'Heavy weather',shortage:'Officer shortage',canal:'Canal closed',strike:'Dock strike'})[f.type]+(f.lane?` at ${W.lane(f.lane).to}`:'')+` (${f.weeks} wk)`);
+  return `<h3>Market and rates</h3>
+  <div class="scroll"><table><thead><tr><th></th><th class="num">Now</th><th class="num">vs 4 wk ago</th></tr></thead><tbody>
+  <tr><td>Spot freight index</td><td class="num"><b>${fmt(m.spot)}</b></td><td class="num">${ch(m.spot,p.spot)}</td></tr>
+  <tr><td>Bunker fuel</td><td class="num"><b>$${fmt(m.bunker)}/t</b></td><td class="num">${ch(m.bunker,p.bunker)}</td></tr>
+  <tr><td>Ocean master pay</td><td class="num"><b>${money(m.ocean)}/wk</b></td><td class="num">${ch(m.ocean,p.ocean)}</td></tr>
+  <tr><td>Coastal master pay</td><td class="num"><b>${money(m.coastal)}/wk</b></td><td class="num">${ch(m.coastal,p.coastal)}</td></tr></tbody></table></div>
+  <p>Active conditions: <b>${fx.length?fx.join(', '):'none'}</b>.</p>
+  <h4>Freight index and bunker</h4><div class="mini" id="mk1"></div>
+  <h4>Captain pay</h4><div class="mini" id="mk2"></div>
+  <div class="book"><p><b>How the market moves.</b> Freight rates climb into the late-summer peak season, when retailers ship holiday stock, and dip in the late-winter lull. Ports get busier in peak season too. Captain pay follows freight rates with a lag. Shipper contract rates are reset toward the market at each renewal.</p></div>`;
+}
+function lineChart(el,series,tick){if(!el)return;const draw=()=>{const Wd=el.clientWidth,H=el.clientHeight;if(!Wd)return;
+  const l=46,r=12,t=10,b=22,n=series[0].v.length;
+  const sc=series.map(s=>{const mx=Math.max(...s.v)*1.04,mn=Math.min(...s.v)*.96;return{mx,mn}});
+  const X=i=>l+(Wd-l-r)*i/Math.max(1,n-1),Y=(v,k)=>t+(H-t-b)*(1-(v-sc[k].mn)/(sc[k].mx-sc[k].mn||1));
+  const tk=[.1,.5,.9].map(f=>sc[0].mn+(sc[0].mx-sc[0].mn)*f);
+  el.innerHTML=`<svg>${tk.map(v=>`<line x1="${l}" x2="${Wd-r}" y1="${Y(v,0)}" y2="${Y(v,0)}" stroke="var(--line)"/><text x="${l-6}" y="${Y(v,0)+4}" text-anchor="end" font-size="12" fill="var(--mute)">${tick(v)}</text>`).join('')}
+  ${series.map((s,k)=>`<path d="${s.v.map((v,i)=>`${i?'L':'M'}${X(i)},${Y(v,k)}`).join('')}" fill="none" stroke="${s.c}" stroke-width="2.2"/><circle cx="${X(n-1)}" cy="${Y(s.v[n-1],k)}" r="4" fill="${s.c}"/>`).join('')}
+  ${series.map((s,i)=>`<text x="${l+8+i*150}" y="${t+12}" font-size="12" fill="${s.c}">${s.l}</text>`).join('')}
+  <text x="${l}" y="${H-5}" font-size="12" fill="var(--mute)">${n} weeks ago</text><text x="${Wd-r}" y="${H-5}" text-anchor="end" font-size="12" fill="var(--mute)">now</text></svg>`};
+  draw();new ResizeObserver(draw).observe(el)}
+function drawMarket(){const h=g.mh.slice(-30);
+  lineChart($('#mk1'),[{v:h.map(x=>x.spot),c:'var(--yel)',l:'Freight index (axis)'},{v:h.map(x=>x.bunker),c:'var(--red)',l:'Bunker $/t (own scale)'}],v=>fmt(v));
+  lineChart($('#mk2'),[{v:h.map(x=>x.ocean),c:'var(--cape)',l:'Ocean master $/wk (axis)'},{v:h.map(x=>x.coastal),c:'var(--feeder)',l:'Coastal (own scale)'}],v=>'$'+(v/1000).toFixed(1)+'k')}
+function paneLedger(){
+  const h=lastH(),y=g.ytd,rows=[['Contract freight','rev',1],['Spot voyages','spot',1],['Captain salaries','wage'],['Ship crews','crew'],['Bunker fuel','fuel'],['Maintenance and repairs','maint'],['Charter hire','hire'],['Rolled cargo and claims','charge'],['Casualties','acc'],['Port overhead','fixed'],['Crewing agency fees','hirefee'],['Sales trips','pitch'],['Crew welfare','welfare']];
+  const yh=hy(),op=k=>(k==='h'?h.profit:W.sum(yh.map(x=>x.profit)))||0,nm=W.sum(g.veh.map(v=>(v.last||{}).nm||0)),ft=W.sum(g.veh.map(v=>(v.last||{}).fuelT||0));
+  const dem=W.sum(yh.map(x=>x.dem)),del=W.sum(yh.map(x=>x.del));
+  return `<h3>Ledger</h3><div class="scroll"><table><thead><tr><th>Cash basis</th><th class="num">Last week</th><th class="num">Season to date</th></tr></thead><tbody>
+  ${rows.map(([l,k,pos])=>`<tr><td>${l}</td><td class="num">${pos||!h[k]?'':'−'}${money(h[k]||0)}</td><td class="num">${pos||!y[k]?'':'−'}${money(y[k]||0)}</td></tr>`).join('')}
+  <tr><td><b>Operating profit</b></td><td class="num"><b>${money(op('h'))}</b></td><td class="num"><b>${money(op('y'))}</b></td></tr>
+  <tr><td>Investments (deliveries, upgrades)</td><td class="num">−${money(h.capex||0)}</td><td class="num">−${money(y.capex||0)}</td></tr><tr><td>Property (terminals, berth rights)</td><td class="num">−${money(h.prop||0)}</td><td class="num">−${money(y.prop||0)}</td></tr></tbody></table></div>
+  <h4>Operations</h4><div class="scroll"><table><tbody>
+  <tr><td>Nautical miles sailed last week</td><td class="num">${fmt(nm)}</td></tr>
+  <tr><td>Bunker burned last week</td><td class="num">${fmt(ft)} t</td></tr>
+  <tr><td>Cargo loaded to date (TEU-equivalent)</td><td class="num">${fmt(del)} of ${fmt(dem)}</td></tr>
+  <tr><td>Captains who quit</td><td class="num">${g.quits||0}</td></tr>
+  <tr><td>Shippers under contract</td><td class="num">${g.ships.filter(s=>s.signed).length} of ${g.ships.length}</td></tr></tbody></table></div>`;
+}
+function paneGuide(){
+  return `<h3>How the game works</h3>
+  <h4>The clock</h4><p>The game runs on a live clock that starts on January 1, 2027. Pause it or run it at <b>1×</b> (a game minute each second), <b>10×</b> or <b>60×</b> (a game hour each second). The clock pauses while a window like this one is open.</p><h4>Every midnight</h4><p>The day that just ended settles: revenue, fuel, wages, hire and wear are booked at a seventh of the weekly rate, so cash moves every day and anything you change takes effect from the next midnight. Booked spot work starts at the next midnight and is paid over the following 7 days.</p><h4>Every 7 days</h4><p>Contracts count down, the market moves, news breaks, offers arrive and lapse, and the weekly report and margins update. Within each day: Booked spot voyages sail first, then every lane: each ship spends its remaining days running round voyages until the shippers' cargo is loaded. Then bunker, hire, crew, maintenance, wear and casualties are booked, shippers update their satisfaction, and the market moves.</p>
+  <h4>Lane capacity</h4><p><b>Round voyage days</b> = nautical miles ÷ (knots × 24) + shipper calls × port time × congestion + 1 day turnaround. <b>Weekly capacity</b> = 7 days ÷ voyage days × ship size. Feeders and handy bulkers can work shallow harbors; container ships and capesize bulkers carry far more but need deep water and an ocean master. Container ships only carry containers and bulkers only carry bulk.</p>
+  <h4>Speed and fuel</h4><p>Fleet speed is set on the Fleet tab. Fuel burn at sea rises with the cube of speed: slow steaming at 85% speed burns about 61% of the fuel, full ahead at 112% burns about 140%. Ships in port or at anchor burn a little too.</p>
+  <h4>Costs</h4><p>Charter hire, crew and captain pay are due every week whether a ship sails or not. Maintenance per mile rises as condition falls; drydock a ship to restore it. Rolled cargo costs a claim per TEU or kt.</p>
+  <h4>Captains</h4><p>Morale drifts toward a target set by pay versus the market rate, time ashore, full-ahead weeks and welfare. Each 1% under market costs about 3 morale points. Below 45, captains start to quit. Seamanship and sea miles set casualty risk.</p>
+  <h4>Shippers</h4><p>Satisfaction rises with fully loaded weeks and falls with rolled cargo. Under 25 a shipper cancels. At renewal, happy shippers re-sign at a rate nudged toward the market; unhappy ones may leave or demand a discount. Seasonal cargo (electronics, toys, fruit, grain, coal) swings hard, so watch capacity before its peak.</p>
+  <h4>Expansion</h4><p>On the Lanes tab you can buy berth rights for more lanes and buy terminals at other home ports. Each lane comes with anchor shippers that sign on purchase; the rest are prospects. Every port has its own overhead, fleet and captains, and ships only sail lanes out of their own port.</p>
+  <h4>Scoring</h4><p>After week 26 (the end of June) you are graded on the net worth you added (cash plus 60% of what you invested and 90% of terminals and berth rights) and the season's loaded-on-time rate. Grade A needs about ${kmoney(C.GA)} added and 97% loaded. You can then keep going for another 26-week season with the same line.</p>
+  <p><button class="btn sm" data-act="new">${confirm==='new'?'Click again to wipe this game':'Start a new game'}</button></p>`;
+}
+
+/* ---------- feed, margins, cash ---------- */
+function renderFeed(){
+  $('#feed').innerHTML=g.feed.map(f=>{const o=f.offer&&g.offers.find(x=>x.id===f.offer);
+    return `<li class="tag-${f.tag}"><span class="wk">${f.t!=null?dLabel(f.t):f.w===1?'Jan 1':'Wk '+f.w}</span><span class="t">${esc(f.title)}</span><p>${esc(f.text)}</p>${f.note?`<p class="note">${esc(f.note)}</p>`:''}${o?`<p><button class="btn sm go" data-act="accept:${o.id}">Accept</button> <button class="btn sm" data-act="decline:${o.id}">Decline</button></p>`:''}</li>`}).join('');
+}
+function renderRM(){
+  const h=lastH(),b=h.byR||{},rows=W.ownedLanes(g).map(r=>[r.name,b[r.id]?b[r.id].rev-b[r.id].cost:0,b[r.id]]),mx=Math.max(20000,...rows.map(r=>Math.abs(r[1])));
+  $('#rm').innerHTML=rows.map(([l,v])=>{const w=Math.abs(v)/mx*50;return `<div class="r"><span>${l}</span><div class="tr"><i style="${v>=0?`left:50%;width:${w}%;background:var(--ok)`:`right:50%;width:${w}%;background:var(--bad)`}"></i></div><b class="num" style="color:${v>=0?'var(--ink)':'var(--bad)'}">${kmoney(v)}</b></div>`}).join('')
+   +`<p style="font-size:14px;margin:8px 0 0;color:var(--mute)">${h.byR?insight(rows):'Each lane\'s margin shows after the first full week.'}</p>`;
+}
+function insight(rows){const neg=rows.filter(r=>r[1]<0&&r[2]&&r[2].dem>0);
+  if(neg.length){const r=neg[0][2];return r.cap===0?`<b>${neg[0][0]}</b> is losing money on rolled-cargo claims with no ship on it.`:r.fill<.95?`<b>${neg[0][0]}</b> is short on capacity. Rolled cargo costs claims on top of lost revenue.`:`<b>${neg[0][0]}</b> loads everything but costs more than it earns. Try a better-sized ship, slow steaming, or win more shippers to fill the holds.`}
+  const idle=g.veh.filter(v=>v.lane&&v.last&&v.last.days<3.5&&W.capOf(g,v));
+  if(idle.length)return `${idle.map(v=>esc(v.unit)).join(', ')} spent more than half the week idle. Book spot voyages, slow steam, or pitch more shippers on ${idle.length>1?'those lanes':'that lane'}.`;
+  return 'Every lane made money last week.'}
+const cf=$('#cashfig');
+function drawCash(){const Wd=cf.clientWidth,H=cf.clientHeight;if(!Wd)return;
+  const h=hy(),S0=g.startCash,pts=[{w:0,c:S0}].concat(h.map(x=>({w:x.w,c:x.cash}))),l=52,r=14,t=12,b=22;
+  const mx=Math.max(S0*2,...pts.map(p=>p.c))*1.05,mn=Math.min(0,...pts.map(p=>p.c));
+  const X=w=>l+(Wd-l-r)*w/W.endW(g),Y=v=>t+(H-t-b)*(1-(v-mn)/(mx-mn));
+  const d=pts.map((p,i)=>`${i?'L':'M'}${X(p.w)},${Y(p.c)}`).join(''),last=pts[pts.length-1];
+  const tk=[mn,(mx+mn)/2,mx].map(v=>Math.round(v/500000)*500000);
+  cf.innerHTML=`<svg>${tk.map(v=>`<line x1="${l}" x2="${Wd-r}" y1="${Y(v)}" y2="${Y(v)}" stroke="var(--line)"/><text x="${l-6}" y="${Y(v)+4}" text-anchor="end" font-size="12" fill="var(--mute)">${(v/1e6).toFixed(1)}M</text>`).join('')}
+  <path d="${d}L${X(last.w)},${Y(Math.max(mn,0))}L${X(0)},${Y(Math.max(mn,0))}Z" fill="var(--yel)" opacity=".15"/><path d="${d}" fill="none" stroke="var(--yel)" stroke-width="2.5"/>
+  <circle cx="${X(last.w)}" cy="${Y(last.c)}" r="4.5" fill="var(--red)"/>
+  <text x="${l}" y="${H-5}" font-size="12" fill="var(--mute)">Week 1</text><text x="${Wd-r}" y="${H-5}" text-anchor="end" font-size="12" fill="var(--mute)">Week ${W.endW(g)}</text></svg>`}
+const cashRO=new ResizeObserver(drawCash);cashRO.observe(cf);
+
+function showGuide(){$('#mbody').innerHTML=paneGuide()+'<p><button class="btn" data-act="close">Close</button></p>';$('#mbody').classList.add('pane');$('#modal').classList.add('on')}
+function endModal(){$('#mbody').classList.remove('pane');
+  const s=W.grade(g),past=(g.seasons||[]).map(x=>`<tr><td>Season ${x.season} (wk ${x.from}–${x.to})</td><td class="num">${x.gr} · ${kmoney(x.gain)} added · ${(x.fill*100).toFixed(1)}%</td></tr>`).join('');
+  $('#mbody').innerHTML=`<h2>Season ${s.season} review</h2><div class="grade">${s.gr}</div>
+  <table><tbody><tr><td>Net worth added this season</td><td class="num"><b>${money(s.gain)}</b></td></tr><tr><td>Net worth now</td><td class="num">${money(s.worth)}</td></tr><tr><td>Operating profit this season</td><td class="num">${money(s.op)}</td></tr><tr><td>Cargo loaded on time this season</td><td class="num">${(s.fill*100).toFixed(1)}%</td></tr><tr><td>Reputation</td><td class="num">${Math.round(g.rep)}/100</td></tr><tr><td>Shippers under contract</td><td class="num">${g.ships.filter(x=>x.signed).length} of ${g.ships.length}</td></tr><tr><td>Fleet / captains</td><td class="num">${g.veh.length} / ${g.capt.length}</td></tr><tr><td>Captains who quit (all seasons)</td><td class="num">${g.quits||0}</td></tr>${past}</tbody></table>
+  <p style="color:var(--mute)">A needs about ${kmoney(C.GA)} net worth added with 97% loaded; B ${kmoney(C.GB)} with 94%; C ${kmoney(C.GC)}.</p>
+  <p><button class="btn go" data-act="extend">Keep going: 26 more weeks</button> <button class="btn" data-act="new2">Start a new line</button> <button class="btn" data-act="close">Look around</button></p>`;
+  $('#modal').classList.add('on');
+}
+function renderAll(){stats();renderFeed();renderPane();save();}
+
+/* ---------- input ---------- */
+const refocus=id=>{const n=id&&document.getElementById(id);if(n)n.focus()};
+document.addEventListener('change',e=>{const el=e.target,id=el.id;
+  if(el.dataset.veh){const v=vehBy(+el.dataset.veh);if(!v)return;
+    if(el.dataset.f==='captain'){const did=el.value?+el.value:null;if(did){const o=g.veh.find(x=>x.captain===did&&x!==v);if(o)o.captain=null}v.captain=did}
+    else{v.lane=el.value||null}}
+  else if(el.dataset.drv){const d=captBy(+el.dataset.drv);if(d){const nw=Math.max(1000,Math.round((parseFloat(el.value)||d.wage)/25)*25);if(nw>d.wage+1)W.log(g,'info',`Raise for Capt. ${d.name}`,`${money(d.wage)} → ${money(nw)}/wk.`);else if(nw<d.wage-1){d.morale=Math.max(0,d.morale-12);W.log(g,'risk',`Pay cut for Capt. ${d.name}`,`${money(d.wage)} → ${money(nw)}/wk. Morale dropped.`)}d.wage=nw}}
+  else return;
+  renderAll();refocus(id)});
+function advance(n){if(g.over)return;confirm=null;for(let i=0;i<n&&!g.over;i++){W.step(g,false);if(g.offers.length&&n>1)break}renderAll();if(g.over)endModal()}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(!b||b.disabled)return;const [a,arg]=b.dataset.act.split(':');
+  const spend=(amt,what,f='capex')=>{if(g.cash<amt){W.log(g,'bad','Not enough cash',`${what} costs ${money(amt)}.`);return false}W.book(g,f,amt);return true};
+  const conf=k=>{if(confirm===k){confirm=null;return true}confirm=k;if($('#modal').classList.contains('on')&&k==='new')showGuide();else renderPane();return false};
+  if(a==='tab'){tab=arg;confirm=null;renderPane();window.scrollTo({top:0});return}
+  if(a==='guide'){showGuide();return}
+  if(a==='dep'){dep=arg;confirm=null;renderPane();return}
+  if(a==='spd'&&SPD[arg]){g.pol.spd=arg;W.log(g,'info',`Fleet speed: ${SPD[arg].l}`,{eco:'Ships ease back to 85% speed. Bunker burn at sea drops by about 39%, but voyages take longer.',std:'Ships sail at their normal service speed.',full:'Ships push to 112% speed. Voyages are quicker, bunker burn at sea rises about 40%, and captains tire of it.'}[arg])}
+  if(a==='buydep'){if(W.buyPort(g,arg))dep=arg;else W.log(g,'bad','Not enough cash',`That terminal costs ${money(W.port(arg).price)}.`)}
+  if(a==='buylane'){if(!W.buyLane(g,arg))W.log(g,'bad','Not enough cash',`Those berth rights cost ${money(W.lane(arg).price)}.`)}
+  if(a==='vmove'){const [,vid,to]=b.dataset.act.split(':'),v=vehBy(+vid);if(v&&spend(C.MOVE,'Repositioning a ship','maint')){const d=W.capOf(g,v);v.depot=to;v.lane=null;v.down=Math.max(v.down,1);g.spot=g.spot.filter(L=>L.veh!==v.id);if(d)d.depot=to;W.log(g,'info',`${v.unit} repositioning to ${depName(to)}`,`She is out next week on the delivery voyage${d?`, and Capt. ${d.name} goes with her`:''}. Give her a lane there.`)}}
+  if(a==='dmove'){const [,did,to]=b.dataset.act.split(':'),d=captBy(+did);if(d&&spend(C.RELOC,'Relocating a captain','hirefee')){const v=g.veh.find(x=>x.captain===d.id);if(v)v.captain=null;d.depot=to;W.log(g,'info',`Capt. ${d.name} relocating to ${depName(to)}`,`Give them a ship there on the Fleet tab.`)}}
+  if(a==='review'){endModal();return}
+  if(a==='clk'){setSpeed(+arg);return}
+  if(a!=='new'&&a!=='ret'&&a!=='fire')confirm=null;
+  if(a==='lease'){const T=VT[arg];if(T&&spend(T.setup,`Delivering a ${T.name.toLowerCase()}`)){const unit=W.shipName(g);
+    g.veh.push({id:g.nid++,type:arg,unit,cond:100,lane:null,depot:dep,captain:null,down:0,shop:false,last:null});W.log(g,'deal',`Chartered ${unit}`,`A ${T.name.toLowerCase()} is at anchor off ${depName(dep)}. Give her a captain and a lane on the Fleet tab.`)}}
+  if(a==='shop'){const v=vehBy(+arg);if(v){v.shop=true;W.log(g,'info',`${v.unit} booked into drydock`,`She will be out next week and come back at 96% condition for about ${kmoney(dockCost(v))}.`)}}
+  if(a==='ret'){const v=vehBy(+arg);if(v&&conf('ret'+v.id)){const T=VT[v.type];W.book(g,'hire',3*T.hire);g.veh=g.veh.filter(x=>x!==v);g.spot=g.spot.filter(L=>L.veh!==v.id);W.log(g,'info',`Redelivered ${v.unit}`,`Early redelivery fee: ${money(3*T.hire)}.`)}else if(confirm)return}
+  if(a==='fire'){const d=captBy(+arg);if(d&&conf('fire'+d.id)){W.book(g,'wage',2*d.wage);g.capt=g.capt.filter(x=>x!==d);const v=g.veh.find(x=>x.captain===d.id);if(v)v.captain=null;W.log(g,'info',`Capt. ${d.name} let go`,`Severance: ${money(2*d.wage)}.`)}else if(confirm)return}
+  if(a==='hire'){const p=g.pool.find(x=>x.id===+arg);if(p&&spend(C.HIRE[p.lic],'Hiring a captain','hirefee')){g.pool=g.pool.filter(x=>x!==p);
+    const d={id:p.id,name:p.name,lic:p.lic,exp:p.exp,sea:p.sea,wage:p.ask,morale:72,depot:dep,hired:g.week,last:null};g.capt.push(d);
+    const v=g.veh.filter(v=>!v.captain&&v.depot===d.depot&&W.canSail(d,v)).sort((a,b)=>(b.lane?1:0)-(a.lane?1:0))[0];if(v)v.captain=d.id;
+    W.log(g,'deal',`Hired Capt. ${d.name}`,`${d.lic==='Ocean'?'Ocean master':'Coastal master'}, ${d.exp} yrs, ${money(d.wage)}/wk.${v?` Takes command of ${v.unit}.`:' Give them a ship on the Fleet tab.'}`)}}
+  if(a==='upg'&&!g.up[arg]&&C.UP[arg]){if(spend(C.UP[arg],'That upgrade')){g.up[arg]=true;W.log(g,'deal',{berth:'Priority berth windows booked',bridge:'Bridge suite installed',welfare:'Crew welfare program launched'}[arg],{berth:'Port time per shipper call drops 25%. Check whether a lane can now share a ship.',bridge:'Casualty risk is halved, fuel use is down 6% and heavy weather slows you less.',welfare:'Captain morale will settle 10 points higher.'}[arg])}}
+  if(a==='pitch'){const s=g.ships.find(x=>x.id===arg);if(s&&!s.signed&&s.pitched!==g.week&&spend(C.PITCH,'A sales trip','pitch')){s.pitched=g.week;const r=W.lane(s.lane);
+    if(Math.random()<pitchOdds()){s.signed=true;s.sat=75;s.left=C.CON;s.rate=s.list;W.log(g,'deal',`Won ${s.name}`,`About ${fu(W.shipMean(s,g.week),r)} a week on ${r.name} at ${money(s.rate)}/${U(r)} for ${C.CON} weeks.`,'Check that the lane has the capacity. A new shipper whose cargo gets rolled cancels fast.')}
+    else W.log(g,'info',`${s.name} said not yet`,'They are staying with their current line for now. Better reputation improves the odds.')}}
+  if(a==='bookload'){const L=g.loads.find(x=>x.id===+arg),sel=$('#ld-'+arg);if(L&&sel){g.loads=g.loads.filter(x=>x!==L);L.veh=+sel.value;g.spot.push(L);W.log(g,'info',`Booked: ${L.goods} to ${L.to}`,`${vehBy(L.veh).unit} sails it next week for ${money(L.pay)}.`)}}
+  if(a==='unbook'){const L=g.spot.find(x=>x.id===+arg);if(L){g.spot=g.spot.filter(x=>x!==L);g.loads.push(L)}}
+  if(a==='accept'){const o=g.offers.find(x=>x.id===+arg);if(o){const s=g.ships.find(x=>x.id===o.sid),r=W.lane(s.lane);s.signed=true;s.rate=o.rate;s.sat=75;s.left=C.CON;g.offers=g.offers.filter(x=>x!==o);W.log(g,'deal',`Signed ${s.name}`,`About ${fu(W.shipMean(s,g.week),r)} a week on ${r.name} at ${money(s.rate)}/${U(r)}. Make sure the lane has room.`)}}
+  if(a==='decline'){g.offers=g.offers.filter(x=>x.id!==+arg)}
+  if(a==='new'){if(!conf('new'))return;g=W.newGame();homeDep();$('#modal').classList.remove('on')}
+  if(a==='extend'&&g.over){W.extend(g);$('#modal').classList.remove('on')}
+  if(a==='new2'){g=W.newGame();homeDep();$('#modal').classList.remove('on')}
+  if(a==='close'&&!arg){$('#modal').classList.remove('on');return}
+  renderAll();
+});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')$('#modal').classList.remove('on')});
+
+/* ---------- live clock: game time runs from Jan 1, settled every midnight ---------- */
+const T0=Date.UTC(2027,0,1),DAYM=1440;
+let speed=60,acc=0,lastF=performance.now(),lastUi=0,lastSave=0,ptrDown=false,pendPane=false,clockOn=false;
+const dayOf=t=>Math.floor(t/DAYM);
+const dLabel=(t,o)=>new Date(T0+dayOf(t)*864e5).toLocaleDateString('en-US',Object.assign({month:'short',day:'numeric',timeZone:'UTC'},o||{}));
+const hhmm=t=>{const m=((Math.floor(t)%DAYM)+DAYM)%DAYM;return String(Math.floor(m/60)).padStart(2,'0')+':'+String(m%60).padStart(2,'0')};
+function ensureT(){if(g&&g.t==null)g.t=((g.week-1)*7)*DAYM+360}
+function setSpeed(v){speed=v;document.querySelectorAll('[data-act^="clk:"]').forEach(b=>b.classList.toggle('on',+b.dataset.act.split(':')[1]===v))}
+function statsLive(){ensureT();const d=dayOf(g.t);
+  $('#sub').textContent=`${dLabel(g.t,{weekday:'short',year:'numeric'})} · `+$('#sub').textContent;
+  if(g.yday!=null)$('#stats').insertAdjacentHTML('beforeend',`<div class="stat"><b>${kmoney(g.yday)}</b><span>Cash from ops yesterday</span></div>`);
+  clockUi()}
+function clockUi(){if(!g)return;ensureT();const d=dayOf(g.t);
+  const a=$('#clkT'),b=$('#clkD');if(a)a.textContent=`${dLabel(g.t)} · ${hhmm(g.t)}`;
+  if(b)b.textContent=g.over?'Season over':`Week ${g.week} · day ${d%7+1} of 7`}
+function settleDay(){const d=dayOf(g.t)-1,c0=g.cash;W.step(g,false,1/7,((d%7)+7)%7===6);g.yday=g.cash-c0}
+function runMinutes(m){let rolled=false;
+  while(m>0&&!g.over){const nx=(dayOf(g.t)+1)*DAYM,h=Math.min(m,nx-g.t);g.t+=h;m-=h;if(g.t>=nx){settleDay();rolled=true}}
+  return rolled}
+const busyEl=()=>{const a=document.activeElement;return ptrDown||(a&&/^(INPUT|SELECT|TEXTAREA)$/.test(a.tagName))};
+function liveRender(){stats();renderFeed();if(busyEl())pendPane=true;else{pendPane=false;renderPane()}}
+addEventListener('pointerdown',()=>{ptrDown=true},true);
+addEventListener('pointerup',()=>{ptrDown=false;if(pendPane)setTimeout(()=>{if(pendPane&&!busyEl()){pendPane=false;renderPane()}},30)},true);
+addEventListener('pointercancel',()=>{ptrDown=false},true);
+function moveUnits(){const svg=map.querySelector('svg');if(!svg||!g)return;const day=g.t/DAYM;
+  svg.querySelectorAll('.mv').forEach(el=>{const path=document.getElementById('L'+el.dataset.l);if(!path)return;
+    const L=el._len??(el._len=path.getTotalLength());if(!L)return;
+    const per=Math.max(.02,+el.dataset.p||1),ph=((day/per+(+el.dataset.o))%1+1)%1,x=ph<.5?ph*2:2-ph*2;
+    const p=path.getPointAtLength(x*L),q=path.getPointAtLength(Math.min(L,x*L+1)),r=path.getPointAtLength(Math.max(0,x*L-1));
+    let ang=Math.atan2(q.y-r.y,q.x-r.x)*180/Math.PI;if(ph>=.5)ang+=180;
+    el.setAttribute('transform',`translate(${p.x.toFixed(1)},${p.y.toFixed(1)})`+(el.dataset.rot==='1'?` rotate(${ang.toFixed(1)})`:''));el.style.visibility='visible'})}
+function frame(now){const dt=Math.min(.25,(now-lastF)/1000);lastF=now;
+  if(g&&speed>0&&!g.over&&!$('#modal').classList.contains('on')){acc+=dt*speed;
+    if(acc>=1){const m=Math.floor(acc);acc-=m;const rolled=runMinutes(m);
+      if(g.over){setSpeed(0);renderAll();endModal()}else if(rolled)liveRender()}}
+  if(now-lastUi>150){lastUi=now;clockUi()}
+  moveUnits();
+  if(now-lastSave>10000){lastSave=now;save()}
+  requestAnimationFrame(frame)}
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&g)save()});
+window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
+}
+</script>
+</body>
+</html>

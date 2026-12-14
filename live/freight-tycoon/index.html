@@ -1,0 +1,799 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Mile Marker Freight Tycoon · Live clock</title>
+<meta name="claude:search" content="A real-time, live-clock trucking tycoon game where you run a regional freight company delivering hardware and other non-perishable goods to stores. Lease cargo vans, box trucks and tractor-trailers, hire drivers from a labor market whose wages move with freight conditions, assign vehicles and drivers to delivery routes, book spot loads from a load board and win store contracts. Drawn as a route map with trucks running lanes out of the depot. The clock starts on January 1 and runs with pause, 1x, 10x and 60x speeds.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday tycoon swagger: a freight business you run one week at a time
+   IDEA a dispatcher's route board: asphalt ground, lane-stripe yellow, hi-vis orange for action and trouble
+   PICTURE the depot with six delivery routes fanning out, trucks running each lane
+   TYPE Barlow Condensed for labels and figures, Barlow for text
+   LAYOUT laptop: stats strip, map left with dispatch desk right, wire and margins beneath; phone: stats, map, sticky advance bar, desk */
+:root{color-scheme:dark;--bg:#1b2027;--bg2:#232a33;--card:#2d3641;--line:#4a5666;--ink:#f2efe8;--mute:#aeb8c4;--red:#ff7a1a;--bad:#ff5b5b;--ok:#5fd39a;--yel:#ffd23f;--van:#7cc4ff;--box:#ffd23f;--rig:#c9a2ff;--off:#ffab5e}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.5 Barlow,system-ui,sans-serif;overflow-x:clip}
+button,select,input{font:inherit;color:inherit}
+h1,h2,h3{font-family:"Barlow Condensed",Barlow,sans-serif;line-height:1.05;letter-spacing:-.01em;margin:0}
+.top{display:flex;flex-wrap:wrap;align-items:center;gap:12px 20px;padding:14px max(2.5vw,16px);background:var(--bg2);border-bottom:2px dashed var(--yel)}
+.brand{display:flex;align-items:center;gap:10px;margin-right:auto}
+.brand h1{font-size:32px}
+.brand small{display:block;color:var(--mute);font-size:14px}
+.stats{display:flex;flex-wrap:wrap;gap:8px 22px}
+.stat b{display:block;font:700 24px/1.1 "Barlow Condensed",sans-serif;white-space:nowrap;font-variant-numeric:tabular-nums}
+.stat span{font-size:13px;color:var(--mute)}
+.adv{display:flex;gap:8px}
+.btn{min-height:44px;padding:8px 16px;border-radius:10px;border:1.5px solid var(--line);background:var(--card);cursor:pointer;font-weight:600}
+.btn:hover{border-color:var(--ink)}
+.btn:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--yel);outline-offset:2px}
+.btn.go{background:var(--red);border-color:var(--red);color:#1b1205}
+.btn.sm{min-height:36px;padding:4px 12px;font-size:14px}
+.btn.warn{border-color:var(--bad);color:var(--bad)}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.main{display:grid;grid-template-columns:minmax(0,1.45fr) minmax(0,1fr);gap:18px;padding:18px max(2.5vw,16px)}
+.fig{position:relative;height:500px;border-radius:16px;background:var(--bg2);border:1.5px solid var(--line);overflow:hidden}
+.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+.legend{font-size:13px;color:var(--mute);margin:8px 2px 0}
+.desk{background:var(--bg2);border:1.5px solid var(--line);border-radius:16px;display:flex;flex-direction:column;max-height:calc(500px + 30px)}
+.tabs{display:flex;flex-wrap:wrap;border-bottom:1.5px solid var(--line);flex:none;padding:0 6px}
+.tabs button{flex:none;background:none;border:0;padding:10px 9px;min-height:44px;cursor:pointer;color:var(--mute);font-weight:600;border-bottom:3px solid transparent}
+.tabs button[aria-selected=true]{color:var(--ink);border-bottom-color:var(--red)}
+.pane{padding:16px;overflow-y:auto}
+.pane h3{font-size:22px;margin:4px 0 8px}
+.pane h4{margin:18px 0 6px;font:700 18px "Barlow Condensed",sans-serif}
+.pane p{margin:6px 0;color:var(--mute);font-size:15px}
+.pane p b,.pane td b,.unit b{color:var(--ink)}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th{text-align:left;color:var(--mute);font-weight:500;padding:6px 6px;border-bottom:1px solid var(--line)}
+td{padding:6px 6px;border-bottom:1px solid color-mix(in srgb,var(--line) 50%,transparent)}
+.num{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+.scroll{overflow-x:auto}
+input[type=number],select{min-height:40px;padding:4px 8px;border-radius:8px;border:1.5px solid var(--line);background:var(--bg);font-size:16px}
+input[type=number]{width:6em}
+select{max-width:100%}
+label.row{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;margin:8px 0}
+label.row>span{min-width:8em;color:var(--mute);font-size:15px}
+.book{border:1.5px dashed var(--line);border-radius:12px;padding:10px 12px;margin:12px 0;background:color-mix(in srgb,var(--card) 60%,transparent)}
+.book p{font-size:14px}
+.book code{font-family:inherit;color:var(--ink);font-weight:600}
+.unit{border:1.5px solid var(--line);border-radius:12px;padding:10px 12px;margin:10px 0;background:var(--card);font-size:14px;color:var(--mute)}
+.unit .hd{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 10px;margin-bottom:6px}
+.unit .hd b{font:700 19px "Barlow Condensed",sans-serif}
+.unit .ctl{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;margin:6px 0}
+.unit .ctl label{display:flex;flex-direction:column;gap:2px;font-size:13px}
+.unit .acts{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.chip{display:inline-block;padding:1px 8px;border-radius:99px;font-size:13px;font-weight:600;white-space:nowrap}
+.chip.red{background:var(--bad);color:#fff}.chip.ok{background:var(--ok);color:#10241a}.chip.dim{background:var(--line)}.chip.warn{background:var(--off);color:#2a1600}
+.meter{display:inline-block;width:70px;height:8px;border-radius:4px;background:var(--bg);overflow:hidden;vertical-align:middle;margin-left:4px}
+.meter i{display:block;height:100%}
+.lower{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:18px;padding:0 max(2.5vw,16px) 28px}
+.panel{background:var(--bg2);border:1.5px solid var(--line);border-radius:16px;padding:16px}
+.panel h2{font-size:24px;margin-bottom:8px}
+.feed{list-style:none;margin:0;padding:0;max-height:440px;overflow-y:auto}
+.feed li{padding:10px 0;border-bottom:1px solid var(--line)}
+.feed .wk{font:700 14px "Barlow Condensed",sans-serif;color:var(--mute);margin-right:6px}
+.feed .t{font-weight:600}
+.feed .tag-risk .t{color:var(--off)}.feed .tag-deal .t{color:var(--ok)}.feed .tag-bad .t{color:var(--bad)}
+.feed p{margin:3px 0;font-size:14px;color:var(--mute)}
+.feed .note{color:var(--ink);font-size:14px;border-left:3px solid var(--red);padding-left:8px}
+.bars .r{display:grid;grid-template-columns:9em minmax(0,1fr) 4.8em;gap:8px;align-items:center;font-size:14px;margin:6px 0}
+.bars .tr{position:relative;height:14px;background:var(--bg);border-radius:4px;overflow:hidden}
+.bars .tr i{position:absolute;top:0;bottom:0;display:block}
+.bars .tr::after{content:"";position:absolute;left:50%;top:0;bottom:0;width:1px;background:var(--line)}
+.mini{position:relative;height:170px}
+.mini>svg{position:absolute;inset:0;width:100%;height:100%}
+.modal{position:fixed;inset:0;background:#0d1015cc;display:none;place-items:center;padding:16px;z-index:9}
+.modal.on{display:grid}
+.modal>div{background:var(--bg2);border:2px dashed var(--yel);border-radius:18px;max-width:560px;width:100%;padding:22px;max-height:90vh;overflow:auto}
+.modal h2{font-size:40px}
+.grade{font:700 72px/1 "Barlow Condensed",sans-serif;color:var(--red)}
+.foot{font-size:13px;color:var(--mute);padding:0 max(2.5vw,16px) 24px}
+svg text{font-family:Barlow,sans-serif;paint-order:stroke;stroke:var(--card);stroke-width:3px}
+.nav{display:flex;flex-wrap:wrap;align-items:center;gap:4px;padding:0 max(2.5vw,16px);background:var(--bg2);border-bottom:1.5px solid var(--line);position:sticky;top:0;z-index:4}
+.nav button.t{background:none;border:0;padding:12px 14px;min-height:48px;cursor:pointer;color:var(--mute);font:700 19px "Barlow Condensed",sans-serif;letter-spacing:.02em;border-bottom:3px solid transparent;display:flex;align-items:center;gap:6px}
+.nav button.t[aria-selected=true]{color:var(--ink);border-bottom-color:var(--red)}
+.nav button.t .chip{font-family:Barlow,sans-serif}
+.nav .sp{margin-left:auto}
+.page[hidden]{display:none}
+.wide{margin:18px max(2.5vw,16px) 28px}
+.wide .pane{padding:4px 2px;overflow:visible}
+.units{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,380px),1fr));gap:12px;align-items:start}
+.units .unit{margin:0}
+.depbar{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 10px}.depbar .btn.on{border-color:var(--yel);color:var(--yel)}
+.lower.one{grid-template-columns:minmax(0,1fr)}
+@media(max-width:1100px){.main{grid-template-columns:minmax(0,1fr)}.desk{max-height:none}}
+@media(max-width:760px){.lower{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){.brand h1{font-size:28px}.fig{height:540px}.adv{position:fixed;left:0;right:0;bottom:0;z-index:5;padding:10px 16px;background:var(--bg2);border-top:2px dashed var(--yel)}.adv .btn{flex:1}body{padding-bottom:70px}.stat b{font-size:20px}.bars .r{grid-template-columns:7em minmax(0,1fr) 4.4em}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+
+.clk{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.clk .when{display:flex;flex-direction:column;line-height:1.1;margin-right:4px;min-width:7.6em}
+.clk .when b{font-size:18px;font-variant-numeric:tabular-nums}.clk .when span{font-size:12px;color:var(--mute)}
+.clk .btn.on{border-color:var(--yel);color:var(--yel)}
+.clk .btn{min-width:3em}
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="brand">
+    <svg width="44" height="40" viewBox="0 0 44 40" aria-hidden="true"><rect x="2" y="9" width="26" height="19" rx="2" fill="#ffd23f"/><path d="M28 14h8l6 7v7H28z" fill="#ff7a1a"/><rect x="31" y="16" width="5" height="5" fill="#1b2027"/><circle cx="10" cy="30" r="4" fill="#f2efe8" stroke="#1b2027" stroke-width="2"/><circle cx="34" cy="30" r="4" fill="#f2efe8" stroke="#1b2027" stroke-width="2"/><path d="M6 15h16M6 20h12" stroke="#1b2027" stroke-width="2"/></svg>
+    <div><h1>Mile Marker Freight</h1><small id="sub">Trucking freight tycoon</small></div>
+  </div>
+  <div class="stats" id="stats"></div>
+  <div class="adv clk" role="group" aria-label="Game clock"><div class="when"><b id="clkT">Jan 1 · 06:00</b><span id="clkD">Week 1</span></div><button class="btn" data-act="clk:0" aria-label="Pause">❚❚</button><button class="btn" data-act="clk:1">1×</button><button class="btn" data-act="clk:10">10×</button><button class="btn on" data-act="clk:60">60×</button></div>
+</header>
+<nav class="nav" id="nav" role="tablist" aria-label="Sections"></nav>
+<div class="page" id="pg-dash">
+<main class="main">
+  <section>
+    <div id="depmap"></div><div class="fig" id="map" aria-label="Route map"></div>
+    <p class="legend">Click the depot or any route to manage it. Lane colour shows service: yellow is covered, orange is short on capacity, red is a route with paying stores and no truck on it.</p>
+  </section>
+  <section class="desk"><div class="pane" id="dmk"></div></section>
+</main>
+<section class="lower">
+  <div class="panel"><h2>Dispatch wire</h2><ul class="feed" id="feed"></ul></div>
+  <div class="panel"><h2>Route margins</h2><p style="color:var(--mute);font-size:14px;margin:0 0 6px">Last week's freight revenue minus the drivers, fuel, maintenance, leases and chargebacks on each route. Depot overhead is not included.</p><div class="bars" id="rm"></div><h2 style="margin-top:14px">Cash</h2><div class="mini" id="cashfig"></div></div>
+</section>
+<section class="lower one"><div class="panel pane" id="dledger" style="overflow:visible"></div></section>
+</div>
+<div class="page panel wide" id="pg-other" hidden><div class="pane" id="pane"></div></div>
+<p class="foot">All companies, stores, towns and people are invented for the game. Progress saves in this browser.</p>
+<div class="modal" id="modal"><div id="mbody"></div></div>
+
+<script id="model">
+window.FT=(()=>{
+const R=Math.random;
+const gauss=()=>{let u=0,v=0;while(!u)u=R();while(!v)v=R();return Math.sqrt(-2*Math.log(u))*Math.cos(2*Math.PI*v)};
+const clamp=(x,a,b)=>Math.max(a,Math.min(b,x));
+const sum=a=>a.reduce((x,y)=>x+y,0);
+const bump=(w,c,s)=>Math.exp(-(((w-c)/s)**2));
+const pick=a=>a[Math.floor(R()*a.length)];
+const C={YARD:400,PERROUTE:250,WEEKS:26,CON:13,START:150000,DEPOT:2000,CHARGE:25,GUAR:24,STOPH:.6,LOADH:1,PITCH:600,HIRE:{Std:1500,CDL:2500},
+  UP:{routing:28000,telem:22000,benefits:15000},BENWK:70,MISSLOAD:400};
+const VT={
+  van:{name:'Cargo van',short:'Van',cap:6,mpg:16,maint:.11,lease:300,ins:60,lic:'Std',setup:800,wear:500,pre:'V'},
+  box:{name:'Box truck',short:'Box',cap:14,mpg:9,maint:.17,lease:520,ins:100,lic:'Std',setup:1500,wear:420,pre:'B'},
+  rig:{name:'Tractor-trailer',short:'Rig',cap:26,mpg:6.5,maint:.24,lease:1000,ins:180,lic:'CDL',setup:3000,wear:650,pre:'T'}};
+const DEPOTS=[
+  {id:'home',name:'Mile Marker depot',town:'Tri-County',price:70000,fixed:2000,blurb:'A busy tri-county hub: a downtown loop, suburbs, a lake, farm valleys, mountain towns and an interstate DC line.'},
+  {id:'hc',name:'Harbor City terminal',town:'Harbor City',price:85000,fixed:1500,blurb:'A port city down the coast: dense metro stores, beach towns, farm country inland and an import distribution center.'},
+  {id:'rb',name:'Ridgeback yard',town:'Ridgeback',price:55000,fixed:1100,blurb:'A high-plains crossroads town: a few local stores, long fast miles and a big regional DC on the border line.'}];
+const ROUTES=[
+  {id:'dt',dep:'home',price:10000,name:'Downtown Loop',short:'Downtown',miles:34,speed:22,noRig:true,blurb:'Tight docks and alleys downtown. No tractor-trailers.'},
+  {id:'rv',dep:'home',price:14000,name:'Riverside Run',short:'Riverside',miles:76,speed:38,blurb:'Suburban strip centers along the river road.'},
+  {id:'ls',dep:'home',price:16000,name:'Lakeshore',short:'Lakeshore',miles:118,speed:42,blurb:'Resort towns that get busy in summer.'},
+  {id:'nv',dep:'home',price:16000,name:'North Valley',short:'N. Valley',miles:148,speed:45,blurb:'Farm towns and a building supply yard up the valley.'},
+  {id:'mt',dep:'home',price:15000,name:'Mountain Towns',short:'Mountain',miles:236,speed:38,blurb:'Long climbs to small stores. Few pallets, high rates.'},
+  {id:'is',dep:'home',price:26000,name:'Interstate Line',short:'Interstate',miles:390,speed:56,blurb:'Distribution centers two states over. Built for big rigs.'},
+  {id:'pc',dep:'hc',price:15000,name:'Port Commerce Loop',short:'Port Loop',miles:42,speed:24,noRig:true,blurb:'Old warehouse district by the docks. No tractor-trailers.'},
+  {id:'cs',dep:'hc',price:18000,name:'Coastal Highway',short:'Coastal',miles:132,speed:46,blurb:'Beach towns up the coast road, busiest in summer.'},
+  {id:'ib',dep:'hc',price:16000,name:'Inland Belt',short:'Inland',miles:188,speed:44,blurb:'Farm towns and a building supply yard behind the coastal hills.'},
+  {id:'pd',dep:'hc',price:25000,name:'Port Distribution',short:'Port DC',miles:310,speed:55,blurb:'Import freight from the port to big distribution centers.'},
+  {id:'rt',dep:'rb',price:9000,name:'Ridgeback Town',short:'Town',miles:30,speed:26,noRig:true,blurb:'Main street stores in town. No tractor-trailers.'},
+  {id:'hp',dep:'rb',price:14000,name:'High Plains',short:'Plains',miles:210,speed:52,blurb:'Ranch country: long, fast, empty roads.'},
+  {id:'mx',dep:'rb',price:22000,name:'Border Freight Line',short:'Border',miles:420,speed:58,blurb:'A huge regional DC near the state line. Built for big rigs.'}];
+const KIND={
+  hardware:{l:'Hardware',s:w=>1+.22*bump(w,17,7)+.12*bump(w,46,4)},
+  office:{l:'Office supply',s:w=>1+.3*bump(w,33,3)+.1*bump(w,46,4)},
+  paint:{l:'Paint',s:w=>1+.25*bump(w,16,6)},
+  home:{l:'Home goods',s:w=>1+.35*bump(w,46,4)},
+  auto:{l:'Auto parts',s:w=>1+.2*bump(w,4,4)+.15*bump(w,48,4)},
+  garden:{l:'Garden center',s:w=>.8+.9*bump(w,17,5)},
+  tile:{l:'Flooring',s:w=>1+.15*bump(w,18,8)},
+  tools:{l:'Tools',s:w=>1+.3*bump(w,47,4)},
+  farm:{l:'Farm supply',s:w=>1+.3*bump(w,14,5)},
+  lumber:{l:'Building supply',s:w=>1+.3*bump(w,20,8)},
+  marine:{l:'Marine supply',s:w=>.8+.7*bump(w,26,6)},
+  furniture:{l:'Furniture',s:w=>1+.2*bump(w,46,4)+.1*bump(w,30,4)},
+  appliance:{l:'Appliances',s:w=>1+.25*bump(w,46,4)},
+  sport:{l:'Outdoor goods',s:w=>1+.3*bump(w,24,6)+.2*bump(w,47,3)},
+  dc:{l:'Distribution center',s:w=>1+.3*bump(w,45,5)}};
+const STORES=[
+  ['cornerstone','Cornerstone Hardware','hardware','dt',9,89,1,82],['brightside','Brightside Office Supply','office','dt',6,86,1,80],['metro','Metro Paint & Coatings','paint','dt',7,91,1,78],['uptown','Uptown Home Goods','home','dt',8,89,0],
+  ['riverbend','Riverbend Home Center','hardware','rv',18,99,1,80],['lakeside','Lakeside Auto Parts','auto','rv',8,101,1,76],['greenleaf','Greenleaf Garden Supply','garden','rv',10,97,1,80],['harbor','Harbor Tile & Floor','tile','rv',9,101,0],
+  ['shoreline','Shoreline Hardware','hardware','ls',10,112,1,78],['bayview','Bayview Furniture Outlet','furniture','ls',9,114,1,76],['dockside','Dockside Marine Supply','marine','ls',6,116,1,80],['northpoint','Northpoint Appliance','appliance','ls',8,112,0],
+  ['kessler','Kessler Tool Supply','tools','nv',10,116,1,68],['valleyfarm','Valley Farm & Fleet','farm','nv',14,114,1,70],['pineridge','Pine Ridge Building Supply','lumber','nv',12,118,0],
+  ['summit','Summit Hardware','hardware','mt',6,152,1,70],['timberline','Timberline Outfitters','sport','mt',5,150,0],['crestview','Crestview Auto Parts','auto','mt',5,146,0],['highpass','Highpass Building Supply','lumber','mt',8,154,0],
+  ['granite','Granite Bay Home Distribution','dc','is',48,103,1,80],
+  ['pier9','Pier 9 Hardware','hardware','pc',12,92,0,0,1],['wharfside','Wharfside Stationers','office','pc',8,90,0,0,1],['saltline','Saltline Paint Co.','paint','pc',7,94,0],['bayfront','Bayfront Home & Bath','home','pc',10,92,0],
+  ['gullpoint','Gull Point Marine','marine','cs',9,113,0,0,1],['seacliff','Seacliff Hardware','hardware','cs',11,110,0,0,1],['tidewater','Tidewater Furniture','furniture','cs',10,113,0],['sandbar','Sandbar Outdoor','sport','cs',6,115,0],
+  ['fairhaven','Fairhaven Farm Supply','farm','ib',12,120,0,0,1],['crossroads','Crossroads Auto Parts','auto','ib',8,117,0],['brookstone','Brookstone Building Supply','lumber','ib',12,124,0],['millbrook','Millbrook Appliance','appliance','ib',7,120,0],
+  ['hcimport','Harbor City Import DC','dc','pd',44,99,0,0,1],['meridian','Meridian Tool Warehouse','dc','pd',22,97,0],
+  ['redmesa','Red Mesa Hardware','hardware','rt',8,87,0,0,1],['canyon','Canyon Office Supply','office','rt',5,85,0],['sunbaked','Sunbaked Garden Center','garden','rt',9,85,0,0,1],
+  ['prairie','Prairie Fleet & Farm','farm','hp',14,126,0,0,1],['windmill','Windmill Lumber','lumber','hp',10,129,0],['dustytrail','Dusty Trail Auto','auto','hp',6,124,0],
+  ['rbdc','Ridgeback Regional DC','dc','mx',52,101,0,0,1],['sierra','Sierra Appliance Hub','dc','mx',18,99,0],['keystone','Keystone Office Warehouse','dc','is',20,101,0]];
+const FIRST=['Alex','Jordan','Sam','Priya','Luis','Kim','Andre','Nina','Omar','Grace','Tyrell','Hana','Victor','Rae','Colin','Mei','Darius','Lena','Jamal','Ines','Wes','Tara','Diego','Joy','Bo','Carmen','Eli','Fatima','Gus','Ivy'];
+const LAST=['Okafor','Brandt','Nguyen','Silva','Kowalski','Reyes','Fischer','Mahoney','Patel','Lindqvist','Castillo','Haddad','Morrow','Tanaka','Bishop','Varga','Quinn','Adeyemi','Holt','Serrano','Pike','Navarro','Osei','Larkin'];
+const TOWNS=['Port Ellery','Ashby Crossing','Fenwick','Granger Flats','Oldbridge','Mercer Gap','Halverton','Quarry Hill','Sable Point','Tamsin','Cobb Station','Wrenfield','Dunmore Bend','Kestrel Ridge'];
+const GOODS=['paint and sundries','plumbing fixtures','fasteners','ceramic tile','power tools','office chairs','auto batteries','lawn mowers','steel shelving','water heaters','bagged concrete','patio furniture','light fixtures','copy paper'];
+
+const fxOn=(g,t)=>g.fx.find(f=>f.type===t);
+const route=id=>ROUTES.find(r=>r.id===id);
+const depot=id=>DEPOTS.find(d=>d.id===id);
+const owns=(g,rid)=>g.own.includes(rid);
+const ownedRoutes=g=>ROUTES.filter(r=>owns(g,r.id));
+const mkStore=([id,name,kind,rt,base,rate,signed,sat,anchor])=>({id,name,kind,route:rt,base,rate,list:rate,mult:1,signed:!!signed,sat:sat||70,left:signed?4+Math.floor(R()*10):0,last:null,anchor:!!(anchor||(rt&&['dt','rv','ls','nv','mt','is'].includes(rt)&&signed))});
+function migrate(g){if(!g.deps){g.deps=['home'];g.own=ROUTES.filter(r=>r.dep==='home').map(r=>r.id)}
+  for(const st of STORES)if(!g.stores.find(x=>x.id===st[0]))g.stores.push(mkStore(st));
+  for(const x of g.stores)if(x.anchor==null){const st=STORES.find(y=>y[0]===x.id);x.anchor=!!(st&&(st[8]||(['dt','rv','ls','nv','mt','is'].includes(st[3])&&st[6])))}
+  for(const v of g.veh)v.depot=v.depot||'home';for(const d of g.drv)d.depot=d.depot||'home';return g}
+function buyDepot(g,id){const D=depot(id);if(!D||g.deps.includes(id)||g.cash<D.price)return false;book(g,'prop',D.price);g.deps.push(id);
+  log(g,'deal',`Bought ${D.name}`,`${money0(D.price)} for the yard in ${D.town}, plus ${money0(C.YARD)}/wk overhead and ${money0(C.PERROUTE)}/wk for each route you run there. Buy a route there to get anchor stores, then lease vehicles and hire drivers for it.`,'Each depot runs its own fleet and drivers. Vehicles can only run routes out of the depot they are based at.');return true}
+function buyRoute(g,rid){const r=route(rid);if(!r||owns(g,rid)||!g.deps.includes(r.dep)||g.cash<r.price)return false;book(g,'prop',r.price);g.own.push(rid);
+  const an=g.stores.filter(x=>x.route===rid&&x.anchor);for(const x of an){x.signed=true;x.sat=75;x.left=C.CON;x.rate=x.list}
+  log(g,'deal',`Bought ${r.name}`,`Route rights cost ${money0(r.price)}. ${an.map(x=>x.name).join(' and ')} signed on as anchor stores, about ${Math.round(sum(an.map(x=>storeMean(x,g.week))))} pallets a week. Put a truck on it before they miss deliveries.`,'The rest of the route\'s stores are prospects you can pitch or win by offer.');return true}
+function depFixed(g,id){return C.YARD+C.PERROUTE*g.own.filter(r=>route(r).dep===id).length}
+const money0=n=>'$'+Math.round(n).toLocaleString('en-US');
+let K=1;
+function book1(g,f,a){const k=K;K=1;book(g,f,a);K=k}
+function book(g,f,a){a*=K;g.cur[f]=(g.cur[f]||0)+a;g.ytd[f]=(g.ytd[f]||0)+a;g.cash-=a}
+function earn(g,f,a){a*=K;g.cur[f]=(g.cur[f]||0)+a;g.ytd[f]=(g.ytd[f]||0)+a;g.cash+=a}
+function log(g,tag,title,text,note,extra){g.feed.unshift(Object.assign({id:g.nid++,w:g.week,t:g.t,tag,title,text,note},extra||{}));g.feed.length=Math.min(g.feed.length,70)}
+
+function wageMkt(g,lic){return lic==='CDL'?28.5*g.mkt.lab:21*(.4+.6*g.mkt.lab)}
+function spotRate(g){return 2.4*g.mkt.s}
+function fuelPrice(g,type){return g.mkt.diesel*(type==='van'?.9:1)}
+const cal=w=>((w-1)%52+52)%52+1; // live clock: game week n is calendar week n from Jan 1
+const endW=g=>g.end||C.WEEKS;
+function storeMean(s,w){return s.base*s.mult*KIND[s.kind].s(cal(w))}
+function signedOn(g,rid){return g.stores.filter(s=>s.route===rid&&s.signed)}
+function tripH(g,r){return r.miles/(r.speed*(fxOn(g,'storm')?.7:1))+Math.max(1,signedOn(g,r.id).length)*C.STOPH*(g.up.routing?.75:1)+C.LOADH}
+function canDrive(d,v){return VT[v.type].lic!=='CDL'||d.lic==='CDL'}
+function canRun(v,r){return !(r.noRig&&v.type==='rig')}
+function drvOf(g,v){return v.driver?g.drv.find(d=>d.id===v.driver):null}
+function spotH(g,v){return sum(g.spot.filter(L=>L.veh===v.id).map(L=>L.hours))}
+function capEst(g,r){const tH=tripH(g,r);return sum(g.veh.filter(v=>v.route===r.id&&drvOf(g,v)&&v.down<=0&&!v.shop&&canRun(v,r)).map(v=>Math.floor(Math.max(0,g.pol.hrs-spotH(g,v))/tH)*VT[v.type].cap))}
+function demEst(g,r){return sum(signedOn(g,r.id).map(s=>storeMean(s,g.week)))}
+function freeEst(g,v){const r=v.route&&route(v.route);let used=spotH(g,v);
+  if(r&&canRun(v,r)){const vs=g.veh.filter(x=>x.route===r.id&&drvOf(g,x)&&x.down<=0),tot=sum(vs.map(x=>VT[x.type].cap))||VT[v.type].cap;
+    const need=Math.ceil(demEst(g,r)*VT[v.type].cap/tot/VT[v.type].cap);used+=Math.min(Math.max(0,g.pol.hrs-used),need*tripH(g,r))}
+  return Math.max(0,g.pol.hrs-used)}
+function mkDriver(g,lic){const exp=Math.round(R()**1.5*20),mk=wageMkt(g,lic);
+  return{id:g.nid++,name:pick(FIRST)+' '+pick(LAST),lic,exp,safety:Math.round(clamp(55+exp*1.6+gauss()*10,30,98)),
+    ask:Math.round(mk*(.92+exp*.008+R()*.08)*4)/4}}
+function mkLoad(g){const t=R(),s=g.mkt.s;let L;
+  if(t<.4){const mi=Math.round((300+R()*420)/10)*10;L={kind:'Full truckload',pallets:20+Math.floor(R()*7),miles:mi,pay:mi*2.45*s}}
+  else if(t<.8){const mi=Math.round((150+R()*260)/10)*10;L={kind:'Partial load',pallets:8+Math.floor(R()*7),miles:mi,pay:mi*1.75*s}}
+  else{const mi=Math.round((80+R()*150)/10)*10;L={kind:'Hot shot',pallets:2+Math.floor(R()*4),miles:mi,pay:mi*1.5*s}}
+  L.pay=Math.round(L.pay*(.9+R()*.2)/5)*5;L.hours=+(L.miles/52+2).toFixed(1);L.id=g.nid++;L.to=pick(TOWNS);L.goods=pick(GOODS);return L}
+
+function step(g,quiet,f=1,end=true){K=f;try{
+  const w=g.week,P=x=>1-Math.pow(1-Math.min(1,x),f);
+  g.cur=Object.assign({w,rev:0,spot:0,dem:0,del:0,byR:{},quits:0},g.cur||{});
+  const c=g.cur;
+  for(const d of g.drv)d.h=0;
+  for(const v of g.veh){v.hrs=0;v.mi=0;v.trips=0;v.rH=0;v.broke=false;const d=drvOf(g,v);
+    if(v.shop){v.shop=false;book1(g,'maint',Math.round((100-v.cond)*45+300));v.cond=96;v.down=Math.max(v.down,1)}
+    v.avail=v.down<=1e-6&&d?g.pol.hrs:0;
+    if(v.avail>0&&(v.route||g.spot.some(L=>L.veh===v.id))){const p=((100-v.cond)/100)**2*.5;
+      if(R()<P(p)){const cost=Math.round((1200+R()*2600)/50)*50;book1(g,'maint',cost);v.avail=Math.round(v.avail*.45);v.cond=Math.min(100,v.cond+12);v.broke=true;if(f<1)v.down=Math.max(v.down,.35);
+        if(!quiet)log(g,'bad',`${v.unit} broke down`,`Roadside repair cost ${'$'+cost.toLocaleString('en-US')} and ${f<1?'a few days':'most of the week'}.`,'Breakdown risk climbs fast as condition drops. A planned shop visit costs less than a roadside failure and a missed route.')}}}
+  // spot loads run first: a booked load starts at the next midnight and is paid over the following 7 days
+  for(const L of g.spot){const v=g.veh.find(x=>x.id===L.veh);
+    if(!L.go){if(v&&v.avail-v.hrs>=L.hours&&VT[v.type].cap>=L.pallets){L.go=1;L.d=0}
+      else{L.dead=1;book1(g,'charge',C.MISSLOAD);g.rep=Math.max(0,g.rep-2);if(!quiet)log(g,'bad','Spot load missed',`${v?v.unit:'The truck'} could not run the ${L.goods} load to ${L.to}. The broker charged a $${C.MISSLOAD} fall-off fee.`,'Spot loads take hours from the same driver week as the route. Check free hours before booking.');continue}}
+    if(v){v.hrs+=Math.min(L.hours,Math.max(0,v.avail-v.hrs));v.mi+=L.miles}
+    earn(g,'spot',L.pay);L.d+=f;if(L.d>=1-1e-6){L.dead=1;c.spotN=(c.spotN||0)+1}}
+  g.spot=g.spot.filter(L=>!L.dead);
+  // routes
+  for(const r of ownedRoutes(g)){const ss=signedOn(g,r.id),tH=tripH(g,r),b={dem:0,del:0,cap:0,rev:0,cost:0,trips:0,tH};
+    const ds=ss.map(s=>Math.max(0,Math.round(storeMean(s,w)*Math.exp(gauss()*.12-.0072))));
+    b.dem=sum(ds);let rem=b.dem;
+    const vs=g.veh.filter(v=>v.route===r.id&&v.avail>0&&canRun(v,r)).sort((a,z)=>VT[z.type].cap-VT[a.type].cap);
+    for(const v of vs){const cap=VT[v.type].cap,maxT=Math.floor(Math.max(0,v.avail-v.hrs)/tH);b.cap+=maxT*cap;
+      const t=Math.min(maxT,Math.ceil(rem/cap));if(t<=0)continue;rem-=Math.min(rem,t*cap);v.trips+=t;v.hrs+=t*tH;v.rH+=t*tH;v.mi+=t*r.miles;b.trips+=t}
+    b.del=b.dem-rem;const fl=b.dem?b.del/b.dem:1;
+    ss.forEach((s,i)=>{const dl=ds[i]*fl,rv=dl*s.rate,miss=ds[i]-dl;earn(g,'rev',rv);b.rev+=rv;
+      if(miss>0){book(g,'charge',miss*C.CHARGE);b.cost+=miss*C.CHARGE}
+      s.last={dem:ds[i],del:dl};s.sat=clamp(s.sat+(fl>=.98?2.5:clamp((fl-.95)*70,-12,1))*f,0,100)});
+    const a=c.byR[r.id]=c.byR[r.id]||{dem:0,del:0,cap:0,rev:0,cost:0,trips:0};for(const k of ['dem','del','cap','trips','rev','cost'])a[k]+=b[k]*f;a.tH=tH;a.fill=a.dem?a.del/a.dem:1;
+    c.dem+=b.dem*f;c.del+=b.del*f}
+  // vehicles: running costs, wear, accidents
+  for(const v of g.veh){const T=VT[v.type],d=drvOf(g,v);
+    const fuel=v.mi/T.mpg*fuelPrice(g,v.type)*(g.up.telem?.94:1),mt=v.mi*T.maint*(1+(100-v.cond)/100);
+    book(g,'fuel',fuel);book(g,'maint',mt);book(g,'lease',T.lease+T.ins);
+    v.cond=Math.max(5,v.cond-v.mi/T.wear*f);
+    const A=v.acc=v.acc||{mi:0,trips:0,hrs:0,rH:0,cost:0,broke:false};
+    A.mi+=v.mi*f;A.trips+=v.trips*f;A.hrs+=v.hrs*f;A.rH+=v.rH*f;A.cost+=(fuel+mt+T.lease+T.ins)*f;A.broke=A.broke||v.broke;
+    if(v.route&&c.byR[v.route])c.byR[v.route].cost+=(fuel+mt+T.lease+T.ins)*f;
+    if(d)d.h+=v.hrs;
+    if(v.down>0)v.down=Math.max(0,+(v.down-f).toFixed(4));
+    if(d&&v.mi>0){const p=v.mi/1000*.005*(115-d.safety)/50*(g.up.telem?.5:1);
+      if(R()<P(p)){const cost=Math.round((5000+R()*13000)/100)*100;book1(g,'acc',cost);v.down=2;d.morale=Math.max(0,d.morale-10);
+        for(const s of signedOn(g,v.route||''))s.sat=Math.max(0,s.sat-4);
+        if(!quiet)log(g,'bad',`Accident: ${v.unit}`,`${d.name} is unhurt, but the claim and deductible cost ${'$'+cost.toLocaleString('en-US')} and the vehicle is out for 2 weeks.`,'Accident risk scales with miles driven and falls with driver safety score. Telematics and coaching halve it.')}}}
+  // drivers: pay, morale, quits
+  for(const d of g.drv){const mk=wageMkt(g,d.lic),paid=Math.max(d.h,C.GUAR),reg=Math.min(paid,40)*d.wage,ot=Math.max(0,paid-40)*d.wage*1.5;
+    book(g,'wage',reg);book(g,'ot',ot);
+    const v=g.veh.find(x=>x.driver===d.id);if(v&&v.route&&c.byR[v.route])c.byR[v.route].cost+=(reg+ot)*f;
+    const tgt=68+(d.wage/mk-1)*300-Math.max(0,d.h-50)*3-(d.h<10?6:0)+(g.up.benefits?10:0);
+    d.morale=clamp(d.morale+P(.3)*(tgt-d.morale),0,100);d.last={h:d.h,pay:reg+ot};d.exp+=f/26}
+  for(const d of [...g.drv]){const p=d.morale<45?(45-d.morale)/80:.003;
+    if(R()<P(p)){g.drv=g.drv.filter(x=>x!==d);const v=g.veh.find(x=>x.driver===d.id);if(v)v.driver=null;c.quits++;g.quits=(g.quits||0)+1;
+      if(!quiet)log(g,'bad',`${d.name} quit`,`${v?v.unit+' has no driver now.':'They were not assigned.'} ${d.morale<45?`Morale was ${Math.round(d.morale)}/100.`:'They moved out of state.'}`,d.morale<45?`They earned $${d.wage.toFixed(2)}/hr against a market rate of $${wageMkt(g,d.lic).toFixed(2)}. Pay below market and long weeks push drivers to rivals.`:null)}}
+  book(g,'fixed',sum(g.deps.map(id=>depFixed(g,id))));
+  if(g.up.benefits)book(g,'benefits',C.BENWK*g.drv.length);
+  const sg=g.stores.filter(s=>s.signed);g.rep=sg.length?sum(sg.map(s=>s.sat))/sg.length:40;
+  K=1;
+  if(!end)return;
+  for(const v of g.veh){v.last=v.acc||{mi:0,trips:0,hrs:0,rH:0,cost:0,broke:false};v.acc=null}
+  if(!quiet)for(const o of g.offers)log(g,'info','Offer lapsed',`${o.name} gave the business to another carrier.`);
+  g.offers=[];
+  // store contracts
+  for(const s of g.stores){if(!s.signed)continue;s.left--;
+    if(s.sat<25){s.signed=false;if(!quiet)log(g,'bad',`${s.name} cancelled`,`They moved their freight to another carrier after missed deliveries on ${route(s.route).name}.`,'Every missed pallet also costs a chargeback. Keep capacity above demand, especially before seasonal peaks.')}
+    else if(s.left<=0){
+      if(s.sat>=60){const nr=Math.round(s.rate*(.97+.06*g.mkt.s));if(!quiet)log(g,'deal',`${s.name} renewed`,`Another ${C.CON} weeks at $${nr}/pallet (was $${s.rate}).`);s.rate=nr;s.left=C.CON}
+      else if(R()<.5){s.signed=false;if(!quiet)log(g,'bad',`${s.name} did not renew`,`Satisfaction was ${Math.round(s.sat)}/100 at renewal.`)}
+      else{s.rate=Math.round(s.rate*.95);s.left=C.CON;if(!quiet)log(g,'risk',`${s.name} renewed at a discount`,`They stayed, but only at $${s.rate}/pallet after uneven service.`)}}}
+  const sg2=g.stores.filter(s=>s.signed);g.rep=sg2.length?sum(sg2.map(s=>s.sat))/sg2.length:40;
+  for(const r of ownedRoutes(g))if(!c.byR[r.id])c.byR[r.id]={dem:0,del:0,cap:0,rev:0,cost:0,trips:0,tH:tripH(g,r),fill:1};
+  const costs=['wage','ot','fuel','maint','lease','charge','acc','fixed','hire','benefits','pitch'].reduce((a,k)=>a+(c[k]||0),0);
+  c.costs=costs;c.profit=c.rev+c.spot-costs;c.cash=g.cash;c.rep=g.rep;c.fill=c.dem?c.del/c.dem:1;
+  g.hist.push(c);
+  if(!quiet){const short=ownedRoutes(g).filter(r=>c.byR[r.id].dem>0&&c.byR[r.id].fill<.95);
+    if(short.length)log(g,'bad',`Missed ${Math.round(c.dem-c.del)} pallets`,short.map(r=>{const b=c.byR[r.id];return `${r.name}: ${Math.round(b.del)} of ${Math.round(b.dem)} delivered${b.cap===0?' (no truck running it)':''}`}).join('. ')+'.',`Each missed pallet costs a $${C.CHARGE} chargeback and lowers store satisfaction. Below 25 a store cancels.`)}
+  if(!quiet)events(g);
+  market(g);refresh(g);
+  g.cur={};
+  g.week++;if(g.week>endW(g))g.over=true;
+}finally{K=1}}
+
+function market(g){const m=g.mkt,w=cal(g.week+1);
+  let ts=1+.12*bump(w,46,5)+.06*bump(w,17,6)-.06*bump(w,2,4)-.06*bump(w,54,4);if(fxOn(g,'crunch'))ts+=.25;if(fxOn(g,'slump'))ts-=.2;
+  m.s=clamp(m.s+.3*(ts-m.s)+gauss()*.03,.6,1.6);
+  const tl=1+.5*(m.s-1)+(fxOn(g,'shortage')?.12:0);m.lab=clamp(m.lab+.12*(tl-m.lab)+gauss()*.006,.8,1.45);
+  const td=3.85*(fxOn(g,'diesel')?1.22:1);m.diesel=clamp(m.diesel+.2*(td-m.diesel)+gauss()*.04,2.8,5.6);
+  g.mh.push({w,spot:spotRate(g),diesel:m.diesel,cdl:wageMkt(g,'CDL'),std:wageMkt(g,'Std')});if(g.mh.length>70)g.mh.shift()}
+function refresh(g){
+  g.pool=g.pool.filter(()=>R()>.35);while(g.pool.length<5)g.pool.push(mkDriver(g,R()<.4?'CDL':'Std'));
+  g.loads=[];for(let i=0;i<4;i++)g.loads.push(mkLoad(g))}
+
+function events(g){
+  for(const f of g.fx)f.weeks--;g.fx=g.fx.filter(f=>f.weeks>0);
+  const w=cal(g.week+1),winter=w<10||w>46,r=R();
+  if(r<.025&&!fxOn(g,'crunch')&&!fxOn(g,'slump')){g.fx.push({type:'crunch',weeks:4});log(g,'risk','Capacity crunch','Shippers cannot find trucks. Spot rates will climb for about 4 weeks, and driver wages follow.','A tight freight market is good for the load board and bad for payroll. Drivers paid below the new market rate start looking around.')}
+  else if(r<.045&&!fxOn(g,'slump')&&!fxOn(g,'crunch')){g.fx.push({type:'slump',weeks:5});log(g,'risk','Freight recession','Too many trucks chasing too little freight. Spot rates will sag for about 5 weeks.','Contract freight with stores is your ballast when the spot market falls.')}
+  else if(r<.07&&!fxOn(g,'diesel')){g.fx.push({type:'diesel',weeks:4});log(g,'risk','Diesel spike','Refinery outages push diesel about 22% higher for 4 weeks.','Fuel is the biggest per-mile cost. Long routes and empty miles hurt most.')}
+  else if(r<(winter?.12:.08)&&winter&&!fxOn(g,'storm')){g.fx.push({type:'storm',weeks:1});log(g,'risk','Winter storm next week','Roads will run 30% slower, so every trip takes longer and fewer trips fit in a driver\'s week.','Slack capacity is insurance. A route run at 100% of hours has nothing left when trips slow down.')}
+  else if(r<.105&&!fxOn(g,'shortage')){g.fx.push({type:'shortage',weeks:5});log(g,'risk','Driver shortage','Several carriers are raising pay to fill seats. Market wages will rise for about 5 weeks.','Check every driver\'s wage against the market rate on the Drivers tab.')}
+  else if(r<.12){const bad=g.veh.filter(v=>v.cond<55);
+    if(bad.length){for(const v of bad){v.down=Math.max(v.down,1);book(g,'maint',1000)}log(g,'bad','Roadside inspection blitz',`${bad.map(v=>v.unit).join(', ')} failed inspection: $1,000 fine each and out of service next week.`,'Worn vehicles fail inspections and break down. Shop them before condition drops below 55%.')}
+    else log(g,'deal','Inspection blitz: clean sheet','Every vehicle passed roadside inspection.')}
+  if(R()<.05){const s=pick(g.stores.filter(s=>s.signed));if(s){s.mult*=1.2;log(g,'deal',`${s.name} is expanding`,`They will ship about 20% more pallets from now on.`,'More demand on the same route. Check that the route still has spare trips.')}}
+  if(g.mkt.lab>1.08&&R()<.12){const low=g.drv.filter(d=>d.wage<wageMkt(g,d.lic)*.97);for(const d of low)d.morale=Math.max(0,d.morale-8);
+    if(low.length)log(g,'risk','Rival carrier recruiting',`A competitor is calling your drivers. ${low.map(d=>d.name).join(', ')} ${low.length>1?'are':'is'} paid below market and listening.`)}
+  const pros=g.stores.filter(s=>!s.signed&&!s.gone&&owns(g,s.route));
+  if(pros.length&&g.week<endW(g)-3&&R()<.08+g.rep/900){const s=pick(pros),rate=Math.round(s.list*(.93+R()*.12)*Math.sqrt(g.mkt.s));
+    const o={id:g.nid++,sid:s.id,name:s.name,rate,route:s.route};g.offers.push(o);
+    log(g,'deal',`Contract offer: ${s.name}`,`${KIND[s.kind].l} on ${route(s.route).name}, about ${Math.round(storeMean(s,g.week))} pallets a week at $${rate}/pallet for ${C.CON} weeks. Answer before next week.`,null,{offer:o.id})}
+}
+
+function newGame(){
+  const home=pick(DEPOTS).id,cash=Math.round((40000+R()*30000)/1000)*1000;
+  const g={week:-11,cash,startCash:cash,rep:70,pol:{hrs:50},up:{},fx:[],offers:[],veh:[],drv:[],pool:[],loads:[],spot:[],quits:0,
+    stores:STORES.map(mkStore),deps:[home],own:[],
+    mkt:{s:.9+R()*.2,lab:.95+R()*.1,diesel:3.5+R()*.7},mh:[],hist:[],feed:[],ytd:{},cur:{},nid:1,over:false};
+  for(const x of g.stores){x.signed=false;x.left=0}
+  for(let i=0;i<12;i++){market(g);g.week++}
+  g.week=1;g.ss={w:1,worth:cash};
+  // a small market: two routes at the home depot, never the long DC line
+  const rs=ROUTES.filter(r=>r.dep===home),small=rs.filter(r=>r.miles<300).sort(()=>R()-.5),own=small.slice(0,2);
+  g.own=own.map(r=>r.id);
+  // contracts already secured: anchors plus a random pick of the rest
+  let won=0;for(const r of own)for(const x of g.stores.filter(y=>y.route===r.id)){
+    if(x.anchor||R()<.5){x.signed=true;x.sat=Math.round(55+R()*30);x.left=3+Math.floor(R()*10);x.rate=Math.round(x.list*(.95+R()*.08));won++}}
+  for(const r of own)if(!signedOn(g,r.id).length){const x=g.stores.find(y=>y.route===r.id);x.signed=true;x.sat=70;x.left=6;won++}
+  // vehicles: one per owned route, sized to it, plus spares so there are 1-3 driver openings
+  const units={van:101,box:201,rig:301},V=(type,route)=>{const v={id:g.nid++,type,unit:VT[type].pre+'-'+(units[type]++),cond:Math.round(55+R()*35),route,depot:home,driver:null,down:0,shop:false,last:null};g.veh.push(v);return v};
+  for(const r of own){const dem=demEst(g,r);V(r.noRig||r.miles<60?(dem>14?'box':'van'):(dem>20?'box':R()<.5?'box':'van'),r.id)}
+  const openings=1+Math.floor(R()*3),nDrv=Math.max(1,Math.min(2,g.veh.length+1-openings));
+  while(g.veh.length<nDrv+openings)V('van',null);
+  const order=[...g.veh].sort((a,b)=>(b.route?1:0)-(a.route?1:0)||R()-.5);
+  for(let i=0;i<nDrv;i++){const v=order[i],mk=d=>wageMkt(g,d);const d=mkDriver(g,VT[v.type].lic==='CDL'?'CDL':(R()<.25?'CDL':'Std'));
+    const dd={id:d.id,name:d.name,lic:d.lic,exp:d.exp,safety:d.safety,wage:Math.round(mk(d.lic)*(.88+R()*.2)*4)/4,morale:Math.round(35+R()*50),depot:home,hired:0,last:null};g.drv.push(dd);v.driver=dd.id}
+  refresh(g);
+  const D=depot(home),low=g.drv.filter(d=>d.morale<50),unserved=own.filter(r=>!g.veh.some(v=>v.route===r.id&&v.driver));
+  log(g,'info',`You start a small carrier out of ${D.name}`,`${money0(cash)} in the bank, ${g.veh.length} leased vehicles, ${g.drv.length} driver${g.drv.length>1?'s':''}, and ${won} store contract${won>1?'s':''} on ${own.map(r=>r.name).join(' and ')}. Grow the company: win stores, buy routes and depots, and add trucks and drivers as the freight comes in.`,
+    [`${openings} vehicle${openings>1?'s have':' has'} no driver: hire on the Drivers tab.`,unserved.length?`${unserved.map(r=>r.name).join(' and ')} ${unserved.length>1?'have':'has'} paying stores but no driver yet.`:'',low.length?`${low.map(d=>d.name).join(' and ')} ${low.length>1?'are':'is'} unhappy (morale under 50). Check pay against the market.`:''].filter(Boolean).join(' '));
+  return g;
+}
+function grade(g){
+  const ss=g.ss||{w:1,worth:g.startCash||C.START},h=g.hist.filter(x=>x.w>=ss.w),dem=sum(h.map(x=>x.dem)),fill=dem?sum(h.map(x=>x.del))/dem:1;
+  const worth=g.cash+.6*(g.ytd.capex||0)+.9*(g.ytd.prop||0),gain=worth-ss.worth,op=sum(h.map(x=>x.profit));
+  let gr='D';if(gain>=90000&&fill>=.97)gr='A';else if(gain>=50000&&fill>=.94)gr='B';else if(gain>=20000)gr='C';
+  return{worth,gain,fill,gr,op,season:g.season||1,from:ss.w,to:g.week-1};
+}
+function extend(g){const s=grade(g);g.seasons=(g.seasons||[]).concat([s]);g.ss={w:g.week,worth:s.worth};g.end=endW(g)+C.WEEKS;g.season=(g.season||1)+1;g.over=false;
+  log(g,'info',`Season ${g.season} begins`,`Your company, cash, fleet, drivers and contracts carry over. Play on to week ${g.end} for another season grade.`,'Each season is graded on the net worth you add during it and that season\'s on-time rate, so a strong first season does not carry the second.')}
+return{depFixed,extend,endW,DEPOTS,depot,owns,ownedRoutes,migrate,buyDepot,buyRoute,C,VT,ROUTES,KIND,newGame,step,book,earn,log,sum,fxOn,wageMkt,spotRate,fuelPrice,storeMean,signedOn,tripH,canDrive,canRun,drvOf,spotH,capEst,demEst,freeEst,mkDriver,grade,route};
+})();
+</script>
+
+<script>
+{
+const W=window.FT,{C,VT,ROUTES,KIND}=W;
+const $=s=>document.querySelector(s);
+const fmt=n=>Math.round(n).toLocaleString('en-US');
+const money=n=>(n<0?'−$':'$')+Math.abs(Math.round(n)).toLocaleString('en-US');
+const kmoney=n=>Math.abs(n)>=1e6?(n<0?'−$':'$')+(Math.abs(n)/1e6).toFixed(2)+'M':Math.abs(n)>=1e4?(n<0?'−$':'$')+Math.round(Math.abs(n)/1000)+'k':money(n);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const KEY='milemarker-live-v1';
+let g,tab='dash',confirm=null,dep='home';
+const homeDep=()=>{dep=g.deps[0]};
+const depVeh=()=>g.veh.filter(v=>v.depot===dep);
+const depDrv=()=>g.drv.filter(d=>d.depot===dep);
+const depRoutes=()=>ROUTES.filter(r=>r.dep===dep);
+const depName=id=>W.depot(id).name;
+function depBar(){if(g.deps.length<2)return '';return `<div class="depbar" role="group" aria-label="Depot">${g.deps.map(id=>`<button class="btn sm${id===dep?' on':''}" data-act="dep:${id}">${esc(depName(id))}</button>`).join('')}</div>`}
+const lastH=()=>g.hist[g.hist.length-1]||{};
+const hy=()=>g.hist.filter(x=>x.w>=1);
+const COL={van:'var(--van)',box:'var(--box)',rig:'var(--rig)'};
+const vehBy=id=>g.veh.find(v=>v.id===id);
+const drvBy=id=>g.drv.find(d=>d.id===id);
+const satChip=s=>`<span class="chip ${s>=70?'ok':s>=45?'warn':'red'}">${Math.round(s)}</span>`;
+const condCol=c=>c>=70?'var(--ok)':c>=55?'var(--off)':'var(--bad)';
+const meter=(f,col)=>`<span class="meter"><i style="width:${Math.max(0,Math.min(1,f))*100}%;background:${col}"></i></span>`;
+
+function save(){try{localStorage.setItem(KEY,JSON.stringify(g))}catch(e){}}
+function start(data){if(!clockOn){clockOn=true;requestAnimationFrame(frame)}
+  g=data&&data.week?data:null;
+  if(!g){try{const s=localStorage.getItem(KEY);if(s)g=JSON.parse(s)}catch(e){g=null}}
+  if(!g||!g.pol||!g.veh)g=W.newGame();W.migrate(g);homeDep();
+  window.claude?.hot?.snapshot?.(()=>g);
+  renderAll();
+}
+
+function stats(){stats0();statsLive()}
+function stats0(){
+  const h=lastH(),y=hy(),dem=W.sum(y.map(x=>x.dem)),fill=dem?W.sum(y.map(x=>x.del))/dem:null;
+  const wk=Math.min(g.week,W.endW(g));
+  const season=['Winter','Winter','Spring','Spring','Spring','Summer','Summer','Summer','Fall','Fall','Fall','Holiday peak','Winter'][Math.floor(((2*wk-2)%52)/4.34)]||'';
+  $('#sub').textContent=`${g.season>1?`Season ${g.season} · `:''}Week ${wk} of ${W.endW(g)} · ${season}`;
+  $('#stats').innerHTML=[['Cash',kmoney(g.cash)],['Profit last week',y.length?kmoney(h.profit||0):'—'],['Profit to date',kmoney(W.sum(y.map(x=>x.profit)))],['On-time to date',fill==null?'—':(fill*100).toFixed(1)+'%'],['Reputation',Math.round(g.rep)+'/100']]
+    .map(([a,b])=>`<div class="stat"><b>${b}</b><span>${a}</span></div>`).join('');
+  document.querySelectorAll('[data-act=next],[data-act=next4]').forEach(b=>b.disabled=g.over);
+  if(g.over&&!document.getElementById('reopen'))$('.adv').insertAdjacentHTML('beforeend','<button class="btn go" id="reopen" data-act="review">Season review</button>');if(!g.over)document.getElementById('reopen')?.remove();
+}
+
+/* ---------- map ---------- */
+const map=$('#map');
+function laneState(r){const dem=W.demEst(g,r),cap=W.capEst(g,r);return{dem,cap,st:dem<=0?'none':cap<=0?'none-cap':cap<dem*1.02?'short':'ok'}}
+function drawMap(){
+  const Wd=map.clientWidth,H=map.clientHeight;if(!Wd)return;
+  const vert=Wd<560,pad=12,h=lastH(),pos={},RS=depRoutes(),nl=Math.ceil(RS.length/2),left=RS.slice(0,nl).map(r=>r.id),right=RS.slice(nl).map(r=>r.id);
+  const FY=k=>[[.5],[.27,.73],[.17,.5,.83]][k-1]||[];
+  if(!vert){const rw=Math.min(222,Wd*.3),dw=Math.min(200,Wd*.27);
+    left.forEach((id,i)=>pos[id]={x:pad,y:H*FY(left.length)[i]-62,w:rw,h:124});
+    right.forEach((id,i)=>pos[id]={x:Wd-pad-rw,y:H*FY(right.length)[i]-62,w:rw,h:124});
+    pos.depot={x:Wd/2-dw/2,y:H/2-92,w:dw,h:184};
+  }else{const cw=(Wd-pad*4)/3;
+    left.forEach((id,i)=>pos[id]={x:pad+i*(cw+pad),y:pad,w:cw,h:128});
+    right.forEach((id,i)=>pos[id]={x:pad+i*(cw+pad),y:H-pad-128,w:cw,h:128});
+    const dw=Math.min(240,Wd*.7);pos.depot={x:Wd/2-dw/2,y:H/2-80,w:dw,h:160}}
+  const D=pos.depot;
+  const lane=(r,col,wid,dash)=>{const a=pos[r.id],isL=left.includes(r.id);let d;
+    if(!vert){const side=isL?left:right,x1=isL?D.x:D.x+D.w,y1=D.y+D.h/2+(side.indexOf(r.id)-(side.length-1)/2)*34,x2=isL?a.x+a.w:a.x,y2=a.y+a.h/2,cx=(x1+x2)/2;d=`M${x1},${y1} C${cx},${y1} ${cx},${y2} ${x2},${y2}`}
+    else{const x1=D.x+D.w/2+((isL?left:right).indexOf(r.id)-((isL?left:right).length-1)/2)*50,y1=isL?D.y:D.y+D.h,x2=a.x+a.w/2,y2=isL?a.y+a.h:a.y,cy=(y1+y2)/2;d=`M${x1},${y1} C${x1},${cy} ${x2},${cy} ${x2},${y2}`}
+    return `<path d="${d}" fill="none" stroke="#3a434f" stroke-width="${wid+8}" stroke-linecap="round"/><path id="L${r.id}" d="${d}" fill="none" stroke="${col}" stroke-width="${wid}" stroke-dasharray="${dash}" stroke-linecap="round"/>`};
+  let s=`<defs><pattern id="asph" width="14" height="14" patternUnits="userSpaceOnUse"><rect width="14" height="14" fill="#232a33"/><circle cx="3" cy="4" r="1" fill="#2b333d"/><circle cx="10" cy="10" r="1.2" fill="#29313b"/><circle cx="11" cy="2" r=".8" fill="#2e3640"/></pattern></defs><rect width="${Wd}" height="${H}" fill="url(#asph)"/>`;
+  const LS={};
+  for(const r of RS){const L=LS[r.id]=laneState(r);if(!W.owns(g,r.id)){s+=lane(r,'var(--line)',1.5,'2 7');continue}
+    const col=L.st==='none'?'var(--line)':L.st==='none-cap'?'var(--bad)':L.st==='short'?'var(--off)':'var(--yel)';
+    s+=lane(r,col,L.st==='none'?1.5:2+Math.min(5,L.dem/12),L.st==='none'?'2 7':'10 8')}
+  const card=(p,stroke,dashed)=>`<rect x="${p.x}" y="${p.y}" width="${p.w}" height="${p.h}" rx="12" fill="var(--card)" stroke="${stroke}" stroke-width="1.5" ${dashed?'stroke-dasharray="5 5"':''}/>`;
+  const tx=(x,y,t,o='')=>`<text x="${x}" y="${y}" ${o}>${esc(t)}</text>`;
+  const bar=(x,y,w,f,col)=>`<rect x="${x}" y="${y}" width="${w}" height="7" rx="3" fill="var(--bg)"/><rect x="${x}" y="${y}" width="${Math.max(0,Math.min(1,f))*w}" height="7" rx="3" fill="${col}"/>`;
+  for(const r of RS){const p=pos[r.id],L=LS[r.id],x=p.x+12,bw=p.w-24,b=(h.byR||{})[r.id],ss=W.signedOn(g,r.id),vs=g.veh.filter(v=>v.route===r.id);
+    if(!W.owns(g,r.id)){const n=g.stores.filter(x=>x.route===r.id).length;s+=`<g data-tab="locations" data-route="${r.id}" style="cursor:pointer">${card(p,'var(--mute)',true)}`+tx(x,p.y+22,vert?r.short:r.name,'font-size="14" font-weight="600" fill="var(--mute)"')+(vert?'':tx(p.x+p.w-12,p.y+22,`${r.miles} mi`,'font-size="12" fill="var(--mute)" text-anchor="end"'))+tx(x,p.y+46,vert?`${n} stores`:`${n} stores on the route`,'font-size="12" fill="var(--mute)"')+tx(x,p.y+70,vert?money(r.price):`For sale · ${money(r.price)}`,'font-size="13" font-weight="600" fill="var(--yel)"')+tx(x,p.y+94,vert?'tap to buy':'Click to buy route rights','font-size="12" fill="var(--mute)"')+'</g>';continue}
+    const stc=L.st==='none-cap'?'var(--bad)':L.st==='short'?'var(--off)':L.st==='ok'?'var(--ink)':'var(--mute)';
+    s+=`<g data-tab="locations" data-route="${r.id}" style="cursor:pointer">${card(p,stc,L.st==='none')}`;
+    s+=tx(x,p.y+22,vert?r.short:r.name,'font-size="14" font-weight="600" fill="var(--ink)"');
+    if(!vert)s+=tx(p.x+p.w-12,p.y+22,`${r.miles} mi`,'font-size="12" fill="var(--mute)" text-anchor="end"');
+    s+=tx(x,p.y+41,vert?`${ss.length} store${ss.length===1?'':'s'}`:`${ss.length} store${ss.length===1?'':'s'} · ~${fmt(L.dem)} pallets/wk`,'font-size="12" fill="var(--mute)"');
+    s+=tx(x,p.y+60,vert?`cap ${fmt(L.cap)}`:`Capacity ~${fmt(L.cap)} pallets`,`font-size="12" fill="${stc==='var(--ink)'?'var(--mute)':stc}"`)+bar(x,p.y+66,bw,L.dem?L.cap/L.dem/1.5:0,L.st==='ok'?'var(--yel)':L.st==='short'?'var(--off)':'var(--bad)');
+    if(L.dem)s+=`<line x1="${x+bw/1.5}" x2="${x+bw/1.5}" y1="${p.y+63}" y2="${p.y+76}" stroke="var(--ink)" stroke-width="1.5"/>`;
+    s+=tx(x,p.y+94,vs.length?vs.map(v=>v.unit+(W.drvOf(g,v)?'':'*')).join(vert?' ':'  '):(ss.length?'No truck assigned':'No contracts yet'),`font-size="12" font-weight="600" fill="${vs.length?'var(--ink)':ss.length?'var(--bad)':'var(--mute)'}"`);
+    if(b&&b.dem)s+=tx(x,p.y+p.h-10,vert?`${Math.round(b.fill*100)}% on time`:`On time ${Math.round(b.fill*100)}% last week`,`font-size="12" font-weight="600" fill="${b.fill<.95?'var(--bad)':'var(--ok)'}"`);
+    s+='</g>'}
+  {const p=D,x=p.x+14,DV=depVeh(),yard=DV.filter(v=>!v.route),idle=depDrv().filter(d=>!g.veh.some(v=>v.driver===d.id)),nodrv=DV.filter(v=>!v.driver);
+    s+=`<g data-tab="fleet" style="cursor:pointer">${card(p,'var(--yel)')}<rect x="${p.x}" y="${p.y}" width="${p.w}" height="8" rx="4" fill="var(--yel)"/>`;
+    s+=tx(x,p.y+30,depName(dep),'font-size="15" font-weight="600" fill="var(--ink)"');
+    s+=tx(x,p.y+52,`Diesel $${g.mkt.diesel.toFixed(2)} · Spot $${W.spotRate(g).toFixed(2)}/mi`,'font-size="12" fill="var(--mute)"');
+    s+=tx(x,p.y+74,`Fleet ${DV.length} · ${yard.length} in yard`,`font-size="13" fill="${yard.length?'var(--off)':'var(--ink)'}"`);
+    s+=tx(x,p.y+94,`Drivers ${depDrv().length} · ${idle.length} unassigned`,`font-size="13" fill="${idle.length?'var(--off)':'var(--ink)'}"`);
+    s+=tx(x,p.y+114,nodrv.length?`${nodrv.length} vehicle${nodrv.length>1?'s':''} without a driver`:'Every vehicle has a driver',`font-size="13" fill="${nodrv.length?'var(--bad)':'var(--ok)'}"`);
+    s+=tx(x,p.y+134,`${g.spot.length} spot load${g.spot.length===1?'':'s'} booked`,'font-size="13" fill="var(--mute)"');
+    const ty=p.y+p.h-26;DV.forEach((v,i)=>{const vx=x+i*22;if(vx>p.x+p.w-24)return;s+=`<rect x="${vx}" y="${ty}" width="18" height="12" rx="2" fill="${COL[v.type]}" opacity="${v.route&&v.driver?1:.35}"/>`});
+    s+='</g>'}
+  // trucks running lanes
+  const rm=matchMedia('(prefers-reduced-motion: reduce)').matches;
+  let tk='';g.veh.forEach((v,i)=>{const r=v.route&&W.route(v.route);if(!r||r.dep!==dep||!v.driver||v.down>0||!W.canRun(v,r))return;
+    const dur=(3.5+r.miles/70).toFixed(1),off=((i*1.7)%Number(dur)).toFixed(1);
+    const shape=`<rect x="-10" y="-6" width="14" height="12" rx="2" fill="${COL[v.type]}" stroke="var(--bg)" stroke-width="1.5"/><rect x="4" y="-4" width="6" height="10" rx="2" fill="var(--ink)" stroke="var(--bg)" stroke-width="1.5"/><title>${esc(v.unit)} on ${esc(r.name)}</title>`;
+    tk+=`<g class="mv" style="visibility:hidden" data-l="${r.id}" data-p="${(W.tripH(g,r)/24).toFixed(4)}" data-o="${((i*.37)%1).toFixed(3)}" data-rot="0">${shape}</g>`});
+  s+=tk;
+  map.innerHTML=`<svg viewBox="0 0 ${Wd} ${H}" role="img" aria-label="Route map with depot and its delivery routes">${s}</svg>`;
+}
+map.addEventListener('click',e=>{const t=e.target.closest('[data-tab]');if(t){tab=t.dataset.tab;renderPane();window.scrollTo({top:0});
+  if(t.dataset.route){const el=document.getElementById('rt-'+t.dataset.route);if(el)el.scrollIntoView({block:'start'})}}});
+const mapRO=new ResizeObserver(()=>drawMap());mapRO.observe(map);
+
+/* ---------- dispatch desk ---------- */
+const TABS=[['dash','Dashboard'],['fleet','Fleet'],['drivers','Drivers'],['jobs','Jobs'],['locations','Locations']];
+function renderPane(){
+  const badge=id=>{const n=id==='jobs'?g.loads.length+g.offers.length:id==='fleet'?g.veh.filter(v=>!v.driver||!v.route||v.down>0).length:id==='drivers'?g.drv.filter(d=>d.morale<45).length:id==='locations'?W.ownedRoutes(g).filter(r=>laneState(r).st==='none-cap'||laneState(r).st==='short').length:0;
+    return n?` <span class="chip ${id==='jobs'?'dim':'red'}">${n}</span>`:''};
+  $('#nav').innerHTML=TABS.map(([id,l])=>`<button class="t" role="tab" aria-selected="${tab===id}" data-act="tab:${id}">${l}${badge(id)}</button>`).join('')+'<span class="sp"></span><button class="btn sm" data-act="guide">Guide</button>';
+  const dash=tab==='dash';$('#pg-dash').hidden=!dash;$('#pg-other').hidden=dash;
+  if(dash){$('#depmap').innerHTML=depBar();$('#dmk').innerHTML=paneMarket();$('#dledger').innerHTML=paneLedger();drawMarket();drawMap();renderRM();drawCash()}
+  else $('#pane').innerHTML=({fleet:paneFleet,drivers:paneDrivers,jobs:paneJobs,locations:paneRoutes})[tab]();
+}
+function paneFleet(){
+  const units=depVeh().map(v=>{const T=VT[v.type],d=W.drvOf(g,v),r=v.route&&W.route(v.route),l=v.last||{};
+    const st=v.down>0?`<span class="chip red">Out ${Math.max(1,Math.ceil(v.down*7-1e-6))} days</span>`:v.shop?'<span class="chip warn">Shop at midnight</span>':!d?'<span class="chip red">No driver</span>':!r?'<span class="chip warn">In yard</span>':'<span class="chip ok">Running</span>';
+    const dopts=`<option value="">No driver</option>`+g.drv.filter(x=>x.depot===v.depot).map(x=>{const on=g.veh.find(y=>y.driver===x.id&&y!==v),ok=W.canDrive(x,v);
+      return `<option value="${x.id}" ${v.driver===x.id?'selected':''} ${ok?'':'disabled'}>${esc(x.name)} (${x.lic==='CDL'?'CDL':'std'})${!ok?' needs CDL':on?' · on '+on.unit:''}</option>`}).join('');
+    const ropts=`<option value="">Yard (parked)</option>`+W.ownedRoutes(g).filter(x=>x.dep===v.depot).map(x=>`<option value="${x.id}" ${v.route===x.id?'selected':''} ${W.canRun(v,x)?'':'disabled'}>${x.name}${W.canRun(v,x)?'':' (no rigs)'}</option>`).join('');
+    const shopCost=Math.round((100-v.cond)*45+300);
+    return `<div class="unit"><div class="hd"><b>${v.unit}</b><span>${T.name} · ${T.cap} pallets · ${T.mpg} mpg</span>${st}</div>
+    <div class="ctl"><label>Driver<select data-veh="${v.id}" data-f="driver" id="vd-${v.id}">${dopts}</select></label><label>Route<select data-veh="${v.id}" data-f="route" id="vr-${v.id}">${ropts}</select></label></div>
+    <div>Condition <b style="color:${condCol(v.cond)}">${Math.round(v.cond)}%</b>${meter(v.cond/100,condCol(v.cond))} · breakdown risk ${(((100-v.cond)/100)**2*50).toFixed(1)}%/wk${l.mi!=null?` · last week ${l.trips} trip${l.trips===1?'':'s'}, ${fmt(l.mi)} mi, ${l.hrs.toFixed(0)} h`:''}</div>
+    <div class="acts"><button class="btn sm" data-act="shop:${v.id}" ${v.shop||v.cond>=95||v.down>0?'disabled':''}>Shop it, ${money(shopCost)}</button>${g.deps.filter(id=>id!==v.depot).map(id=>`<button class="btn sm" data-act="vmove:${v.id}:${id}">Move to ${esc(depName(id))}, $600</button>`).join('')}<button class="btn sm warn" data-act="ret:${v.id}">${confirm==='ret'+v.id?'Click again to return':'Return lease, '+money(3*(T.lease+T.ins))}</button></div></div>`}).join('');
+  return `<h3>Fleet${g.deps.length>1?` · ${esc(depName(dep))}`:''}</h3>${depBar()}<p>Every vehicle needs a driver and a route. Leases and insurance are paid every week whether a truck runs or sits in the yard.</p>${units?`<div class="units">${units}</div>`:'<p><b>No vehicles at this depot yet.</b> Lease one below; it will be based here.</p>'}
+  <h4>Lease another vehicle${g.deps.length>1?` for ${esc(depName(dep))}`:''}</h4>
+  <div class="scroll"><table><thead><tr><th>Type</th><th class="num">Pallets</th><th class="num">Per week</th><th class="num">Setup</th><th></th></tr></thead><tbody>
+  ${Object.entries(VT).map(([k,T])=>`<tr><td><b>${T.name}</b><br><span style="color:var(--mute)">${T.lic==='CDL'?'Needs a CDL driver':'Any licensed driver'} · ${T.mpg} mpg</span></td><td class="num">${T.cap}</td><td class="num">${money(T.lease+T.ins)}</td><td class="num">${money(T.setup)}</td><td><button class="btn sm" data-act="lease:${k}">Lease</button></td></tr>`).join('')}</tbody></table></div>
+  <h4>Fleet upgrades</h4>
+  <p><button class="btn sm" data-act="upg:routing" ${g.up.routing?'disabled':''}>${g.up.routing?'Done':'Fund'}</button> <b>Route planning software</b>, ${money(C.UP.routing)}: stop time per store falls 25%, so more trips fit in a driver's week.</p>
+  <p><button class="btn sm" data-act="upg:telem" ${g.up.telem?'disabled':''}>${g.up.telem?'Done':'Fund'}</button> <b>Telematics and driver coaching</b>, ${money(C.UP.telem)}: accident risk halves and fuel use falls 6%.</p>`;
+}
+function paneDrivers(){
+  const roster=depDrv().map(d=>{const mk=W.wageMkt(g,d.lic),v=g.veh.find(x=>x.driver===d.id),l=d.last||{},gap=d.wage/mk-1;
+    const mc=d.morale>=60?'var(--ok)':d.morale>=45?'var(--off)':'var(--bad)';
+    return `<div class="unit"><div class="hd"><b>${esc(d.name)}</b><span class="chip ${d.lic==='CDL'?'ok':'dim'}">${d.lic==='CDL'?'CDL-A':'Standard'}</span><span>${Math.floor(d.exp)} yrs · safety ${d.safety}</span>${v?`<span>drives <b>${v.unit}</b></span>`:'<span class="chip warn">Unassigned</span>'}</div>
+    <div class="ctl"><label>Wage, $/hr<input type="number" step="0.25" min="10" value="${d.wage.toFixed(2)}" data-drv="${d.id}" id="dw-${d.id}"></label>
+    <div>Market rate <b>$${mk.toFixed(2)}</b><br><span style="color:${gap<-.03?'var(--bad)':gap>.02?'var(--ok)':'var(--mute)'}">${gap>=0?'+':''}${(gap*100).toFixed(0)}% vs market</span></div></div>
+    <div>Morale <b style="color:${mc}">${Math.round(d.morale)}</b>${meter(d.morale/100,mc)}${d.morale<45?' · <b style="color:var(--bad)">likely to quit</b>':''}${l.h!=null?` · last week ${l.h.toFixed(0)} h, paid ${money(l.pay)}`:''}</div>
+    <div class="acts">${g.deps.filter(id=>id!==d.depot).map(id=>`<button class="btn sm" data-act="dmove:${d.id}:${id}">Relocate to ${esc(depName(id))}, $800</button>`).join('')}<button class="btn sm warn" data-act="fire:${d.id}">${confirm==='fire'+d.id?'Click again to let go':'Let go (1 week severance)'}</button></div></div>`}).join('');
+  const pool=g.pool.map(p=>`<tr><td><b>${esc(p.name)}</b><br><span style="color:var(--mute)">${p.exp} yrs · safety ${p.safety}</span></td><td><span class="chip ${p.lic==='CDL'?'ok':'dim'}">${p.lic==='CDL'?'CDL-A':'Std'}</span></td><td class="num">$${p.ask.toFixed(2)}</td><td><button class="btn sm" data-act="hire:${p.id}">Hire ${money(C.HIRE[p.lic])}</button></td></tr>`).join('');
+  return `<h3>Drivers${g.deps.length>1?` · ${esc(depName(dep))}`:''}</h3>${depBar()}
+  <label class="row"><span>Max hours per driver</span><select data-k="pol.hrs" data-t="n" id="pol-hrs">${[40,45,50,55,60].map(h=>`<option value="${h}" ${g.pol.hrs===h?'selected':''}>${h} h/week${h>40?' (overtime over 40)':''}</option>`).join('')}</select></label>
+  <p>Drivers are paid hourly with a ${C.GUAR}-hour weekly guarantee, and time and a half past 40. Weeks over 50 hours wear morale down. Pay below the market rate does too, and drivers below 45 morale start to quit.</p>
+  ${roster?`<div class="units">${roster}</div>`:'<p><b>No drivers at this depot.</b> Hire from the pool below; new hires start here.</p>'}
+  <h4>Driver labor market</h4>
+  <p>Market rate now: CDL-A <b>$${W.wageMkt(g,'CDL').toFixed(2)}/hr</b>, standard licence <b>$${W.wageMkt(g,'Std').toFixed(2)}/hr</b>. Candidates are hired at their asking wage. The pool changes every week.</p>
+  <div class="scroll"><table><thead><tr><th>Candidate</th><th>Licence</th><th class="num">Asks</th><th></th></tr></thead><tbody>${pool}</tbody></table></div>
+  <h4>Benefits package</h4>
+  <p><button class="btn sm" data-act="upg:benefits" ${g.up.benefits?'disabled':''}>${g.up.benefits?'Done':'Fund'}</button> <b>Health plan and home-time scheduling</b>, ${money(C.UP.benefits)} up front plus ${money(C.BENWK)} per driver per week: morale settles 10 points higher for everyone.</p>`;
+}
+function paneRoutes(){
+  const h=lastH(),D=W.depot(dep),DV=depVeh(),yard=DV.filter(v=>!v.route);
+  const cards=depRoutes().map(r=>{const ss=g.stores.filter(s=>s.route===r.id),own=W.owns(g,r.id);
+    if(!own)return `<div class="unit" id="rt-${r.id}" style="border-style:dashed"><div class="hd"><b>${r.name}</b><span>${r.miles} mi round trip</span><span class="chip dim">For sale</span></div>
+      <div>${esc(r.blurb)} One trip takes about <b>${W.tripH(g,r).toFixed(1)} h</b>.</div>
+      <div class="scroll"><table><tbody>${ss.map(s=>`<tr><td><b>${esc(s.name)}</b><br><span style="color:var(--mute)">${KIND[s.kind].l}${s.anchor?' · <b style="color:var(--yel)">anchor, signs on purchase</b>':' · prospect'}</span></td><td class="num">~${fmt(W.storeMean(s,g.week))} plt</td><td class="num">$${s.list}</td></tr>`).join('')}</tbody></table></div>
+      <div class="acts"><button class="btn sm go" data-act="buyroute:${r.id}" ${g.cash<r.price?'disabled':''}>Buy route rights, ${money(r.price)}</button></div></div>`;
+    const L=laneState(r),vs=g.veh.filter(v=>v.route===r.id),tH=W.tripH(g,r),b=(h.byR||{})[r.id];
+    const st=L.st==='none'?'<span class="chip dim">No contracts</span>':L.st==='none-cap'?'<span class="chip red">Unserved</span>':L.st==='short'?'<span class="chip warn">Short</span>':'<span class="chip ok">Covered</span>';
+    return `<div class="unit" id="rt-${r.id}"><div class="hd"><b>${r.name}</b><span>${r.miles} mi round trip</span>${st}</div>
+    <div>${esc(r.blurb)} One trip takes <b>${tH.toFixed(1)} h</b>: driving at ${r.speed} mph, ${C.STOPH*(g.up.routing?.75:1)} h per stop, 1 h to load.</div>
+    <div>Demand ~<b>${fmt(L.dem)}</b> pallets/wk · capacity ~<b>${fmt(L.cap)}</b> · ${vs.length?vs.map(v=>`<b>${v.unit}</b>${W.drvOf(g,v)?'':' (no driver)'}`).join(', '):'no vehicles'}${b&&b.dem?` · last week ${Math.round(b.fill*100)}% on time, margin <b style="color:${b.rev-b.cost>=0?'var(--ok)':'var(--bad)'}">${money(b.rev-b.cost)}</b>`:''}</div>
+    <div class="scroll"><table><tbody>${ss.map(s=>`<tr><td><b>${esc(s.name)}</b><br><span style="color:var(--mute)">${KIND[s.kind].l}${s.signed?` · ${s.left} wk left`:''}</span></td><td class="num">~${fmt(W.storeMean(s,g.week))} plt</td><td class="num">$${s.signed?s.rate:s.list}</td><td class="num">${s.signed?satChip(s.sat):`<button class="btn sm" data-act="pitch:${s.id}" ${s.pitched===g.week?'disabled':''}>${s.pitched===g.week?'Pitched':'Pitch'}</button>`}</td></tr>`).join('')}</tbody></table></div></div>`}).join('');
+  const forSale=W.DEPOTS.filter(x=>!g.deps.includes(x.id)).map(x=>{const rs=ROUTES.filter(r=>r.dep===x.id),an=g.stores.filter(s=>rs.some(r=>r.id===s.route));
+    return `<div class="unit" style="border-style:dashed"><div class="hd"><b>${esc(x.name)}</b><span>${esc(x.town)}</span><span class="chip dim">For sale</span></div><div>${esc(x.blurb)}</div>
+    <div>Price <b>${money(x.price)}</b> · overhead <b>${money(C.YARD)}/wk + ${money(C.PERROUTE)} per route</b> · ${rs.length} routes for sale there (${rs.map(r=>`${r.name} ${money(r.price)}`).join(', ')}) · ${an.length} stores, about ${fmt(W.sum(an.map(s=>W.storeMean(s,g.week))))} pallets a week if you win them all.</div>
+    <div class="acts"><button class="btn sm go" data-act="buydep:${x.id}" ${g.cash<x.price?'disabled':''}>Buy depot, ${money(x.price)}</button></div></div>`}).join('');
+  return `<h3>Locations</h3>${depBar()}<div class="unit" style="border-color:var(--yel)"><div class="hd"><b>${esc(D.name)}</b><span>${esc(D.town)}${dep===g.deps[0]?' · home terminal':''}</span></div><div>Overhead ${money(W.depFixed(g,dep))}/wk · ${DV.length} vehicles (${yard.length} parked in the yard${yard.length?': '+yard.map(v=>v.unit).join(', '):''}) · ${depDrv().length} drivers · diesel $${g.mkt.diesel.toFixed(2)}/gal</div></div>
+  <h4>Routes and stores</h4><p>Stores pay per pallet delivered. A missed pallet costs a $${C.CHARGE} chargeback and lowers that store's satisfaction. Pitch a prospect for ${money(C.PITCH)}; the odds rise with your reputation (now <b>${Math.round(pitchOdds()*100)}%</b>). Routes for sale come with anchor stores that sign when you buy.</p>
+  <div class="units">${cards}</div>
+  <h4>Expand: buy another depot</h4>${forSale?`<p>A new depot has its own fleet, drivers and routes. Depots and route rights count at 90% of their price in net worth.</p><div class="units">${forSale}</div>`:'<p>You own every depot on the map.</p>'}`;
+}
+const pitchOdds=()=>Math.max(.1,Math.min(.75,(g.rep-30)/80));
+function paneJobs(){
+  const offers=g.offers.map(o=>{const s=g.stores.find(x=>x.id===o.sid);return `<div class="unit"><div class="hd"><b>${esc(o.name)}</b><span>${KIND[s.kind].l} · ${W.route(o.route).name}</span></div><div>About <b>${fmt(W.storeMean(s,g.week))}</b> pallets a week at <b>$${o.rate}/pallet</b> for ${C.CON} weeks. Route capacity ~${fmt(laneState(W.route(o.route)).cap)} vs demand ~${fmt(laneState(W.route(o.route)).dem)} now. Answer before next week.</div><div class="acts"><button class="btn sm go" data-act="accept:${o.id}">Accept</button><button class="btn sm" data-act="decline:${o.id}">Decline</button></div></div>`}).join('');
+  return `<h3>Jobs</h3><h4>Store contract offers</h4>${offers?`<div class="units">${offers}</div>`:'<p>No contract offers this week. Stores reach out more often when your reputation is high, or you can pitch prospects on the Locations tab.</p>'}`+paneLoads();
+}
+function paneLoads(){
+  const elig=L=>g.veh.filter(v=>W.drvOf(g,v)&&v.down<=0&&VT[v.type].cap>=L.pallets);
+  const rows=g.loads.map(L=>{const vs=elig(L);return `<div class="unit"><div class="hd"><b>${money(L.pay)}</b><span>${L.kind} to ${esc(L.to)}</span><span class="chip dim">$${(L.pay/L.miles).toFixed(2)}/mi</span></div>
+    <div>${L.pallets} pallets of ${esc(L.goods)} · ${fmt(L.miles)} mi round trip · about <b>${L.hours} h</b> of driving</div>
+    <div class="acts">${vs.length?`<select id="ld-${L.id}" aria-label="Vehicle for this load">${vs.map(v=>`<option value="${v.id}">${v.unit} (${VT[v.type].short}) · ~${W.freeEst(g,v).toFixed(0)} h free</option>`).join('')}</select><button class="btn sm go" data-act="bookload:${L.id}">Book</button>`:`<span style="color:var(--bad)">No driver-ready vehicle can carry ${L.pallets} pallets.</span>`}</div></div>`}).join('');
+  const booked=g.spot.map(L=>{const v=vehBy(L.veh);return `<tr><td><b>${money(L.pay)}</b> ${esc(L.to)}<br><span style="color:var(--mute)">${L.pallets} plt · ${L.hours} h</span></td><td>${v?v.unit:'?'}</td><td><button class="btn sm" data-act="unbook:${L.id}">Cancel</button></td></tr>`}).join('');
+  return `<h4>Spot load board</h4><p>One-off loads from freight brokers, priced off the spot market (now <b>$${W.spotRate(g).toFixed(2)}/mi</b> for a full truckload). Booked loads start at the next midnight and run over the following 7 days <b>before</b> route work, so they take hours away from the route. A load the truck cannot finish costs a $${C.MISSLOAD} fall-off fee.</p>
+  ${rows?`<div class="units">${rows}</div>`:'<p>No loads posted. Check back next week.</p>'}
+  <h4>Booked and running</h4>${booked?`<div class="scroll"><table><tbody>${booked}</tbody></table></div>`:'<p>Nothing booked.</p>'}
+  <div class="book"><p><b>Is a load worth it?</b> Marginal cost ≈ miles ÷ mpg × diesel + miles × maintenance + driver hours past the ${C.GUAR}-hour guarantee. A rig at 6.5 mpg burns about <code>$${(g.mkt.diesel/6.5).toFixed(2)}/mi</code> in fuel right now.</p></div>`;
+}
+function paneMarket(){
+  const m=g.mh[g.mh.length-1],p=g.mh[Math.max(0,g.mh.length-5)],ch=(a,b,f=2)=>`${a>=b?'▲':'▼'} ${Math.abs(a-b).toFixed(f)}`;
+  const fx=g.fx.map(f=>({crunch:'Capacity crunch',slump:'Freight recession',diesel:'Diesel spike',storm:'Winter storm',shortage:'Driver shortage'})[f.type]+` (${f.weeks} wk)`);
+  return `<h3>Market and rates</h3>
+  <div class="scroll"><table><thead><tr><th></th><th class="num">Now</th><th class="num">vs 4 wk ago</th></tr></thead><tbody>
+  <tr><td>Spot rate, full truckload</td><td class="num"><b>$${m.spot.toFixed(2)}/mi</b></td><td class="num">${ch(m.spot,p.spot)}</td></tr>
+  <tr><td>Diesel</td><td class="num"><b>$${m.diesel.toFixed(2)}/gal</b></td><td class="num">${ch(m.diesel,p.diesel)}</td></tr>
+  <tr><td>CDL-A driver wage</td><td class="num"><b>$${m.cdl.toFixed(2)}/hr</b></td><td class="num">${ch(m.cdl,p.cdl)}</td></tr>
+  <tr><td>Standard driver wage</td><td class="num"><b>$${m.std.toFixed(2)}/hr</b></td><td class="num">${ch(m.std,p.std)}</td></tr></tbody></table></div>
+  <p>Active conditions: <b>${fx.length?fx.join(', '):'none'}</b>.</p>
+  <h4>Spot rate and diesel</h4><div class="mini" id="mk1"></div>
+  <h4>Driver wages</h4><div class="mini" id="mk2"></div>
+  <div class="book"><p><b>How the market moves.</b> Spot rates rise into the spring building season and the holiday peak, then sag in January. Driver wages follow spot rates with a lag, because carriers compete for the same drivers when freight is plentiful. Store contract rates are reset toward the market at each renewal.</p></div>`;
+}
+function lineChart(el,series,tick){if(!el)return;const draw=()=>{const Wd=el.clientWidth,H=el.clientHeight;if(!Wd)return;
+  const all=series.flatMap(s=>s.v),mx=Math.max(...all)*1.04,mn=Math.min(...all)*.96,n=series[0].v.length,l=46,r=12,t=10,b=22;
+  const X=i=>l+(Wd-l-r)*i/Math.max(1,n-1),Y=v=>t+(H-t-b)*(1-(v-mn)/(mx-mn||1));
+  const tk=[mn+(mx-mn)*.1,mn+(mx-mn)*.5,mn+(mx-mn)*.9];
+  el.innerHTML=`<svg>${tk.map(v=>`<line x1="${l}" x2="${Wd-r}" y1="${Y(v)}" y2="${Y(v)}" stroke="var(--line)"/><text x="${l-6}" y="${Y(v)+4}" text-anchor="end" font-size="12" fill="var(--mute)">${tick(v)}</text>`).join('')}
+  ${series.map(s=>`<path d="${s.v.map((v,i)=>`${i?'L':'M'}${X(i)},${Y(v)}`).join('')}" fill="none" stroke="${s.c}" stroke-width="2.2"/><circle cx="${X(n-1)}" cy="${Y(s.v[n-1])}" r="4" fill="${s.c}"/>`).join('')}
+  ${series.map((s,i)=>`<text x="${l+8+i*120}" y="${t+12}" font-size="12" fill="${s.c}">${s.l}</text>`).join('')}
+  <text x="${l}" y="${H-5}" font-size="12" fill="var(--mute)">${n} weeks ago</text><text x="${Wd-r}" y="${H-5}" text-anchor="end" font-size="12" fill="var(--mute)">now</text></svg>`};
+  draw();new ResizeObserver(draw).observe(el)}
+function drawMarket(){const h=g.mh.slice(-30);
+  lineChart($('#mk1'),[{v:h.map(x=>x.spot),c:'var(--yel)',l:'Spot $/mi'},{v:h.map(x=>x.diesel),c:'var(--red)',l:'Diesel $/gal'}],v=>'$'+v.toFixed(2));
+  lineChart($('#mk2'),[{v:h.map(x=>x.cdl),c:'var(--rig)',l:'CDL-A $/hr'},{v:h.map(x=>x.std),c:'var(--van)',l:'Standard $/hr'}],v=>'$'+v.toFixed(0))}
+function paneLedger(){
+  const h=lastH(),y=g.ytd,rows=[['Store freight','rev',1],['Spot loads','spot',1],['Driver wages','wage'],['Overtime premium','ot'],['Fuel','fuel'],['Maintenance and repairs','maint'],['Leases and insurance','lease'],['Chargebacks and fees','charge'],['Accidents','acc'],['Depot overhead','fixed'],['Hiring','hire'],['Sales pitches','pitch'],['Benefits','benefits']];
+  const yh=hy(),op=k=>(k==='h'?h.profit:W.sum(yh.map(x=>x.profit)))||0,mi=W.sum(g.veh.map(v=>(v.last||{}).mi||0));
+  const dem=W.sum(yh.map(x=>x.dem)),del=W.sum(yh.map(x=>x.del));
+  return `<h3>Ledger</h3><div class="scroll"><table><thead><tr><th>Cash basis</th><th class="num">Last week</th><th class="num">Season to date</th></tr></thead><tbody>
+  ${rows.map(([l,k,pos])=>`<tr><td>${l}</td><td class="num">${pos||!h[k]?'':'−'}${money(h[k]||0)}</td><td class="num">${pos||!y[k]?'':'−'}${money(y[k]||0)}</td></tr>`).join('')}
+  <tr><td><b>Operating profit</b></td><td class="num"><b>${money(op('h'))}</b></td><td class="num"><b>${money(op('y'))}</b></td></tr>
+  <tr><td>Investments (setups, upgrades)</td><td class="num">−${money(h.capex||0)}</td><td class="num">−${money(y.capex||0)}</td></tr><tr><td>Property (depots, route rights)</td><td class="num">−${money(h.prop||0)}</td><td class="num">−${money(y.prop||0)}</td></tr></tbody></table></div>
+  <h4>Operations</h4><div class="scroll"><table><tbody>
+  <tr><td>Miles driven last week</td><td class="num">${fmt(mi)}</td></tr>
+  <tr><td>Operating cost per mile last week</td><td class="num">${mi?'$'+((h.costs||0)/mi).toFixed(2):'—'}</td></tr>
+  <tr><td>Pallets delivered to date</td><td class="num">${fmt(del)} of ${fmt(dem)}</td></tr>
+  <tr><td>Drivers who quit</td><td class="num">${g.quits||0}</td></tr>
+  <tr><td>Stores under contract</td><td class="num">${g.stores.filter(s=>s.signed).length} of ${g.stores.length}</td></tr></tbody></table></div>`;
+}
+function paneGuide(){
+  return `<h3>How the game works</h3>
+  <h4>The clock</h4><p>The game runs on a live clock that starts on January 1, 2027. Pause it or run it at <b>1×</b> (a game minute each second), <b>10×</b> or <b>60×</b> (a game hour each second). The clock pauses while a window like this one is open.</p><h4>Every midnight</h4><p>The day that just ended settles: revenue, fuel, wages, hire and wear are booked at a seventh of the weekly rate, so cash moves every day and anything you change takes effect from the next midnight. Booked spot work starts at the next midnight and is paid over the following 7 days.</p><h4>Every 7 days</h4><p>Contracts count down, the market moves, news breaks, offers arrive and lapse, and the weekly report and margins update. Within each day: Booked spot loads run first, then every route: each vehicle runs as many trips as its driver's hours allow until the stores' pallets are delivered. Then fuel, wages, leases, wear and accidents are booked, stores update their satisfaction, and the market moves.</p>
+  <h4>Route capacity</h4><p><b>Trip hours</b> = miles ÷ speed + stops × ${C.STOPH} h + 1 h loading. <b>Trips a week</b> = driver hours ÷ trip hours, rounded down. <b>Capacity</b> = trips × pallets per vehicle. Vans are cheap but carry 6 pallets; a box truck carries 14; a tractor-trailer carries 26 but needs a CDL driver and cannot work Downtown.</p>
+  <h4>Costs</h4><p>Fuel = miles ÷ mpg × diesel. Maintenance per mile rises as condition falls. Leases, insurance and the ${C.GUAR}-hour driver guarantee are paid even when a truck sits. Overtime past 40 hours costs 1.5×.</p>
+  <h4>Drivers</h4><p>Morale drifts toward a target set by pay versus the market rate, hours past 50, idleness and benefits. Each 1% under market costs about 3 morale points. Below 45, drivers start to quit. Safety score and miles set accident risk.</p>
+  <h4>Stores</h4><p>Satisfaction rises with on-time weeks and falls with missed pallets. Under 25 a store cancels. At renewal, happy stores re-sign at a rate nudged toward the market; unhappy ones may leave or demand a discount. Seasonal stores (garden, marine, office) swing hard, so watch capacity before their peaks.</p>
+  <h4>Expansion</h4><p>On the Locations tab you can buy another depot and then buy route rights there. Each route comes with anchor stores that sign on purchase; the rest are prospects. Every depot has its own overhead, fleet and drivers, and vehicles only run routes out of their own depot. Switch depots with the buttons at the top of the Dashboard, Fleet, Drivers and Locations tabs.</p>
+  <h4>Scoring</h4><p>After week 26 (the end of June) you are graded on the net worth you added (cash plus 60% of what you invested) and the season's on-time rate. Grade A needs about $90,000 added and 97% on time. You can then keep going for another 26-week season with the same company, graded the same way.</p>
+  <p><button class="btn sm" data-act="new">${confirm==='new'?'Click again to wipe this game':'Start a new game'}</button></p>`;
+}
+
+/* ---------- feed, margins, cash ---------- */
+function renderFeed(){
+  $('#feed').innerHTML=g.feed.map(f=>{const o=f.offer&&g.offers.find(x=>x.id===f.offer);
+    return `<li class="tag-${f.tag}"><span class="wk">${f.t!=null?dLabel(f.t):f.w===1?'Jan 1':'Wk '+f.w}</span><span class="t">${esc(f.title)}</span><p>${esc(f.text)}</p>${f.note?`<p class="note">${esc(f.note)}</p>`:''}${o?`<p><button class="btn sm go" data-act="accept:${o.id}">Accept</button> <button class="btn sm" data-act="decline:${o.id}">Decline</button></p>`:''}</li>`}).join('');
+}
+function renderRM(){
+  const h=lastH(),b=h.byR||{},rows=W.ownedRoutes(g).map(r=>[r.name,b[r.id]?b[r.id].rev-b[r.id].cost:0,b[r.id]]),mx=Math.max(500,...rows.map(r=>Math.abs(r[1])));
+  $('#rm').innerHTML=rows.map(([l,v])=>{const w=Math.abs(v)/mx*50;return `<div class="r"><span>${l}</span><div class="tr"><i style="${v>=0?`left:50%;width:${w}%;background:var(--ok)`:`right:50%;width:${w}%;background:var(--bad)`}"></i></div><b class="num" style="color:${v>=0?'var(--ink)':'var(--bad)'}">${kmoney(v)}</b></div>`}).join('')
+   +`<p style="font-size:14px;margin:8px 0 0;color:var(--mute)">${h.byR?insight(rows):'Each route\'s margin shows after the first full week.'}</p>`;
+}
+function insight(rows){const neg=rows.filter(r=>r[1]<0&&r[2]&&r[2].dem>0);
+  if(neg.length){const r=neg[0][2];return r.cap===0?`<b>${neg[0][0]}</b> is losing money on chargebacks with no truck on it.`:r.fill<.95?`<b>${neg[0][0]}</b> is short on capacity. Missed pallets cost chargebacks on top of lost revenue.`:`<b>${neg[0][0]}</b> runs on time but costs more than it earns. Try a smaller vehicle, or win more stores to fill the trucks.`}
+  const idle=g.veh.filter(v=>v.route&&v.last&&v.last.hrs<g.pol.hrs*.5&&W.drvOf(g,v));
+  if(idle.length)return `${idle.map(v=>v.unit).join(', ')} used less than half the driver's week. Book spot loads or pitch more stores on ${idle.length>1?'those routes':'that route'}.`;
+  return 'Every route made money last week.'}
+const cf=$('#cashfig');
+function drawCash(){const Wd=cf.clientWidth,H=cf.clientHeight;if(!Wd)return;
+  const h=hy(),S0=g.startCash||C.START,pts=[{w:0,c:S0}].concat(h.map(x=>({w:x.w,c:x.cash}))),l=48,r=14,t=12,b=22;
+  const mx=Math.max(S0*2,...pts.map(p=>p.c))*1.05,mn=Math.min(0,...pts.map(p=>p.c));
+  const X=w=>l+(Wd-l-r)*w/W.endW(g),Y=v=>t+(H-t-b)*(1-(v-mn)/(mx-mn));
+  const d=pts.map((p,i)=>`${i?'L':'M'}${X(p.w)},${Y(p.c)}`).join(''),last=pts[pts.length-1];
+  const tk=[mn,(mx+mn)/2,mx].map(v=>Math.round(v/50000)*50000);
+  cf.innerHTML=`<svg>${tk.map(v=>`<line x1="${l}" x2="${Wd-r}" y1="${Y(v)}" y2="${Y(v)}" stroke="var(--line)"/><text x="${l-6}" y="${Y(v)+4}" text-anchor="end" font-size="12" fill="var(--mute)">${v/1000}k</text>`).join('')}
+  <path d="${d}L${X(last.w)},${Y(Math.max(mn,0))}L${X(0)},${Y(Math.max(mn,0))}Z" fill="var(--yel)" opacity=".15"/><path d="${d}" fill="none" stroke="var(--yel)" stroke-width="2.5"/>
+  <circle cx="${X(last.w)}" cy="${Y(last.c)}" r="4.5" fill="var(--red)"/>
+  <text x="${l}" y="${H-5}" font-size="12" fill="var(--mute)">Week 1</text><text x="${Wd-r}" y="${H-5}" text-anchor="end" font-size="12" fill="var(--mute)">Week ${W.endW(g)}</text></svg>`}
+const cashRO=new ResizeObserver(drawCash);cashRO.observe(cf);
+
+function showGuide(){$('#mbody').innerHTML=paneGuide()+'<p><button class="btn" data-act="close">Close</button></p>';$('#mbody').classList.add('pane');$('#modal').classList.add('on')}
+function endModal(){$('#mbody').classList.remove('pane');
+  const s=W.grade(g),past=(g.seasons||[]).map(x=>`<tr><td>Season ${x.season} (wk ${x.from}–${x.to})</td><td class="num">${x.gr} · ${money(x.gain)} added · ${(x.fill*100).toFixed(1)}%</td></tr>`).join('');
+  $('#mbody').innerHTML=`<h2>Season ${s.season} review</h2><div class="grade">${s.gr}</div>
+  <table><tbody><tr><td>Net worth added this season</td><td class="num"><b>${money(s.gain)}</b></td></tr><tr><td>Net worth now</td><td class="num">${money(s.worth)}</td></tr><tr><td>Operating profit this season</td><td class="num">${money(s.op)}</td></tr><tr><td>On-time delivery this season</td><td class="num">${(s.fill*100).toFixed(1)}%</td></tr><tr><td>Reputation</td><td class="num">${Math.round(g.rep)}/100</td></tr><tr><td>Stores under contract</td><td class="num">${g.stores.filter(x=>x.signed).length} of ${g.stores.length}</td></tr><tr><td>Fleet / drivers</td><td class="num">${g.veh.length} / ${g.drv.length}</td></tr><tr><td>Drivers who quit (all seasons)</td><td class="num">${g.quits||0}</td></tr>${past}</tbody></table>
+  <p style="color:var(--mute)">A needs about $90,000 net worth added with 97% on time; B $50,000 with 94%; C $20,000.</p>
+  <p><button class="btn go" data-act="extend">Keep going: 26 more weeks</button> <button class="btn" data-act="new2">Start a new company</button> <button class="btn" data-act="close">Look around</button></p>`;
+  $('#modal').classList.add('on');
+}
+function renderAll(){stats();renderFeed();renderPane();save();}
+
+/* ---------- input ---------- */
+function setPath(path,val){const ks=path.split('.');let o=g;for(let i=0;i<ks.length-1;i++)o=o[ks[i]];o[ks[ks.length-1]]=val}
+const refocus=id=>{const n=id&&document.getElementById(id);if(n)n.focus()};
+document.addEventListener('change',e=>{const el=e.target,id=el.id;
+  if(el.dataset.k){setPath(el.dataset.k,el.dataset.t==='n'?parseFloat(el.value):el.value)}
+  else if(el.dataset.veh){const v=vehBy(+el.dataset.veh);if(!v)return;
+    if(el.dataset.f==='driver'){const did=el.value?+el.value:null;if(did){const o=g.veh.find(x=>x.driver===did&&x!==v);if(o)o.driver=null}v.driver=did}
+    else{const r=el.value||null;v.route=r;g.spot=g.spot.filter(L=>L.veh!==v.id||VT[v.type].cap>=L.pallets)}}
+  else if(el.dataset.drv){const d=drvBy(+el.dataset.drv);if(d){const nw=Math.max(10,Math.round((parseFloat(el.value)||d.wage)*4)/4);if(nw>d.wage+.01)W.log(g,'info',`Raise for ${d.name}`,`$${d.wage.toFixed(2)} → $${nw.toFixed(2)}/hr.`);else if(nw<d.wage-.01){d.morale=Math.max(0,d.morale-12);W.log(g,'risk',`Pay cut for ${d.name}`,`$${d.wage.toFixed(2)} → $${nw.toFixed(2)}/hr. Morale dropped.`)}d.wage=nw}}
+  else return;
+  renderAll();refocus(id)});
+function advance(n){if(g.over)return;confirm=null;for(let i=0;i<n&&!g.over;i++){W.step(g,false);if(g.offers.length&&n>1)break}renderAll();if(g.over)endModal()}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(!b||b.disabled)return;const [a,arg]=b.dataset.act.split(':');
+  const spend=(amt,what,f='capex')=>{if(g.cash<amt){W.log(g,'bad','Not enough cash',`${what} costs ${money(amt)}.`);return false}W.book(g,f,amt);return true};
+  const conf=k=>{if(confirm===k){confirm=null;return true}confirm=k;if($('#modal').classList.contains('on')&&k==='new')showGuide();else renderPane();return false};
+  if(a==='tab'){tab=arg;confirm=null;renderPane();window.scrollTo({top:0});return}
+  if(a==='guide'){showGuide();return}
+  if(a==='dep'){dep=arg;confirm=null;renderPane();return}
+  if(a==='buydep'){if(W.buyDepot(g,arg))dep=arg;else W.log(g,'bad','Not enough cash',`That depot costs ${money(W.depot(arg).price)}.`)}
+  if(a==='buyroute'){if(!W.buyRoute(g,arg))W.log(g,'bad','Not enough cash',`Those route rights cost ${money(W.route(arg).price)}.`)}
+  if(a==='vmove'){const [,vid,to]=b.dataset.act.split(':'),v=vehBy(+vid);if(v&&spend(600,'Moving a vehicle','maint')){const d=W.drvOf(g,v);v.depot=to;v.route=null;v.down=Math.max(v.down,1);g.spot=g.spot.filter(L=>L.veh!==v.id);if(d)d.depot=to;W.log(g,'info',`${v.unit} moving to ${depName(to)}`,`It is out next week while it relocates${d?`, and ${d.name} goes with it`:''}. Give it a route there.`)}}
+  if(a==='dmove'){const [,did,to]=b.dataset.act.split(':'),d=drvBy(+did);if(d&&spend(800,'Relocating a driver','hire')){const v=g.veh.find(x=>x.driver===d.id);if(v)v.driver=null;d.depot=to;W.log(g,'info',`${d.name} relocating to ${depName(to)}`,`Assign them a vehicle there on the Fleet tab.`)}}
+  if(a==='review'){endModal();return}
+  if(a==='clk'){setSpeed(+arg);return}
+  if(a!=='new'&&a!=='ret'&&a!=='fire')confirm=null;
+  if(a==='lease'){const T=VT[arg];if(spend(T.setup,`A ${T.name.toLowerCase()} setup`)){const used=new Set(g.veh.map(v=>v.unit));let k={van:101,box:201,rig:301}[arg];while(used.has(T.pre+'-'+k))k++;
+    const unit=T.pre+'-'+k;g.veh.push({id:g.nid++,type:arg,unit,cond:100,route:null,depot:dep,driver:null,down:0,shop:false,last:null});W.log(g,'deal',`Leased ${unit}`,`A new ${T.name.toLowerCase()} is in the yard. Give it a driver and a route on the Fleet tab.`)}}
+  if(a==='shop'){const v=vehBy(+arg);if(v){v.shop=true;W.log(g,'info',`${v.unit} booked into the shop`,'It will be out next week and come back at 96% condition.')}}
+  if(a==='ret'){const v=vehBy(+arg);if(v&&conf('ret'+v.id)){const T=VT[v.type];W.book(g,'lease',3*(T.lease+T.ins));g.veh=g.veh.filter(x=>x!==v);g.spot=g.spot.filter(L=>L.veh!==v.id);W.log(g,'info',`Returned ${v.unit}`,`Early return fee: ${money(3*(T.lease+T.ins))}.`)}else if(confirm)return}
+  if(a==='fire'){const d=drvBy(+arg);if(d&&conf('fire'+d.id)){W.book(g,'wage',40*d.wage);g.drv=g.drv.filter(x=>x!==d);const v=g.veh.find(x=>x.driver===d.id);if(v)v.driver=null;W.log(g,'info',`${d.name} let go`,`Severance: ${money(40*d.wage)}.`)}else if(confirm)return}
+  if(a==='hire'){const p=g.pool.find(x=>x.id===+arg);if(p&&spend(C.HIRE[p.lic],'Hiring a driver','hire')){g.pool=g.pool.filter(x=>x!==p);
+    const d={id:p.id,name:p.name,lic:p.lic,exp:p.exp,safety:p.safety,wage:p.ask,morale:72,depot:dep,hired:g.week,last:null};g.drv.push(d);
+    const v=g.veh.find(v=>!v.driver&&v.depot===d.depot&&W.canDrive(d,v));if(v)v.driver=d.id;
+    W.log(g,'deal',`Hired ${d.name}`,`${d.lic==='CDL'?'CDL-A':'Standard licence'}, ${d.exp} yrs, $${d.wage.toFixed(2)}/hr.${v?` Assigned to ${v.unit}.`:' Assign them a vehicle on the Fleet tab.'}`)}}
+  if(a==='upg'&&!g.up[arg]){if(spend(C.UP[arg],'That upgrade')){g.up[arg]=true;W.log(g,'deal',{routing:'Route planning live',telem:'Telematics installed',benefits:'Benefits package launched'}[arg],{routing:'Stops take 25% less time. Check whether a route can now share a vehicle.',telem:'Accident risk is halved and fuel use is down 6%.',benefits:'Driver morale will settle 10 points higher.'}[arg])}}
+  if(a==='pitch'){const s=g.stores.find(x=>x.id===arg);if(s&&!s.signed&&s.pitched!==g.week&&spend(C.PITCH,'A sales pitch','pitch')){s.pitched=g.week;
+    if(Math.random()<pitchOdds()){s.signed=true;s.sat=75;s.left=C.CON;s.rate=s.list;W.log(g,'deal',`Won ${s.name}`,`About ${fmt(W.storeMean(s,g.week))} pallets a week on ${W.route(s.route).name} at $${s.rate}/pallet for 26 weeks.`,'Check that the route has the capacity. A new store that gets missed deliveries cancels fast.')}
+    else W.log(g,'info',`${s.name} said not yet`,'They are staying with their current carrier for now. Better reputation improves the odds.')}}
+  if(a==='bookload'){const L=g.loads.find(x=>x.id===+arg),sel=$('#ld-'+arg);if(L&&sel){g.loads=g.loads.filter(x=>x!==L);L.veh=+sel.value;g.spot.push(L);W.log(g,'info',`Booked: ${L.goods} to ${L.to}`,`${vehBy(L.veh).unit} runs it next week for ${money(L.pay)}.`)}}
+  if(a==='unbook'){const L=g.spot.find(x=>x.id===+arg);if(L){g.spot=g.spot.filter(x=>x!==L);g.loads.push(L)}}
+  if(a==='accept'){const o=g.offers.find(x=>x.id===+arg);if(o){const s=g.stores.find(x=>x.id===o.sid);s.signed=true;s.rate=o.rate;s.sat=75;s.left=C.CON;g.offers=g.offers.filter(x=>x!==o);W.log(g,'deal',`Signed ${s.name}`,`About ${fmt(W.storeMean(s,g.week))} pallets a week on ${W.route(s.route).name} at $${s.rate}/pallet. Make sure the route has room.`)}}
+  if(a==='decline'){g.offers=g.offers.filter(x=>x.id!==+arg)}
+  if(a==='new'){if(!conf('new'))return;g=W.newGame();homeDep();$('#modal').classList.remove('on')}
+  if(a==='extend'&&g.over){W.extend(g);$('#modal').classList.remove('on')}
+  if(a==='new2'){g=W.newGame();homeDep();$('#modal').classList.remove('on')}
+  if(a==='close'&&!arg){$('#modal').classList.remove('on');return}
+  renderAll();
+});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')$('#modal').classList.remove('on')});
+
+/* ---------- live clock: game time runs from Jan 1, settled every midnight ---------- */
+const T0=Date.UTC(2027,0,1),DAYM=1440;
+let speed=60,acc=0,lastF=performance.now(),lastUi=0,lastSave=0,ptrDown=false,pendPane=false,clockOn=false;
+const dayOf=t=>Math.floor(t/DAYM);
+const dLabel=(t,o)=>new Date(T0+dayOf(t)*864e5).toLocaleDateString('en-US',Object.assign({month:'short',day:'numeric',timeZone:'UTC'},o||{}));
+const hhmm=t=>{const m=((Math.floor(t)%DAYM)+DAYM)%DAYM;return String(Math.floor(m/60)).padStart(2,'0')+':'+String(m%60).padStart(2,'0')};
+function ensureT(){if(g&&g.t==null)g.t=((g.week-1)*7)*DAYM+360}
+function setSpeed(v){speed=v;document.querySelectorAll('[data-act^="clk:"]').forEach(b=>b.classList.toggle('on',+b.dataset.act.split(':')[1]===v))}
+function statsLive(){ensureT();const d=dayOf(g.t);
+  $('#sub').textContent=`${dLabel(g.t,{weekday:'short',year:'numeric'})} · `+$('#sub').textContent;
+  if(g.yday!=null)$('#stats').insertAdjacentHTML('beforeend',`<div class="stat"><b>${kmoney(g.yday)}</b><span>Cash from ops yesterday</span></div>`);
+  clockUi()}
+function clockUi(){if(!g)return;ensureT();const d=dayOf(g.t);
+  const a=$('#clkT'),b=$('#clkD');if(a)a.textContent=`${dLabel(g.t)} · ${hhmm(g.t)}`;
+  if(b)b.textContent=g.over?'Season over':`Week ${g.week} · day ${d%7+1} of 7`}
+function settleDay(){const d=dayOf(g.t)-1,c0=g.cash;W.step(g,false,1/7,((d%7)+7)%7===6);g.yday=g.cash-c0}
+function runMinutes(m){let rolled=false;
+  while(m>0&&!g.over){const nx=(dayOf(g.t)+1)*DAYM,h=Math.min(m,nx-g.t);g.t+=h;m-=h;if(g.t>=nx){settleDay();rolled=true}}
+  return rolled}
+const busyEl=()=>{const a=document.activeElement;return ptrDown||(a&&/^(INPUT|SELECT|TEXTAREA)$/.test(a.tagName))};
+function liveRender(){stats();renderFeed();if(busyEl())pendPane=true;else{pendPane=false;renderPane()}}
+addEventListener('pointerdown',()=>{ptrDown=true},true);
+addEventListener('pointerup',()=>{ptrDown=false;if(pendPane)setTimeout(()=>{if(pendPane&&!busyEl()){pendPane=false;renderPane()}},30)},true);
+addEventListener('pointercancel',()=>{ptrDown=false},true);
+function moveUnits(){const svg=map.querySelector('svg');if(!svg||!g)return;const day=g.t/DAYM;
+  svg.querySelectorAll('.mv').forEach(el=>{const path=document.getElementById('L'+el.dataset.l);if(!path)return;
+    const L=el._len??(el._len=path.getTotalLength());if(!L)return;
+    const per=Math.max(.02,+el.dataset.p||1),ph=((day/per+(+el.dataset.o))%1+1)%1,x=ph<.5?ph*2:2-ph*2;
+    const p=path.getPointAtLength(x*L),q=path.getPointAtLength(Math.min(L,x*L+1)),r=path.getPointAtLength(Math.max(0,x*L-1));
+    let ang=Math.atan2(q.y-r.y,q.x-r.x)*180/Math.PI;if(ph>=.5)ang+=180;
+    el.setAttribute('transform',`translate(${p.x.toFixed(1)},${p.y.toFixed(1)})`+(el.dataset.rot==='1'?` rotate(${ang.toFixed(1)})`:''));el.style.visibility='visible'})}
+function frame(now){const dt=Math.min(.25,(now-lastF)/1000);lastF=now;
+  if(g&&speed>0&&!g.over&&!$('#modal').classList.contains('on')){acc+=dt*speed;
+    if(acc>=1){const m=Math.floor(acc);acc-=m;const rolled=runMinutes(m);
+      if(g.over){setSpeed(0);renderAll();endModal()}else if(rolled)liveRender()}}
+  if(now-lastUi>150){lastUi=now;clockUi()}
+  moveUnits();
+  if(now-lastSave>10000){lastSave=now;save()}
+  requestAnimationFrame(frame)}
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&g)save()});
+window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
+}
+</script>
+</body>
+</html>
