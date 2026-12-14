@@ -1,0 +1,878 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>Modal Shift: Game Design Concept</title>
+<style>
+@page { size: Letter; margin: 0.65in 0.7in 0.75in 0.7in; }
+@page :first { margin: 0; }
+:root{
+  --ink:#14213D; --ink2:#3B4663; --mute:#6B7489; --line:#D9DEE8; --bg:#F4F6FA;
+  --truck:#D9731A; --rail:#2E7D5B; --ocean:#1F5FA8; --air:#7A4FC2; --cash:#B8892B; --red:#C0392B;
+}
+*{box-sizing:border-box}
+html{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+body{font-family:Inter,"Liberation Sans",sans-serif;color:var(--ink);font-size:9.6pt;line-height:1.45;margin:0}
+h1,h2,h3,h4{font-family:"Inter Display",Inter,sans-serif;line-height:1.2;margin:0}
+h1{font-size:24pt;font-weight:800;letter-spacing:-0.5px;margin-bottom:4px}
+h2{font-size:14pt;font-weight:700;margin:20px 0 8px}
+h3{font-size:11pt;font-weight:700;margin:14px 0 5px}
+p{margin:0 0 8px}
+h1,h2,h3,h4,.kicker{break-after:avoid-page;page-break-after:avoid}
+table,figure,.card,.callout{break-inside:avoid}
+ul,ol{margin:0 0 8px;padding-left:18px}
+li{margin-bottom:3px}
+.section{page-break-before:always}
+.kicker{font-size:8.5pt;font-weight:700;letter-spacing:1.6px;text-transform:uppercase;color:var(--ocean);margin-bottom:4px}
+.lede{font-size:11.5pt;color:var(--ink2);margin-bottom:14px}
+.mute{color:var(--mute)}
+.small{font-size:8.5pt}
+table{width:100%;border-collapse:collapse;margin:6px 0 12px;font-size:8.8pt;page-break-inside:avoid}
+th{background:var(--ink);color:#fff;text-align:left;font-weight:600;padding:6px 7px}
+td{padding:5px 7px;border-bottom:1px solid var(--line);vertical-align:top}
+tr:nth-child(even) td{background:#FAFBFD}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.grid3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px}
+.grid4{display:grid;grid-template-columns:repeat(4,1fr);gap:9px}
+.card{background:var(--bg);border-radius:8px;padding:11px 12px;page-break-inside:avoid}
+.card h4{font-size:10pt;margin-bottom:4px}
+.card p,.card li{font-size:9pt}
+.callout{border-left:4px solid var(--ocean);background:#EEF3FB;padding:10px 14px;border-radius:0 8px 8px 0;margin:10px 0 12px;page-break-inside:avoid}
+.callout.gold{border-color:var(--cash);background:#FBF6EA}
+.callout.green{border-color:var(--rail);background:#ECF6F1}
+.stat{font-family:"Inter Display";font-size:20pt;font-weight:800;line-height:1}
+.statlbl{font-size:8.3pt;color:var(--mute);margin-top:3px}
+.tag{display:inline-block;font-size:7.5pt;font-weight:700;padding:1px 7px;border-radius:10px;color:#fff;margin-right:3px}
+.t-truck{background:var(--truck)}.t-rail{background:var(--rail)}.t-ocean{background:var(--ocean)}.t-air{background:var(--air)}
+.mode{border-top:5px solid;padding-top:8px}
+.avoid{page-break-inside:avoid;break-inside:avoid}
+figure svg{max-height:3.3in}
+figure{margin:8px 0 12px;page-break-inside:avoid}
+figcaption{font-size:8.3pt;color:var(--mute);margin-top:4px}
+.toc{columns:2;column-gap:30px;font-size:10pt}
+.toc div{display:flex;justify-content:space-between;border-bottom:1px dotted var(--line);padding:4px 0;break-inside:avoid}
+.toc b{color:var(--ocean);margin-right:8px}
+/* cover */
+.cover{height:11in;width:8.5in;background:var(--ink);color:#fff;position:relative;overflow:hidden;padding:0.9in 0.8in}
+.cover h1{font-size:54pt;letter-spacing:-1.5px;color:#fff;margin-top:1.6in}
+.cover .sub{font-size:16pt;color:#C9D3E8;max-width:5.6in;margin-top:10px}
+.cover .meta{position:absolute;bottom:0.4in;left:0.8in;font-size:10pt;color:#9FB0D0}
+.cover .badge{display:inline-block;border:1px solid #5B6B91;border-radius:20px;padding:4px 12px;font-size:9pt;color:#C9D3E8;letter-spacing:1px;text-transform:uppercase}
+.phone{border:2px solid var(--ink);border-radius:18px;padding:8px 7px;background:#fff}
+</style></head>
+<body>
+
+<!-- ============ COVER ============ -->
+<div class="cover">
+  <svg width="816" height="1056" viewBox="0 0 816 1056" style="position:absolute;top:0;left:0">
+    <g opacity="0.9" fill="none" stroke-width="3" transform="translate(0,-30)">
+      <path d="M-20 760 C 180 700, 300 820, 460 740 S 760 640, 860 700" stroke="#D9731A"/>
+      <path d="M-20 820 C 200 790, 360 880, 520 820 S 740 760, 860 800" stroke="#2E7D5B" stroke-dasharray="14 7"/>
+      <path d="M-20 880 C 160 900, 380 960, 560 900 S 760 860, 860 900" stroke="#1F5FA8"/>
+      <path d="M40 700 Q 420 560 820 640" stroke="#7A4FC2" stroke-dasharray="3 8" stroke-linecap="round"/>
+    </g>
+    <g fill="#fff" transform="translate(0,-30)"><circle cx="460" cy="740" r="7"/><circle cx="520" cy="820" r="7"/><circle cx="560" cy="900" r="7"/><circle cx="430" cy="633" r="6"/></g>
+    <g fill="none" stroke="#fff" stroke-opacity="0.12">
+      <circle cx="660" cy="220" r="120"/><circle cx="660" cy="220" r="180"/><circle cx="660" cy="220" r="240"/>
+    </g>
+  </svg>
+  <div style="position:relative">
+    <span class="badge">Game design concept · v1.0 · December 2026</span>
+    <h1>MODAL<br>SHIFT</h1>
+    <div class="sub">A multimodal freight and leasing strategy game for iPhone and iPad, built for people who study supply chain and logistics.</div>
+    <div style="margin-top:22px">
+      <span class="tag t-truck">TRUCK</span><span class="tag t-rail">RAIL</span><span class="tag t-ocean">OCEAN</span><span class="tag t-air">AIR</span>
+    </div>
+  </div>
+  <div class="meta">Prepared for Josh Morgan · Logistics game simulator project<br>Working title. Concept only: no code, art or audio has been produced.</div>
+</div>
+
+<!-- ============ CONTENTS + AT A GLANCE ============ -->
+<div class="section">
+  <div class="kicker">Contents</div>
+  <div class="toc" style="margin-bottom:22px">
+    <div><span><b>01</b>The game at a glance</span><span>2</span></div>
+    <div><span><b>02</b>Market and audience</span><span>4</span></div>
+    <div><span><b>03</b>Core gameplay loop</span><span>7</span></div>
+    <div><span><b>04</b>The four modes</span><span>9</span></div>
+    <div><span><b>05</b>Intermodal network play</span><span>12</span></div>
+    <div><span><b>06</b>Leasing and finance</span><span>13</span></div>
+    <div><span><b>07</b>Contracts, customers, disruption</span><span>15</span></div>
+    <div><span><b>08</b>Learning design</span><span>16</span></div>
+    <div><span><b>09</b>Progression and game modes</span><span>19</span></div>
+    <div><span><b>10</b>Monetization</span><span>20</span></div>
+    <div><span><b>11</b>Art, UX and screens</span><span>22</span></div>
+    <div><span><b>12</b>Technology</span><span>23</span></div>
+    <div><span><b>13</b>Marketing and launch</span><span>24</span></div>
+    <div><span><b>14</b>Roadmap, risks and next steps</span><span>25</span></div>
+    <div><span><b>A</b>Sources</span><span>27</span></div>
+  </div>
+
+  <div class="kicker">01 · The game at a glance</div>
+  <h1>Run the freight. Lease the fleet. Learn the field.</h1>
+  <p class="lede">Modal Shift puts the player in charge of a young third-party logistics company. They win shipper contracts, choose how each lane moves (truck, rail, ocean, air or a mix), and decide whether to buy, lease or charter every tractor, railcar, vessel slot and aircraft they need. Every week the network runs, the books close, and a short debrief explains the real supply chain idea behind what just happened.</p>
+
+  <div class="grid2">
+    <div class="card"><h4>Elevator pitch</h4><p>"A tycoon game where the strategy is the textbook." Modal Shift is a pocket-sized logistics strategy game whose systems are faithful to how freight is actually priced, contracted and financed, so that winning teaches landed cost, mode selection, lease-versus-buy and service-level trade-offs that appear on CLTD, CSCP and university exams.</p></div>
+    <div class="card"><h4>Why it can sell</h4><ul>
+      <li>Study apps for these exams are flashcard drills; nothing on the App Store lets a learner <i>practice</i> the decisions.</li>
+      <li>Freight tycoon games are popular but treat logistics as decoration and monetize with gold packs.</li>
+      <li>Modal Shift sits in the gap: real enough to study with, fun enough to play on a train.</li>
+    </ul></div>
+  </div>
+
+  <table style="margin-top:12px">
+    <tr><th style="width:24%">Attribute</th><th>Decision</th></tr>
+    <tr><td><b>Genre</b></td><td>Turn-based (week-by-week) logistics strategy / business sim with light puzzle routing</td></tr>
+    <tr><td><b>Platform</b></td><td>iPhone and iPad first (iOS 17+), Mac via Apple silicon; Android 6 to 9 months after launch</td></tr>
+    <tr><td><b>Session length</b></td><td>3 to 5 minute "shift" (one week), 20 to 30 minute "quarter", campaign of 12 to 20 hours</td></tr>
+    <tr><td><b>Audience</b></td><td>Supply chain and logistics students, ASCM certification candidates, early-career logistics staff, and strategy-game fans who like real systems</td></tr>
+    <tr><td><b>Business model</b></td><td>Free first region, one-time "Full Network" unlock, optional "Study Pass" subscription, and classroom licenses</td></tr>
+    <tr><td><b>Rating target</b></td><td>4+ / Everyone. No ads in play, no loot boxes, no energy timers</td></tr>
+    <tr><td><b>Pillars</b></td><td>1. Real trade-offs, not fake numbers. 2. Every loss teaches something. 3. Playable in five minutes. 4. Respect the player's time and wallet.</td></tr>
+  </table>
+</div>
+
+<!-- ============ MARKET ============ -->
+<div class="section">
+  <div class="kicker">02 · Market and audience</div>
+  <h1>A large, motivated audience with no game made for it</h1>
+  <p class="lede">The people studying logistics are numerous, growing, and already paying for mobile study tools. What they are not offered is a way to practise judgment.</p>
+
+  <div class="grid4" style="margin-bottom:14px">
+    <div class="card"><div class="stat" style="color:var(--rail)">18%</div><div class="statlbl">Projected US growth in logistician jobs, 2025 to 2035 (BLS)</div></div>
+    <div class="card"><div class="stat" style="color:var(--ocean)">26,600</div><div class="statlbl">Average US logistician openings per year over the decade (BLS)</div></div>
+    <div class="card"><div class="stat" style="color:var(--truck)">$82k</div><div class="statlbl">US median logistician pay, May 2025: a career people invest in (BLS)</div></div>
+    <div class="card"><div class="stat" style="color:var(--air)">$21/mo</div><div class="statlbl">Pocket Prep Premium monthly price, a study app that covers CPIM and CSCP</div></div>
+  </div>
+
+  <h2>Who plays</h2>
+  <div class="grid3">
+    <div class="card"><h4>Maya, 21: the SCM student</h4><p>Junior in a supply chain management degree. Has a logistics course with a midterm on mode selection and Incoterms. Plays mobile strategy games. Wants to "get" the concepts, not memorise them.</p><p class="small mute"><b>Hook:</b> the campaign plus Concept Codex. <b>Pays:</b> one-time unlock, often via a professor's class code.</p></div>
+    <div class="card"><h4>Dev, 29: the cert candidate</h4><p>Transportation analyst studying for CLTD. Paid around $1,100 for the exam alone and studies on the commute. Burned out on flashcards.</p><p class="small mute"><b>Hook:</b> Exam Sprint mode and module-tagged debriefs. <b>Pays:</b> Study Pass for 2 to 4 months around the exam.</p></div>
+    <div class="card"><h4>Sam, 38: the systems player</h4><p>Plays deep tycoon and rail games on PC. Works outside logistics but loves real economics. Hates pay-to-win mobile games.</p><p class="small mute"><b>Hook:</b> honest simulation, sandbox, leaderboards. <b>Pays:</b> the Full Network unlock and expansions.</p></div>
+  </div>
+  <p class="small mute" style="margin-top:6px">Secondary buyers: university instructors and corporate L&amp;D teams at carriers, brokers and 3PLs who need onboarding tools for new dispatchers and analysts.</p>
+
+  <div class="avoid"><h2>Positioning</h2>
+  <figure>
+  <svg width="100%" viewBox="0 0 700 300">
+    <rect x="80" y="20" width="580" height="240" fill="#F4F6FA" rx="6"/>
+    <line x1="370" y1="20" x2="370" y2="260" stroke="#C5CCDA" stroke-dasharray="4 4"/>
+    <line x1="80" y1="140" x2="660" y2="140" stroke="#C5CCDA" stroke-dasharray="4 4"/>
+    <text x="370" y="290" text-anchor="middle" font-size="12" fill="#3B4663" font-weight="600">Fidelity to real supply chain practice →</text>
+    <text x="30" y="140" text-anchor="middle" font-size="12" fill="#3B4663" font-weight="600" transform="rotate(-90 30 140)">Fun / replayability →</text>
+    <text x="90" y="38" font-size="10" fill="#6B7489">Fun, shallow</text>
+    <text x="650" y="38" font-size="10" fill="#6B7489" text-anchor="end">Fun AND faithful</text>
+    <text x="90" y="252" font-size="10" fill="#6B7489">Neither</text>
+    <text x="650" y="252" font-size="10" fill="#6B7489" text-anchor="end">Faithful, dry</text>
+    <g font-size="11" fill="#14213D">
+      <circle cx="170" cy="70" r="7" fill="#D9731A"/><text x="182" y="74">Mobile truck / train tycoons</text>
+      <circle cx="270" cy="105" r="7" fill="#2E7D5B"/><text x="282" y="109">PC transport sims</text>
+      <circle cx="560" cy="215" r="7" fill="#1F5FA8"/><text x="420" y="219">Exam prep / flashcard apps</text>
+      <circle cx="600" cy="180" r="7" fill="#7A4FC2"/><text x="455" y="184">Classroom simulations</text>
+      <circle cx="590" cy="62" r="11" fill="#B8892B"/><text x="575" y="66" text-anchor="end" font-weight="700">Modal Shift</text>
+    </g>
+  </svg>
+  <figcaption>Figure 1. Where Modal Shift sits. Positions are a qualitative judgment, not measured data.</figcaption>
+  </figure></div>
+</div>
+
+<div class="cont">
+  <div class="avoid"><h2>Comparable titles</h2>
+  <p>We looked at what this audience can already download or use. None combines multimodal freight, leasing and exam-aligned teaching.</p>
+  <table>
+    <tr><th style="width:22%">Title</th><th style="width:22%">Type and model</th><th>What it does well</th><th>Gap Modal Shift fills</th></tr>
+    <tr><td><b>Logistics Empire Truck Manager</b> (XYRALITY)</td><td>Mobile tycoon, free with IAP from $0.99 to $99.99 gold packs, has ads</td><td>Real-world map, production chains, alliance co-op orders</td><td>Truck only; currency-driven pacing; no finance or learning layer</td></tr>
+    <tr><td><b>Transport Tycoon Empire: City</b>, <b>Train Station 3</b>, <b>Railroad Empire</b></td><td>Mobile idle / tycoon, F2P</td><td>Satisfying growth, polished art, mass reach</td><td>Logistics is theme, not system; no mode trade-offs</td></tr>
+    <tr><td><b>Rail Nation</b></td><td>Online multiplayer rail strategy, F2P</td><td>Long-term competitive economy</td><td>Rail only; time-gated; no study value</td></tr>
+    <tr><td><b>Transport Fever 3</b>, rail and network management games on PC</td><td>Premium PC / console</td><td>Deep multimodal networks, sandbox</td><td>Not mobile; hours-long sessions; no cost-of-capital or leasing</td></tr>
+    <tr><td><b>Pocket Prep</b>, CSCP / CPIM prep apps</td><td>Study subscriptions (Pocket Prep: $20.99/mo, $124.99/yr)</td><td>Large question banks, exam simulation</td><td>Recall only; no applied practice; dull to sustain</td></tr>
+    <tr><td><b>The Fresh Connection</b>, <b>The Beer Game</b></td><td>Classroom serious games, institution licensed</td><td>Proven teaching value (bullwhip, cross-functional trade-offs)</td><td>Not on phones; instructor-run; not playable for fun</td></tr>
+  </table></div>
+  <div class="callout gold"><b>Positioning statement.</b> For supply chain learners who want to understand, not memorise, Modal Shift is the logistics strategy game whose rules are real freight economics. Unlike tycoon games it teaches; unlike study apps it is something you want to open.</div>
+
+  <h2>Brand and trademark guardrails</h2>
+  <ul>
+    <li>Modal Shift is independent. It must not use ASCM, APICS, CSCP, CLTD or CPIM in the app name, icon or in a way that implies endorsement. Descriptive mentions ("topics aligned to CLTD modules") in store text and the Codex are fine, and a formal ASCM content partnership is a later goal (section 13).</li>
+    <li>All companies, ports, carriers and people in the game are invented. Regions are stylised versions of real geography.</li>
+    <li>"Modal Shift" is a working title. App Store search showed no title by that name, but a trademark search is needed before committing.</li>
+  </ul>
+</div>
+
+<!-- ============ CORE LOOP ============ -->
+<div class="section">
+  <div class="kicker">03 · Core gameplay loop</div>
+  <h1>Bid, plan, equip, run, review</h1>
+  <p class="lede">One in-game week is one turn. A turn is designed to take three to five minutes so it fits a commute or a break between classes.</p>
+  <figure>
+  <svg width="100%" viewBox="0 0 700 360">
+    <defs><marker id="ar" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#6B7489"/></marker></defs>
+    <circle cx="350" cy="180" r="130" fill="none" stroke="#D9DEE8" stroke-width="22"/>
+    <g fill="none" stroke="#6B7489" stroke-width="2" marker-end="url(#ar)">
+      <path d="M 405 62 A 130 130 0 0 1 470 125"/>
+      <path d="M 478 235 A 130 130 0 0 1 420 292"/>
+      <path d="M 285 293 A 130 130 0 0 1 225 238"/>
+      <path d="M 222 125 A 130 130 0 0 1 290 62"/>
+    </g>
+    <g font-family="Inter" text-anchor="middle">
+      <rect x="275" y="20" width="150" height="58" rx="10" fill="#14213D"/>
+      <text x="350" y="44" fill="#fff" font-size="14" font-weight="700">1 · BID</text>
+      <text x="350" y="62" fill="#C9D3E8" font-size="10">Win lanes and contracts</text>
+      <rect x="470" y="150" width="170" height="58" rx="10" fill="#1F5FA8"/>
+      <text x="555" y="174" fill="#fff" font-size="14" font-weight="700">2 · PLAN</text>
+      <text x="555" y="192" fill="#DCE6F5" font-size="10">Pick mode and route</text>
+      <rect x="275" y="282" width="150" height="58" rx="10" fill="#B8892B"/>
+      <text x="350" y="306" fill="#fff" font-size="14" font-weight="700">3 · EQUIP</text>
+      <text x="350" y="324" fill="#FBF1DA" font-size="10">Lease, buy or charter</text>
+      <rect x="60" y="150" width="170" height="58" rx="10" fill="#2E7D5B"/>
+      <text x="145" y="174" fill="#fff" font-size="14" font-weight="700">4 · RUN</text>
+      <text x="145" y="192" fill="#DDF0E7" font-size="10">Week plays out, events hit</text>
+      <circle cx="350" cy="180" r="62" fill="#fff" stroke="#7A4FC2" stroke-width="3"/>
+      <text x="350" y="172" fill="#7A4FC2" font-size="14" font-weight="800">5 · REVIEW</text>
+      <text x="350" y="190" fill="#3B4663" font-size="10">P&amp;L, KPIs and</text>
+      <text x="350" y="203" fill="#3B4663" font-size="10">a one-card debrief</text>
+    </g>
+  </svg>
+  <figcaption>Figure 2. The weekly turn. Review feeds the next bid: what the player learned changes what they offer.</figcaption>
+  </figure>
+
+  <table>
+    <tr><th style="width:15%">Step</th><th style="width:43%">What the player does</th><th>What they are learning</th></tr>
+    <tr><td><b>1 Bid</b></td><td>Reads shipper tenders on the Load Board (spot) and in RFP season (contract). Quotes a rate per load, per TEU, per kg or per car, and commits to a service level.</td><td>Spot vs contract pricing, tender acceptance, cost-plus vs market pricing, accessorials, fuel surcharges</td></tr>
+    <tr><td><b>2 Plan</b></td><td>Drags a shipment onto a lane and picks a mode or a combination (for example truck → rail ramp → truck). The planner shows transit days, cost and risk live.</td><td>Mode selection, landed cost, total cost of ownership, transit time vs inventory carrying cost</td></tr>
+    <tr><td><b>3 Equip</b></td><td>Opens the Lease Desk to add capacity: buy, lease or rent tractors and trailers, lease railcars, buy vessel slots or time-charter a ship, contract air capacity.</td><td>Lease vs buy, operating vs finance leases, utilisation, capacity commitment risk</td></tr>
+    <tr><td><b>4 Run</b></td><td>Taps "Run week." A 20-second animated map shows moves, delays and events. Some events pause for a decision (port congestion: reroute or wait?).</td><td>Variability, disruption response, reliability vs cost</td></tr>
+    <tr><td><b>5 Review</b></td><td>Sees the weekly P&amp;L, on-time %, cost per unit, asset utilisation and cash. One Debrief Card names the concept behind the week's biggest result and offers a 2-question check.</td><td>KPIs, metrics framework, reflection and retrieval practice</td></tr>
+  </table>
+
+  <h3>Three loops at three time scales</h3>
+  <div class="grid3">
+    <div class="card"><h4>Week (3 to 5 min)</h4><p>Dispatch, small fixes, one debrief. Satisfying on its own.</p></div>
+    <div class="card"><h4>Quarter (13 weeks)</h4><p>Contract RFP season, lease renewals, quarterly board review with a grade and a "what an analyst would say" summary.</p></div>
+    <div class="card"><h4>Campaign (8 to 12 years)</h4><p>Grow from one regional truck terminal to a global intermodal network. Unlock regions, modes and career titles.</p></div>
+  </div>
+</div>
+
+<!-- ============ MODES ============ -->
+<div class="section">
+  <div class="kicker">04 · The four modes</div>
+  <h1>Each mode plays like a different game</h1>
+  <p class="lede">A mode is not just a speed and a price. Each has its own capacity unit, its own way of failing, its own pricing quirk and its own leasing market, so choosing a mode is a real decision.</p>
+
+  <table>
+    <tr><th style="width:17%"></th><th><span class="tag t-truck">TRUCK</span></th><th><span class="tag t-rail">RAIL</span></th><th><span class="tag t-ocean">OCEAN</span></th><th><span class="tag t-air">AIR</span></th></tr>
+    <tr><td><b>Capacity unit</b></td><td>Truckload (TL) and LTL pallets</td><td>Railcar, double-stack well, unit train</td><td>TEU / FEU slot, full vessel on charter</td><td>Chargeable kg, ULD position, full freighter</td></tr>
+    <tr><td><b>Relative cost</b> per ton-mile</td><td>High</td><td>Low</td><td>Lowest</td><td>Highest</td></tr>
+    <tr><td><b>Speed</b></td><td>Fast, door to door</td><td>Slow, ramp to ramp</td><td>Slowest</td><td>Fastest</td></tr>
+    <tr><td><b>Main risk</b></td><td>Driver shortage, Hours of Service, breakdown</td><td>Terminal dwell, car supply, embargoes</td><td>Port congestion, blank sailings, weather</td><td>Capacity squeeze, rate spikes, weight limits</td></tr>
+    <tr><td><b>Signature mechanic</b></td><td>Hours-of-Service clock and deadhead miles</td><td>Train schedule cut-off and dwell time</td><td>Sailing schedule, demurrage and detention clock</td><td>Volumetric (dimensional) weight</td></tr>
+    <tr><td><b>Leasing market</b></td><td>Full-service lease, rental, buy</td><td>Full-service railcar lease, per diem</td><td>Slot contract, time charter, bareboat</td><td>Block space, ACMI wet lease, dry lease</td></tr>
+    <tr><td><b>Unlocks</b></td><td>Start</td><td>Region 1, week 8</td><td>Region 2 (coastal)</td><td>Region 3 (air hub)</td></tr>
+  </table>
+  <p class="small mute">Relative values guide tuning and match the standard textbook ranking of modes. Exact rates are placeholders to set in balancing and should track published indices loosely so the game ages well.</p>
+
+  <div class="grid2" style="margin-top:10px">
+    <div class="card mode" style="border-color:var(--truck)"><h4 style="color:var(--truck)">Truck: the flexible workhorse</h4>
+      <ul>
+        <li><b>Hours-of-Service clock.</b> Each driver has an 11-hour driving and 14-hour on-duty window per day. Overbooking a driver forces a layover or a team driver.</li>
+        <li><b>Deadhead.</b> Empty miles back to a terminal cost money. Finding backhauls on the Load Board is the core puzzle.</li>
+        <li><b>TL vs LTL.</b> Full loads are simple; LTL needs consolidation at a cross-dock and freight class pricing.</li>
+        <li><b>Drayage.</b> Short truck moves to rail ramps and ports make trucks the glue of every intermodal chain.</li>
+      </ul></div>
+    <div class="card mode" style="border-color:var(--rail)"><h4 style="color:var(--rail)">Rail: cheap if you can wait</h4>
+      <ul>
+        <li><b>Cut-off times.</b> Miss the 18:00 cut and the box waits a day. Planning ahead is rewarded.</li>
+        <li><b>Dwell.</b> Cars sit in yards; a dwell meter shows terminal congestion that rises with volume.</li>
+        <li><b>Car types.</b> Boxcar, covered hopper, tank car, well car. Wrong car, no load.</li>
+        <li><b>Unit trains.</b> Commit to 100 cars of one commodity for a big discount but a big penalty if volume falls short.</li>
+      </ul></div>
+    <div class="card mode" style="border-color:var(--ocean)"><h4 style="color:var(--ocean)">Ocean: scale and patience</h4>
+      <ul>
+        <li><b>Sailing schedule.</b> Weekly strings between ports. Blank sailings (cancelled voyages) appear in soft markets.</li>
+        <li><b>Demurrage and detention.</b> A daily clock starts when free time ends at the port and when the box leaves it. Slow drayage burns cash.</li>
+        <li><b>Incoterms.</b> Each international contract names an Incoterm (FOB, CIF, DAP, DDP and so on), which decides who pays and owns risk on each leg.</li>
+        <li><b>Bunker surcharge.</b> Fuel index moves each quarter and is passed through or absorbed depending on contract terms.</li>
+      </ul></div>
+    <div class="card mode" style="border-color:var(--air)"><h4 style="color:var(--air)">Air: speed at a price</h4>
+      <ul>
+        <li><b>Chargeable weight.</b> The player pays the greater of actual weight and volume weight (L×W×H ÷ a divisor). Light, bulky freight is a trap.</li>
+        <li><b>Belly vs freighter.</b> Cheap passenger-belly space is limited and cancels in disruptions; freighters are reliable but costly.</li>
+        <li><b>Expedite contracts.</b> Premium "rescue" jobs when another mode fails, often for the player's own late shipments.</li>
+        <li><b>Value density.</b> The planner shows when inventory carrying cost makes air cheaper in total.</li>
+      </ul></div>
+  </div>
+</div>
+
+<div class="cont">
+  <h2>How mode choice is calculated</h2>
+  <p>The Lane Planner shows a live <b>total landed cost</b> for each option, so the "right" answer depends on the product, not just the freight rate. This one panel teaches the most important idea in transportation management: the cheapest freight is not always the cheapest move.</p>
+  <div class="callout"><b>Total landed cost per unit</b> = freight + handling and transfers + duties and fees + inventory carrying cost in transit + expected cost of delay (penalty × probability)<br>
+  <span class="small">Inventory carrying cost in transit = unit value × annual carrying rate × transit days ÷ 365. The carrying rate is set per scenario (for example 20% to 30%).</span></div>
+
+  <div class="avoid"><h3>Worked example shown in the tutorial</h3>
+  <p>A shipper moves 10,000 smartwatch units (value $180 each) from an overseas factory to a US distribution center. Numbers are illustrative.</p>
+  <table>
+    <tr><th>Option</th><th>Transit</th><th>Freight / unit</th><th>Carrying cost / unit</th><th>Delay risk / unit</th><th>Landed / unit</th></tr>
+    <tr><td><span class="tag t-ocean">OCEAN</span> + <span class="tag t-rail">RAIL</span> + <span class="tag t-truck">DRAY</span></td><td>32 days</td><td>$0.60</td><td>$3.16</td><td>$0.90</td><td><b>$4.66</b></td></tr>
+    <tr><td><span class="tag t-ocean">OCEAN</span> + <span class="tag t-truck">TRUCK</span></td><td>27 days</td><td>$0.95</td><td>$2.66</td><td>$0.70</td><td><b>$4.31</b></td></tr>
+    <tr><td><span class="tag t-air">AIR</span> + <span class="tag t-truck">TRUCK</span></td><td>4 days</td><td>$3.40</td><td>$0.39</td><td>$0.10</td><td><b>$3.89</b></td></tr>
+  </table></div>
+  <p class="small mute">Carrying cost uses a 20% annual rate: $180 × 0.20 × days ÷ 365. For a high-value product, air wins on total cost. Swap in $12 T-shirts and ocean wins by a mile. The tutorial lets the player flip the product and watch the answer change.</p>
+
+  <div class="avoid"><h3>Mode "personality" chart</h3>
+  <figure>
+  <svg width="100%" viewBox="0 0 700 220">
+    <g font-size="11" fill="#3B4663">
+      <text x="0" y="40">Cost per unit (lower is better)</text>
+      <text x="0" y="90">Speed</text>
+      <text x="0" y="140">Reliability</text>
+      <text x="0" y="190">Flexibility</text>
+    </g>
+    <g>
+      <!-- cost: truck 3, rail 2, ocean 1, air 5 (bar = cheapness) -->
+      <rect x="200" y="26" width="72" height="9" fill="#D9731A"/><rect x="200" y="36" width="108" height="9" fill="#2E7D5B"/><rect x="200" y="46" width="130" height="9" fill="#1F5FA8"/><rect x="200" y="56" width="18" height="9" fill="#7A4FC2"/>
+      <rect x="200" y="76" width="100" height="9" fill="#D9731A"/><rect x="200" y="86" width="50" height="9" fill="#2E7D5B"/><rect x="200" y="96" width="22" height="9" fill="#1F5FA8"/><rect x="200" y="106" width="140" height="9" fill="#7A4FC2"/>
+      <rect x="200" y="126" width="110" height="9" fill="#D9731A"/><rect x="200" y="136" width="70" height="9" fill="#2E7D5B"/><rect x="200" y="146" width="55" height="9" fill="#1F5FA8"/><rect x="200" y="156" width="95" height="9" fill="#7A4FC2"/>
+      <rect x="200" y="176" width="140" height="9" fill="#D9731A"/><rect x="200" y="186" width="45" height="9" fill="#2E7D5B"/><rect x="200" y="196" width="35" height="9" fill="#1F5FA8"/><rect x="200" y="206" width="60" height="9" fill="#7A4FC2"/>
+    </g>
+    <g font-size="11"><rect x="440" y="60" width="12" height="12" fill="#D9731A"/><text x="458" y="70">Truck</text>
+      <rect x="440" y="85" width="12" height="12" fill="#2E7D5B"/><text x="458" y="95">Rail</text>
+      <rect x="440" y="110" width="12" height="12" fill="#1F5FA8"/><text x="458" y="120">Ocean</text>
+      <rect x="440" y="135" width="12" height="12" fill="#7A4FC2"/><text x="458" y="145">Air</text></g>
+  </svg>
+  <figcaption>Figure 3. Design targets for each mode's feel (longer bar = stronger). Qualitative, used by designers when tuning.</figcaption>
+  </figure></div>
+</div>
+
+<!-- ============ NETWORK ============ -->
+<div class="section">
+  <div class="kicker">05 · Intermodal network play</div>
+  <h1>The fun is in the handoffs</h1>
+  <p class="lede">Single-mode lanes are the tutorial. The real game is chaining modes through nodes the player builds or rents.</p>
+  <figure>
+  <svg width="100%" viewBox="0 0 700 230">
+    <g font-family="Inter" font-size="10" text-anchor="middle">
+      <rect x="10" y="85" width="90" height="50" rx="8" fill="#F4F6FA" stroke="#14213D"/><text x="55" y="107" font-weight="700">Factory</text><text x="55" y="122" fill="#6B7489">overseas</text>
+      <line x1="100" y1="110" x2="150" y2="110" stroke="#D9731A" stroke-width="4"/>
+      <rect x="150" y="85" width="90" height="50" rx="8" fill="#F4F6FA" stroke="#14213D"/><text x="195" y="107" font-weight="700">Origin port</text><text x="195" y="122" fill="#6B7489">CY cut-off</text>
+      <line x1="240" y1="110" x2="350" y2="110" stroke="#1F5FA8" stroke-width="4"/>
+      <text x="295" y="100" fill="#1F5FA8" font-weight="700">Ocean 18 d</text>
+      <rect x="350" y="85" width="90" height="50" rx="8" fill="#F4F6FA" stroke="#14213D"/><text x="395" y="107" font-weight="700">Dest. port</text><text x="395" y="122" fill="#6B7489">free time 4 d</text>
+      <path d="M440 100 L 500 50" stroke="#2E7D5B" stroke-width="4" fill="none" stroke-dasharray="8 4"/>
+      <path d="M440 120 L 500 170" stroke="#D9731A" stroke-width="4" fill="none"/>
+      <rect x="500" y="25" width="90" height="50" rx="8" fill="#F4F6FA" stroke="#14213D"/><text x="545" y="47" font-weight="700">Inland ramp</text><text x="545" y="62" fill="#6B7489">rail 6 d</text>
+      <rect x="500" y="145" width="90" height="50" rx="8" fill="#F4F6FA" stroke="#14213D"/><text x="545" y="167" font-weight="700">Transload DC</text><text x="545" y="182" fill="#6B7489">cross-dock</text>
+      <path d="M590 50 L 630 100" stroke="#D9731A" stroke-width="4" fill="none"/>
+      <path d="M590 170 L 630 120" stroke="#D9731A" stroke-width="4" fill="none"/>
+      <rect x="620" y="85" width="75" height="50" rx="8" fill="#14213D"/><text x="657" y="107" fill="#fff" font-weight="700">Customer</text><text x="657" y="122" fill="#C9D3E8">DC</text>
+      <g transform="translate(395,175)"><circle r="16" fill="#C0392B"/><text y="4" fill="#fff" font-weight="800">!</text></g>
+      <text x="395" y="210" fill="#C0392B">Event: berth congestion</text>
+    </g>
+  </svg>
+  <figcaption>Figure 4. A typical import chain. The player chooses rail via the inland ramp (cheaper, slower) or transload to truck (faster, pricier). Each node adds a clock the player must manage.</figcaption>
+  </figure>
+
+  <div class="grid2">
+    <div><div class="avoid"><h3>Node types</h3>
+    <table>
+      <tr><th>Node</th><th>Purpose in play</th></tr>
+      <tr><td>Truck terminal</td><td>Home base for drivers and tractors; sets deadhead</td></tr>
+      <tr><td>Cross-dock</td><td>Consolidates LTL; turns many small loads into full trucks</td></tr>
+      <tr><td>Rail ramp</td><td>Truck ↔ rail lifts; dwell meter; lift fee</td></tr>
+      <tr><td>Port / CFS</td><td>Free time clock, customs holds, container yard</td></tr>
+      <tr><td>Air gateway</td><td>Build-up of ULDs; screening time</td></tr>
+      <tr><td>Distribution center</td><td>Holds stock, unlocks value-added services contracts</td></tr>
+    </table></div></div>
+    <div><h3>Network decisions the player makes</h3>
+    <ul>
+      <li><b>Where to put nodes.</b> A center-of-gravity overlay hints at where a DC minimises weighted distance, then the player trades that against rent and labour.</li>
+      <li><b>Hub-and-spoke vs point-to-point.</b> Hubs consolidate volume and cut cost; direct lanes cut transit time.</li>
+      <li><b>Own, lease or use public.</b> Run your own cross-dock, lease space, or pay per pallet at a public warehouse.</li>
+      <li><b>Balance.</b> Head-haul and backhaul imbalance is tracked per lane. Empty containers and trailers must be repositioned, at a cost.</li>
+      <li><b>Carbon.</b> Each move shows CO₂e. Some shippers pay a premium for low-carbon lanes, which rewards modal shift from truck to rail.</li>
+    </ul></div>
+  </div>
+</div>
+
+<!-- ============ LEASING ============ -->
+<div class="section">
+  <div class="kicker">06 · Leasing and finance</div>
+  <h1>The Lease Desk: where strategy becomes money</h1>
+  <p class="lede">Most freight games let you just buy trucks. In real logistics, capacity is usually leased, chartered or contracted, and the choice shapes risk, cash and flexibility. Modal Shift makes the Lease Desk a signature system.</p>
+
+  <table>
+    <tr><th style="width:13%">Mode</th><th style="width:22%">Option</th><th>How it works in game</th><th style="width:24%">Trade-off</th></tr>
+    <tr><td rowspan="3"><span class="tag t-truck">TRUCK</span></td><td>Buy</td><td>Pay up front or finance. Asset depreciates; resale value tracks the used-truck market.</td><td>Cheapest at high use; ties up cash; you carry the resale risk</td></tr>
+    <tr><td>Full-service lease (3 to 5 yr)</td><td>Fixed monthly plus per-mile charge; maintenance included; early-exit fee.</td><td>Predictable cost; locked in if freight falls</td></tr>
+    <tr><td>Short-term rental</td><td>Daily or weekly; available instantly in peak.</td><td>Flexible; most expensive per day</td></tr>
+    <tr><td rowspan="2"><span class="tag t-rail">RAIL</span></td><td>Railcar lease (net or full-service)</td><td>Monthly rate per car, multi-year term. Car type matters.</td><td>Guarantees car supply; idle cars still cost money</td></tr>
+    <tr><td>Railroad-supplied cars</td><td>Use the railroad's pool; pay per diem / car hire.</td><td>No commitment; cars scarce in peak season</td></tr>
+    <tr><td rowspan="3"><span class="tag t-ocean">OCEAN</span></td><td>Spot slots / NVOCC</td><td>Book space voyage by voyage at the market rate.</td><td>Flexible; rate and space risk</td></tr>
+    <tr><td>Service contract (12 mo)</td><td>Commit to a minimum quantity of TEU at a fixed rate.</td><td>Stable cost; shortfall penalty</td></tr>
+    <tr><td>Time charter / bareboat</td><td>Hire a whole vessel for months (with crew) or years (without).</td><td>Late game; huge scale; huge exposure</td></tr>
+    <tr><td rowspan="3"><span class="tag t-air">AIR</span></td><td>Spot / allocation</td><td>Buy space per flight or a guaranteed weekly allocation.</td><td>Allocation is "use it or lose it"</td></tr>
+    <tr><td>ACMI wet lease</td><td>Lessor supplies aircraft, crew, maintenance, insurance; player pays per block hour.</td><td>Fast way into air freight; high hourly cost</td></tr>
+    <tr><td>Dry lease</td><td>Aircraft only; player provides crew and maintenance.</td><td>Cheaper long run; needs an air ops licence upgrade</td></tr>
+  </table>
+
+  <div class="grid2">
+    <div class="callout gold" style="margin-top:0"><b>The utilisation rule.</b> Owning is cheapest only when an asset is busy. The Lease Desk shows a break-even utilisation line for every option, so the player sees exactly when buying beats leasing. This is the single most transferable lesson in the system.</div>
+    <div class="callout" style="margin-top:0"><b>Accounting lens (optional layer).</b> In "Analyst view," leases appear as right-of-use assets and lease liabilities on the balance sheet, and the game explains operating vs finance lease classification in plain language. Off by default for casual players.</div>
+  </div>
+</div>
+
+<div class="cont">
+  <h2>Lease vs buy, as the player sees it</h2>
+  <p>A worked example from the Region 1 tutorial. A new contract needs one more tractor for a 3-year term. Figures are illustrative placeholders for tuning.</p>
+  <div class="grid2">
+  <table>
+    <tr><th>Option</th><th>Up front</th><th>Monthly</th><th>3-yr cash out</th><th>End value</th></tr>
+    <tr><td>Buy (cash)</td><td>$165,000</td><td>$1,400 maint.</td><td>$215,400</td><td>+$70,000 resale</td></tr>
+    <tr><td>Full-service lease</td><td>$0</td><td>$4,300 all in</td><td>$154,800</td><td>$0</td></tr>
+    <tr><td>Rent (peak only, 6 mo/yr)</td><td>$0</td><td>$6,500 when used</td><td>$117,000</td><td>$0</td></tr>
+  </table>
+  <figure style="margin:0">
+  <svg width="100%" viewBox="0 0 330 190">
+    <line x1="40" y1="160" x2="320" y2="160" stroke="#6B7489"/><line x1="40" y1="10" x2="40" y2="160" stroke="#6B7489"/>
+    <text x="180" y="185" font-size="9" text-anchor="middle" fill="#3B4663">Utilisation (share of weeks with a paying load) →</text>
+    <text x="12" y="85" font-size="9" fill="#3B4663" transform="rotate(-90 12 85)" text-anchor="middle">Cost per loaded mile →</text>
+    <path d="M45 20 C 120 90, 200 125, 315 140" stroke="#B8892B" stroke-width="3" fill="none"/>
+    <path d="M45 60 C 120 100, 200 112, 315 118" stroke="#1F5FA8" stroke-width="3" fill="none"/>
+    <line x1="45" y1="95" x2="315" y2="95" stroke="#7A4FC2" stroke-width="3" stroke-dasharray="6 4"/>
+    <text x="300" y="150" font-size="9" fill="#B8892B" text-anchor="end">Buy</text>
+    <text x="300" y="112" font-size="9" fill="#1F5FA8" text-anchor="end">Lease</text>
+    <text x="300" y="90" font-size="9" fill="#7A4FC2" text-anchor="end">Rent</text>
+    <line x1="215" y1="10" x2="215" y2="160" stroke="#C0392B" stroke-dasharray="3 3"/>
+    <text x="218" y="22" font-size="9" fill="#C0392B">break-even</text>
+  </svg>
+  </figure>
+  </div>
+  <p>The panel tells the player: buying is cheapest in cash terms only after the resale value comes back, and only if the truck stays busy. If the contract is lost in year 2, the buyer is stuck with an idle asset; the lessee pays an exit fee; the renter simply stops. The game prices that risk by showing the contract's renewal probability.</p>
+
+  <h3>Finance systems that support leasing</h3>
+  <div class="grid3">
+    <div class="card"><h4>Freight market cycle</h4><p>A hidden market index swings between tight and soft over roughly 2 to 4 in-game years. Spot rates, lease rates, used-equipment prices and driver wages all follow it with different lags. Players who lock long leases at the top of the cycle learn the hard way.</p></div>
+    <div class="card"><h4>Cash and credit</h4><p>Cash is king. A credit line has a rate that rises with leverage. Running out of cash triggers a covenant warning, then a forced asset sale at a discount. Shippers pay on 30 to 60 day terms; carriers and lessors want payment sooner, so growth eats cash.</p></div>
+    <div class="card"><h4>Board review</h4><p>Each quarter is graded on operating ratio, return on assets, on-time %, and cash runway. The grade sheet names the drivers of the result in plain words, like an analyst's memo.</p></div>
+  </div>
+
+  <h3>KPIs shown on the dashboard</h3>
+  <p>Operating ratio · cost per mile / per TEU / per kg · revenue per loaded mile · asset utilisation · deadhead % · on-time in-full (OTIF) · tender acceptance rate · days sales outstanding · CO₂e per ton-mile. Each KPI has a one-tap definition linked to the Concept Codex.</p>
+</div>
+
+<!-- ============ CONTRACTS & EVENTS ============ -->
+<div class="section">
+  <div class="kicker">07 · Contracts, customers and disruption</div>
+  <h1>Shippers with personalities, markets with moods</h1>
+  <div class="grid2">
+    <div>
+      <h3>Shippers</h3>
+      <p>Each shipper is an invented company with a product, a value density, a seasonality curve and a temperament. Examples:</p>
+      <ul>
+        <li><b>Brightside Grocers</b>: refrigerated, low value, strict delivery windows, chargebacks for late arrivals.</li>
+        <li><b>Kestrel Devices</b>: high-value electronics, peaks before holidays, will pay for air.</li>
+        <li><b>Prairie Grain Co-op</b>: bulk, harvest season, perfect for unit trains and hopper cars.</li>
+        <li><b>Coastline Furniture</b>: bulky, light, imports by ocean; a dimensional-weight trap if flown.</li>
+      </ul>
+      <p>Satisfaction rises with OTIF and falls with damage and late invoices. Happy shippers renew and refer; unhappy ones re-bid their freight.</p>
+    </div>
+    <div>
+      <div class="avoid"><h3>Contracts</h3>
+      <table>
+        <tr><th>Term</th><th>Player decides</th></tr>
+        <tr><td>Rate basis</td><td>Per load, per mile, per TEU, per kg</td></tr>
+        <tr><td>Volume commitment</td><td>Min / max, and shortfall penalty</td></tr>
+        <tr><td>Service level</td><td>Transit days, OTIF target, penalties</td></tr>
+        <tr><td>Fuel surcharge</td><td>Indexed pass-through or fixed</td></tr>
+        <tr><td>Accessorials</td><td>Detention, lumper, liftgate, layover</td></tr>
+        <tr><td>Incoterm (global)</td><td>Who owns cost and risk on each leg</td></tr>
+        <tr><td>Payment terms</td><td>Net 15 to Net 60, with or without factoring</td></tr>
+      </table></div>
+      <p class="small mute">The RFP season each quarter is a sealed-bid mini-game: bid too low and you win freight you lose money on (the "winner's curse"); too high and the lanes go to rivals.</p>
+    </div>
+  </div>
+
+  <div class="avoid"><h3>Disruption deck</h3>
+  <p>Events are drawn from a deck shaped by region and season. Most give the player a choice, and every one is tied to a concept.</p>
+  <table>
+    <tr><th style="width:24%">Event</th><th style="width:40%">Player choice</th><th>Concept taught</th></tr>
+    <tr><td>Port berth congestion</td><td>Wait, divert to a secondary port, or air-freight the urgent share</td><td>Risk response, expediting cost, alternative routings</td></tr>
+    <tr><td>Peak-season capacity squeeze</td><td>Pay spot premiums, rent equipment, or reject tenders</td><td>Capacity planning, tender rejection, the freight cycle</td></tr>
+    <tr><td>Fuel price spike</td><td>Absorb (fixed contracts) or pass through (indexed)</td><td>Fuel surcharge mechanics, contract design</td></tr>
+    <tr><td>Rail embargo / washout</td><td>Reroute to truck, hold freight, use another ramp</td><td>Business continuity, network redundancy</td></tr>
+    <tr><td>Customer promotion</td><td>Bulk up ahead or rely on spot capacity</td><td>Bullwhip effect and demand amplification</td></tr>
+    <tr><td>New customs rule / tariff change</td><td>Shift origin, use a bonded warehouse, renegotiate Incoterm</td><td>Global trade compliance, landed cost</td></tr>
+    <tr><td>Product recall</td><td>Set up reverse flow to a returns center</td><td>Reverse logistics</td></tr>
+    <tr><td>Driver turnover wave</td><td>Raise pay, add benefits, switch lanes to rail</td><td>Labour as a capacity constraint</td></tr>
+  </table></div>
+</div>
+
+<!-- ============ LEARNING ============ -->
+<div class="section">
+  <div class="kicker">08 · Learning design</div>
+  <h1>Teach through play, then check, then connect to the exam</h1>
+  <p class="lede">The learning layer never interrupts a good turn. It lives in three light-touch places, and every piece is optional for players who just want the game.</p>
+  <div class="grid3">
+    <div class="card"><h4>1 · Debrief Cards</h4><p>After each week, one card explains the concept behind the biggest swing in the P&amp;L ("You paid $4,200 in demurrage. Here's how free time works."). Two quick questions follow. Right answers earn Insight points that unlock perks such as a better forecast view.</p></div>
+    <div class="card"><h4>2 · Concept Codex</h4><p>An illustrated glossary of 250+ terms that fills in as the player meets them in play. Each entry has a plain definition, a formula where relevant, an in-game example from the player's own history, and an exam-module tag.</p></div>
+    <div class="card"><h4>3 · Exam Sprint</h4><p>A study mode: 10-question rounds built around short scenarios played on a mini map. Spaced repetition re-asks missed concepts. Progress shows by module, mirroring how candidates track readiness.</p></div>
+  </div>
+
+  <div class="avoid"><h2>Mechanic to concept to exam map</h2>
+  <p>Module names below are the published CSCP and CLTD outlines (2026 editions). The game references topics, not ASCM's proprietary content or questions; original questions are written by subject-matter experts.</p>
+  <table>
+    <tr><th style="width:24%">Game mechanic</th><th style="width:34%">Real concept</th><th style="width:21%">CLTD module</th><th>CSCP module</th></tr>
+    <tr><td>Lane Planner landed cost</td><td>Mode selection, total landed cost, in-transit carrying cost</td><td>Transportation Management</td><td>5 Forward and Reverse Logistics</td></tr>
+    <tr><td>Lease Desk</td><td>Lease vs buy, asset utilisation, capacity strategy</td><td>Logistics Fundamentals and Strategy</td><td>4 Internal Operations and Inventory</td></tr>
+    <tr><td>Node placement, center-of-gravity overlay</td><td>Network design, DC location, hub-and-spoke</td><td>Network Design (module 9)</td><td>2 Global Supply Chain Networks</td></tr>
+    <tr><td>Incoterms on global contracts</td><td>Transfer of cost and risk, documentation</td><td>Global Logistics</td><td>2 Global Supply Chain Networks</td></tr>
+    <tr><td>RFP season, carrier scorecards</td><td>Procurement, contract terms, supplier relationships</td><td>Customer and Order Management</td><td>3 Sourcing; 6 Relationships</td></tr>
+    <tr><td>Seasonal demand forecast panel</td><td>Forecasting, demand management, bullwhip</td><td>Demand Management and Capacity</td><td>1 Demand Mgmt and Forecasting</td></tr>
+    <tr><td>Cross-dock and DC operations</td><td>Warehousing, consolidation, cross-docking</td><td>Warehouse and DC Management</td><td>4 Internal Operations and Inventory</td></tr>
+    <tr><td>Safety stock at DCs</td><td>Inventory policy, service level, lead time variability</td><td>Inventory Management</td><td>4 Internal Operations and Inventory</td></tr>
+    <tr><td>Disruption deck</td><td>Risk identification and response, resilience</td><td>Sustainability, Reverse Logistics and Risk</td><td>7 Supply Chain Risk</td></tr>
+    <tr><td>CO₂e per lane, recall events</td><td>Sustainability, reverse logistics</td><td>Sustainability, Reverse Logistics and Risk</td><td>5 Fwd/Rev Logistics; 8 Sustainability</td></tr>
+    <tr><td>Quarterly board review KPIs</td><td>Metrics, operating ratio, OTIF, continuous improvement</td><td>Metrics and Improvement (module 9)</td><td>8 Optimization and Technology</td></tr>
+  </table></div>
+</div>
+
+<div class="cont">
+  <h2>Learning principles behind the design</h2>
+  <div class="grid2">
+    <ul>
+      <li><b>Consequence before explanation.</b> The player feels the cost of demurrage before reading about it. The debrief then names what happened. This is the pattern classroom games like The Beer Game use, compressed into a phone turn.</li>
+      <li><b>Retrieval practice.</b> Short questions right after an experience, and again days later via spaced repetition.</li>
+      <li><b>Transparent formulas.</b> Any number in the game can be tapped to show how it was computed. Nothing is a black box.</li>
+    </ul>
+    <ul>
+      <li><b>Worked examples, then faded help.</b> Early regions show the "analyst's recommendation" for each lane; later regions hide it unless asked.</li>
+      <li><b>Low stakes failure.</b> Bankruptcy restarts the quarter, not the campaign, with a "what went wrong" replay.</li>
+      <li><b>Accuracy review.</b> Every Codex entry and question is reviewed by a credentialed SME before release, and dated so updates to exam outlines can be tracked.</li>
+    </ul>
+  </div>
+
+  <h3>Example Debrief Card</h3>
+  <div class="grid2">
+    <div class="card" style="border:2px solid var(--ocean);background:#fff">
+      <div class="small" style="color:var(--ocean);font-weight:700;letter-spacing:1px">WEEK 23 DEBRIEF · GLOBAL LOGISTICS</div>
+      <h4 style="font-size:12pt;margin:4px 0 6px">Why did Coastline cost you $4,200?</h4>
+      <p>Your 6 containers sat at Port Calder for 9 days. Free time was 4 days, so you paid 5 days × 6 boxes × $140 in <b>demurrage</b>.</p>
+      <p><b>Demurrage</b> is charged for containers left in the port terminal past free time. <b>Detention</b> is charged when the container is outside the terminal too long before being returned.</p>
+      <p class="small mute">Quick check (1 of 2): A box is picked up on day 3 and returned empty 12 days later with 7 free days for equipment. Which charge applies?</p>
+    </div>
+    <div>
+      <p>Card rules:</p>
+      <ul>
+        <li>One card per week, never more.</li>
+        <li>Always uses the player's own numbers.</li>
+        <li>Two questions at most, skippable.</li>
+        <li>Tagged to a module so Exam Sprint can track mastery.</li>
+        <li>"Save to Codex" lets students build a personal study deck from their own mistakes.</li>
+      </ul>
+      <div class="callout green"><b>Carried forward from the project prototypes:</b> the textile prototype's "Formula sheet, as the game uses it" and its bullwhip meter, and the trucking prototype's contract-vs-spot ballast and driver wage lag. These proved the idea that a sim can show its formulas without losing the fun.</div>
+    </div>
+  </div>
+</div>
+
+<!-- ============ PROGRESSION ============ -->
+<div class="section">
+  <div class="kicker">09 · Progression and game modes</div>
+  <h1>From one terminal to a global network</h1>
+  <figure>
+  <svg width="100%" viewBox="0 0 700 150">
+    <line x1="40" y1="70" x2="660" y2="70" stroke="#D9DEE8" stroke-width="10" stroke-linecap="round"/>
+    <g font-size="10" text-anchor="middle">
+      <circle cx="60" cy="70" r="16" fill="#D9731A"/><text x="60" y="74" fill="#fff" font-weight="700">1</text>
+      <text x="60" y="105" font-weight="700">Heartland</text><text x="60" y="119" fill="#6B7489">Truck, TL/LTL</text><text x="60" y="133" fill="#6B7489">Free region</text>
+      <circle cx="200" cy="70" r="16" fill="#2E7D5B"/><text x="200" y="74" fill="#fff" font-weight="700">2</text>
+      <text x="200" y="105" font-weight="700">Rail Corridor</text><text x="200" y="119" fill="#6B7489">+ Rail, intermodal</text><text x="200" y="133" fill="#6B7489">ramps, unit trains</text>
+      <circle cx="350" cy="70" r="16" fill="#1F5FA8"/><text x="350" y="74" fill="#fff" font-weight="700">3</text>
+      <text x="350" y="105" font-weight="700">Gateway Coast</text><text x="350" y="119" fill="#6B7489">+ Ocean imports</text><text x="350" y="133" fill="#6B7489">ports, Incoterms</text>
+      <circle cx="500" cy="70" r="16" fill="#7A4FC2"/><text x="500" y="74" fill="#fff" font-weight="700">4</text>
+      <text x="500" y="105" font-weight="700">Sky Hub</text><text x="500" y="119" fill="#6B7489">+ Air, expedite</text><text x="500" y="133" fill="#6B7489">ACMI leases</text>
+      <circle cx="640" cy="70" r="16" fill="#14213D"/><text x="640" y="74" fill="#fff" font-weight="700">5</text>
+      <text x="640" y="105" font-weight="700">Global Network</text><text x="640" y="119" fill="#6B7489">All modes, charters</text><text x="640" y="133" fill="#6B7489">multi-region play</text>
+    </g>
+    <g font-size="9" fill="#3B4663" text-anchor="middle">
+      <text x="60" y="35">Dispatcher</text><text x="200" y="35">Operations Lead</text><text x="350" y="35">Logistics Manager</text><text x="500" y="35">Director</text><text x="640" y="35">VP, Network</text>
+    </g>
+  </svg>
+  <figcaption>Figure 5. Campaign regions and career titles. Each region adds one mode and one new system, so the learning curve stays gentle.</figcaption>
+  </figure>
+
+  <div class="grid2">
+    <div>
+      <h3>Progression systems</h3>
+      <ul>
+        <li><b>Career titles</b> unlock by hitting quarterly grades, not by paying.</li>
+        <li><b>Licences</b> (in-game, fictional) open new capabilities: Hazmat, Customs Broker, Air Ops, Bonded Warehouse. Each licence is earned by passing a short scenario test, which doubles as a study checkpoint.</li>
+        <li><b>Company reputation</b> by shipper vertical (grocery, electronics, bulk, automotive) opens better contracts.</li>
+        <li><b>Mastery stars</b> per Codex topic, visible on a skill map that mirrors exam modules.</li>
+      </ul>
+    </div>
+    <div>
+      <div class="avoid"><h3>Game modes</h3>
+      <table>
+        <tr><th>Mode</th><th>Description</th></tr>
+        <tr><td><b>Campaign</b></td><td>The five-region career, 12 to 20 hours</td></tr>
+        <tr><td><b>Case Files</b></td><td>30 hand-built 10-minute scenarios ("Peak season at the port," "The unit-train gamble") with 3-star goals</td></tr>
+        <tr><td><b>Daily Dispatch</b></td><td>One shared puzzle a day, same seed for everyone, global leaderboard on cost and OTIF</td></tr>
+        <tr><td><b>Exam Sprint</b></td><td>Scenario-based question rounds with spaced repetition and module readiness</td></tr>
+        <tr><td><b>Sandbox</b></td><td>All regions and modes open, custom market cycle and difficulty</td></tr>
+        <tr><td><b>Classroom</b></td><td>Instructor-created session code; whole class plays the same scenario; results export as CSV</td></tr>
+      </table></div>
+    </div>
+  </div>
+</div>
+
+<!-- ============ MONETIZATION ============ -->
+<div class="section">
+  <div class="kicker">10 · Monetization</div>
+  <h1>Pay for content and study tools, never for advantage</h1>
+  <p class="lede">The audience is students and professionals who distrust pay-to-win. They already pay for study apps, and they will pay for a game that respects their time. Recommended model: free to start, one premium unlock, an optional study subscription, and institutional licences.</p>
+  <table>
+    <tr><th style="width:20%">Product</th><th style="width:16%">Price (USD, launch)</th><th>Includes</th><th style="width:24%">Rationale</th></tr>
+    <tr><td><b>Free tier</b></td><td>$0</td><td>Region 1 (Heartland) campaign, 3 Case Files, Daily Dispatch, Codex entries you discover</td><td>Shows the depth fast; a real game, not a demo</td></tr>
+    <tr><td><b>Full Network</b> (one-time)</td><td>$9.99</td><td>Regions 2 to 5, all 30 Case Files, Sandbox</td><td>Premium-game buyers prefer one price; matches mid-tier strategy titles</td></tr>
+    <tr><td><b>Study Pass</b> (subscription)</td><td>$7.99/mo or $39.99/yr</td><td>Exam Sprint, full question bank, spaced repetition, mastery analytics, Codex export</td><td>Well under Pocket Prep's $20.99/mo; candidates subscribe for 2 to 4 months</td></tr>
+    <tr><td><b>Ultimate</b> bundle</td><td>$59.99 lifetime</td><td>Full Network plus lifetime Study Pass</td><td>Anchor price; good for gifting and graduation season</td></tr>
+    <tr><td><b>Expansion packs</b></td><td>$3.99 to $4.99</td><td>New regions (Cold Chain, Project Cargo, Rivers and Barges)</td><td>Funds live development</td></tr>
+    <tr><td><b>Classroom licence</b></td><td>~$8 per seat per term, or site licence</td><td>Instructor dashboard, session codes, scenario editor, CSV results, Apple School Manager volume purchase</td><td>B2B revenue that also drives student word of mouth</td></tr>
+  </table>
+  <div class="grid2">
+    <div class="callout green" style="margin-top:0"><b>What we will not do.</b> No ads during play. No loot boxes or randomized purchases. No energy or wait timers. No currency that can buy trucks or cash. Cosmetic livery packs are allowed if demand appears.</div>
+    <div class="callout gold" style="margin-top:0"><b>Pricing to test.</b> In soft launch, A/B test $6.99 vs $9.99 for Full Network and monthly vs annual-only for Study Pass. Offer a student discount via university email or class code.</div>
+  </div>
+
+  <div class="avoid"><h3>Illustrative year-one revenue model</h3>
+  <p class="small mute">Assumption-driven planning scenario, not a forecast. Replace with soft-launch data.</p>
+  <table>
+    <tr><th>Driver</th><th>Conservative</th><th>Target</th></tr>
+    <tr><td>Installs, year one</td><td>60,000</td><td>200,000</td></tr>
+    <tr><td>Full Network conversion</td><td>4% → 2,400 × $9.99</td><td>6% → 12,000 × $9.99</td></tr>
+    <tr><td>Study Pass subscribers (avg 3 months at $7.99)</td><td>1,200</td><td>5,000</td></tr>
+    <tr><td>Classroom seats</td><td>1,500</td><td>6,000</td></tr>
+    <tr><td><b>Gross revenue (before Apple's 15 to 30% commission)</b></td><td><b>≈ $65,000</b></td><td><b>≈ $288,000</b></td></tr>
+  </table></div>
+</div>
+
+<!-- ============ ART & UX ============ -->
+<div class="section">
+  <div class="kicker">11 · Art, UX and screens</div>
+  <h1>Clean like a control tower, warm like a model railway</h1>
+  <div class="grid2">
+    <div>
+      <h3>Visual direction</h3>
+      <ul>
+        <li><b>Map style:</b> stylised, top-down "transit map meets topographic chart." Flat colours, soft relief shading, animated moving units.</li>
+        <li><b>Mode colour code</b> used everywhere: <span class="tag t-truck">Truck</span><span class="tag t-rail">Rail</span><span class="tag t-ocean">Ocean</span><span class="tag t-air">Air</span>. Shapes back the colours for colour-blind players (solid, dashed, double, dotted lines).</li>
+        <li><b>Vehicles:</b> chunky, friendly low-poly icons; generic, unbranded designs.</li>
+        <li><b>Typography:</b> one clean sans for UI, tabular numerals for money.</li>
+        <li><b>Audio:</b> calm lo-fi score with diegetic cues: air brakes, yard horns, port cranes, a satisfying "ka-ching" on payment.</li>
+      </ul>
+      <h3>UX principles</h3>
+      <ul>
+        <li>One-thumb play in portrait on iPhone; split view on iPad with map plus panel.</li>
+        <li>Every number is tappable for its formula.</li>
+        <li>Undo inside a turn until "Run week."</li>
+        <li>Full VoiceOver, Dynamic Type and reduced-motion support.</li>
+      </ul>
+    </div>
+    <div>
+      <h3>Key screens (wireframes)</h3>
+      <svg width="100%" viewBox="0 0 330 330">
+        <g font-family="Inter" font-size="8">
+          <!-- phone 1 map -->
+          <rect x="5" y="5" width="100" height="200" rx="14" fill="#fff" stroke="#14213D" stroke-width="2"/>
+          <rect x="12" y="18" width="86" height="12" rx="3" fill="#14213D"/><text x="16" y="27" fill="#fff">$1.24M · Wk 23</text>
+          <rect x="12" y="34" width="86" height="110" fill="#EEF3FB"/>
+          <path d="M18 130 Q 50 90 90 60" stroke="#D9731A" stroke-width="2.5" fill="none"/>
+          <path d="M20 70 L 90 120" stroke="#2E7D5B" stroke-width="2.5" stroke-dasharray="5 3" fill="none"/>
+          <path d="M14 50 Q 55 40 96 50" stroke="#1F5FA8" stroke-width="2.5" fill="none"/>
+          <circle cx="55" cy="95" r="5" fill="#14213D"/><circle cx="90" cy="60" r="4" fill="#14213D"/><circle cx="20" cy="70" r="4" fill="#14213D"/>
+          <rect x="12" y="150" width="86" height="20" rx="4" fill="#F4F6FA"/><text x="16" y="163">3 tenders · 1 alert</text>
+          <rect x="12" y="176" width="86" height="20" rx="10" fill="#2E7D5B"/><text x="55" y="189" fill="#fff" text-anchor="middle" font-weight="700">RUN WEEK</text>
+          <text x="55" y="220" text-anchor="middle" font-weight="700" font-size="9">Network map</text>
+          <!-- phone 2 lease desk -->
+          <rect x="115" y="5" width="100" height="200" rx="14" fill="#fff" stroke="#14213D" stroke-width="2"/>
+          <rect x="122" y="18" width="86" height="12" rx="3" fill="#B8892B"/><text x="126" y="27" fill="#fff">Lease Desk · Tractor</text>
+          <rect x="122" y="36" width="86" height="30" rx="4" fill="#F4F6FA"/><text x="126" y="47" font-weight="700">Buy</text><text x="126" y="59" fill="#6B7489">$165k · break-even 78%</text>
+          <rect x="122" y="70" width="86" height="30" rx="4" fill="#FBF6EA" stroke="#B8892B"/><text x="126" y="81" font-weight="700">Lease 3 yr ★</text><text x="126" y="93" fill="#6B7489">$4.3k/mo all-in</text>
+          <rect x="122" y="104" width="86" height="30" rx="4" fill="#F4F6FA"/><text x="126" y="115" font-weight="700">Rent</text><text x="126" y="127" fill="#6B7489">$1.6k/wk</text>
+          <path d="M126 170 Q 150 140 204 150" stroke="#1F5FA8" stroke-width="2" fill="none"/><path d="M126 145 Q 160 170 204 175" stroke="#B8892B" stroke-width="2" fill="none"/>
+          <line x1="165" y1="138" x2="165" y2="185" stroke="#C0392B" stroke-dasharray="2 2"/>
+          <text x="165" y="220" text-anchor="middle" font-weight="700" font-size="9">Lease Desk</text>
+          <!-- phone 3 debrief -->
+          <rect x="225" y="5" width="100" height="200" rx="14" fill="#fff" stroke="#14213D" stroke-width="2"/>
+          <rect x="232" y="18" width="86" height="12" rx="3" fill="#7A4FC2"/><text x="236" y="27" fill="#fff">Week 23 review</text>
+          <text x="236" y="45" font-weight="700">P&amp;L  +$38,400</text>
+          <rect x="236" y="50" width="70" height="5" fill="#2E7D5B"/><rect x="236" y="58" width="40" height="5" fill="#C0392B"/>
+          <text x="236" y="76">OTIF 94% · OR 0.91</text>
+          <rect x="232" y="84" width="86" height="70" rx="5" fill="#EEF3FB" stroke="#1F5FA8"/>
+          <text x="236" y="96" font-weight="700" fill="#1F5FA8">DEBRIEF</text>
+          <text x="236" y="108">Demurrage cost you</text><text x="236" y="118">$4,200. Free time</text><text x="236" y="128">was 4 days...</text>
+          <rect x="236" y="136" width="36" height="12" rx="3" fill="#1F5FA8"/><text x="254" y="145" fill="#fff" text-anchor="middle">Quiz</text>
+          <rect x="276" y="136" width="38" height="12" rx="3" fill="#fff" stroke="#1F5FA8"/><text x="295" y="145" text-anchor="middle" fill="#1F5FA8">Codex</text>
+          <rect x="232" y="176" width="86" height="20" rx="10" fill="#14213D"/><text x="275" y="189" fill="#fff" text-anchor="middle" font-weight="700">NEXT WEEK</text>
+          <text x="275" y="220" text-anchor="middle" font-weight="700" font-size="9">Weekly review</text>
+        </g>
+        <g font-size="9" fill="#3B4663">
+          <text x="5" y="250" font-weight="700" fill="#14213D">Other screens</text>
+          <text x="5" y="266">Load Board (spot tenders) · RFP bid table · Lane Planner</text>
+          <text x="5" y="280">Node builder · Fleet and assets · Finance and board review</text>
+          <text x="5" y="294">Concept Codex · Exam Sprint · Classroom join · Settings</text>
+        </g>
+      </svg>
+    </div>
+  </div>
+</div>
+
+<!-- ============ TECH ============ -->
+<div class="section">
+  <div class="kicker">12 · Technology</div>
+  <h1>Built for a small team and a long tail of content</h1>
+  <table>
+    <tr><th style="width:24%">Area</th><th>Recommendation</th></tr>
+    <tr><td><b>Engine</b></td><td>Unity (or Godot 4) for one codebase across iOS, iPadOS, macOS and later Android. The game is 2D/2.5D and UI-heavy, so either works; choose the one the hired lead knows best.</td></tr>
+    <tr><td><b>Simulation core</b></td><td>A deterministic, data-driven sim written as a pure library with no engine dependencies. The same seed gives the same week, which enables Daily Dispatch leaderboards, Classroom fairness, replays and automated balance tests.</td></tr>
+    <tr><td><b>Content pipeline</b></td><td>Shippers, lanes, leases, events, Codex entries and questions all live in spreadsheets exported to JSON. Designers and SMEs can add content without code.</td></tr>
+    <tr><td><b>Offline first</b></td><td>Full play offline (commuters, flights). iCloud save sync; server only for leaderboards, Classroom and analytics.</td></tr>
+    <tr><td><b>Backend</b></td><td>Lightweight managed backend for accounts, Classroom sessions and leaderboards. StoreKit 2 for purchases and subscriptions.</td></tr>
+    <tr><td><b>Analytics</b></td><td>Privacy-respecting event analytics: funnel, retention, turn length, where players go bankrupt, which debriefs are skipped, question accuracy by concept. No third-party ad tracking.</td></tr>
+    <tr><td><b>Balancing tools</b></td><td>Headless sim runner that plays thousands of bot seasons with different strategies, to catch dominant strategies (for example "always buy" or "never use rail").</td></tr>
+    <tr><td><b>Privacy</b></td><td>Students may be under 18 in some programs: minimal data, no ads, COPPA- and FERPA-conscious Classroom design, a clear privacy label in the App Store.</td></tr>
+  </table>
+
+  <h3>Suggested team for the first release</h3>
+  <div class="grid4">
+    <div class="card"><h4>Core (5 to 6)</h4><p>Game director / designer, 2 engineers, 1 UI/UX artist, 1 2D/technical artist, part-time producer</p></div>
+    <div class="card"><h4>Subject matter</h4><p>1 to 2 credentialed logistics SMEs (contract) to write and verify Codex and questions</p></div>
+    <div class="card"><h4>Contract</h4><p>Composer and sound, QA, localisation (later)</p></div>
+    <div class="card"><h4>Advisors</h4><p>2 to 3 SCM instructors to test Classroom mode and lesson fit</p></div>
+  </div>
+  <p class="small mute" style="margin-top:8px">The two browser prototypes in this project (trucking and textile tycoon) can serve as paper-prototype references for the weekly turn and formula transparency, but the production game would be a fresh build.</p>
+</div>
+
+<!-- ============ MARKETING ============ -->
+<div class="section">
+  <div class="kicker">13 · Marketing and launch</div>
+  <h1>Go where the learners already are</h1>
+  <div class="grid2">
+    <div>
+      <div class="avoid"><h3>Channels</h3>
+      <table>
+        <tr><th>Channel</th><th>Tactic</th></tr>
+        <tr><td>Universities</td><td>Free Classroom licences for 20 pilot SCM programs in exchange for feedback and a case study; booth at academic logistics conferences</td></tr>
+        <tr><td>Professional bodies</td><td>Approach ASCM chapters and CSCMP roundtables for study-group nights; pursue an official content or "approved educational partner" deal later</td></tr>
+        <tr><td>LinkedIn</td><td>Short clips of "the lease vs buy decision in 30 seconds"; shareable Daily Dispatch scores; badges for completing licences</td></tr>
+        <tr><td>TikTok, YouTube Shorts</td><td>Freight-life creators (truckers, dispatchers, logistics explainers) play Case Files; "Can a dispatcher beat my game?" series</td></tr>
+        <tr><td>Reddit and Discord</td><td>Dev diaries in supply chain, logistics, tycoon and simulation communities; own Discord for players and study groups</td></tr>
+        <tr><td>App Store</td><td>ASO keywords: logistics game, supply chain, freight, trucking, shipping, CSCP study, CLTD; apply for "Apps for learning" and indie features</td></tr>
+        <tr><td>Corporate L&amp;D</td><td>Pitch 3PLs, brokers and carriers on using Modal Shift to onboard dispatchers and analysts</td></tr>
+      </table></div>
+    </div>
+    <div>
+      <h3>Messaging</h3>
+      <div class="callout" style="margin-top:0">"Learn freight the way dispatchers do: by making the call."</div>
+      <div class="callout gold">"Lease it, buy it, or rent it? You've got 5 minutes and a ship at the berth."</div>
+      <div class="callout green">"The study app you'll actually open."</div>
+      <h3>Launch sequence</h3>
+      <ol>
+        <li><b>Pre-launch:</b> landing page with waitlist, dev diaries, TestFlight beta with 2 to 3 university classes.</li>
+        <li><b>Soft launch:</b> Canada, Australia, New Zealand, Ireland for 8 to 10 weeks. Tune retention, pricing and debrief length.</li>
+        <li><b>Global launch:</b> timed to the US fall semester (late August) for Classroom uptake.</li>
+        <li><b>Seasonal beats:</b> exam windows, peak shipping season event in Q4, graduation bundle in spring.</li>
+      </ol>
+    </div>
+  </div>
+  <h3>Success metrics</h3>
+  <div class="grid4">
+    <div class="card"><div class="stat" style="color:var(--rail)">40%</div><div class="statlbl">Day-1 retention target</div></div>
+    <div class="card"><div class="stat" style="color:var(--ocean)">12%</div><div class="statlbl">Day-30 retention target</div></div>
+    <div class="card"><div class="stat" style="color:var(--truck)">5%+</div><div class="statlbl">Free to paid conversion</div></div>
+    <div class="card"><div class="stat" style="color:var(--air)">+15 pts</div><div class="statlbl">Pre/post concept quiz gain in pilot classes</div></div>
+  </div>
+  <p class="small mute" style="margin-top:6px">Targets are planning goals for a premium-leaning strategy game, to be validated in soft launch. The learning-gain metric lets the team publish a small efficacy study, which is the strongest marketing asset with instructors.</p>
+</div>
+
+<!-- ============ ROADMAP ============ -->
+<div class="section">
+  <div class="kicker">14 · Roadmap, risks and next steps</div>
+  <h1>About 18 months from green light to global launch</h1>
+  <figure>
+  <svg width="100%" viewBox="0 0 700 250">
+    <g font-size="9" fill="#6B7489" text-anchor="middle">
+      <text x="185" y="15">Q1</text><text x="255" y="15">Q2</text><text x="325" y="15">Q3</text><text x="395" y="15">Q4</text><text x="465" y="15">Q5</text><text x="535" y="15">Q6</text><text x="620" y="15">Post</text>
+    </g>
+    <g stroke="#E6E9F0"><line x1="150" y1="22" x2="150" y2="240"/><line x1="220" y1="22" x2="220" y2="240"/><line x1="290" y1="22" x2="290" y2="240"/><line x1="360" y1="22" x2="360" y2="240"/><line x1="430" y1="22" x2="430" y2="240"/><line x1="500" y1="22" x2="500" y2="240"/><line x1="570" y1="22" x2="570" y2="240"/></g>
+    <g font-size="10" fill="#14213D">
+      <text x="0" y="42">Concept and paper prototype</text><rect x="150" y="32" width="45" height="14" rx="4" fill="#7A4FC2"/>
+      <text x="0" y="68">Pre-production, sim core</text><rect x="175" y="58" width="80" height="14" rx="4" fill="#1F5FA8"/>
+      <text x="0" y="94">Vertical slice (Region 1)</text><rect x="240" y="84" width="70" height="14" rx="4" fill="#D9731A"/>
+      <text x="0" y="120">Production: Regions 2 to 5</text><rect x="300" y="110" width="175" height="14" rx="4" fill="#2E7D5B"/>
+      <text x="0" y="146">Learning content and SME review</text><rect x="270" y="136" width="220" height="14" rx="4" fill="#B8892B"/>
+      <text x="0" y="172">University beta, TestFlight</text><rect x="400" y="162" width="70" height="14" rx="4" fill="#6B7489"/>
+      <text x="0" y="198">Soft launch</text><rect x="470" y="188" width="50" height="14" rx="4" fill="#C0392B"/>
+      <text x="0" y="224">Global launch and live ops</text><rect x="525" y="214" width="165" height="14" rx="4" fill="#14213D"/>
+    </g>
+  </svg>
+  <figcaption>Figure 6. Indicative schedule for a 5 to 6 person core team. Android port and first expansion follow launch.</figcaption>
+  </figure>
+
+  <table>
+    <tr><th style="width:20%">Milestone</th><th>Exit criteria</th></tr>
+    <tr><td>Paper prototype</td><td>Spreadsheet sim of 3 lanes plus Lease Desk; 5 students play-test; lease vs buy decision feels meaningful</td></tr>
+    <tr><td>Vertical slice</td><td>Region 1 fully playable on device, 20 debrief cards, median turn under 5 minutes, testers ask to keep playing</td></tr>
+    <tr><td>Content complete</td><td>All 5 regions, 30 Case Files, 250 Codex entries, 600 questions SME-reviewed</td></tr>
+    <tr><td>Soft launch</td><td>D1 ≥ 35%, D7 ≥ 15%, crash-free sessions ≥ 99.5%, conversion data for pricing test</td></tr>
+    <tr><td>Global launch</td><td>Classroom live with at least 10 institutions; App Store assets localised for English markets</td></tr>
+  </table>
+</div>
+
+<div class="cont">
+  <div class="avoid"><h2>Risks and mitigations</h2>
+  <table>
+    <tr><th style="width:28%">Risk</th><th>Mitigation</th></tr>
+    <tr><td>Too much "school," not enough game</td><td>Learning is opt-in and capped at one card per week; play-test with non-logistics strategy fans; the vertical slice must be fun with all learning turned off</td></tr>
+    <tr><td>Too much "game," not accurate enough for study</td><td>SME review of every formula and question; tap-to-see formulas; dated content versioned against exam outlines</td></tr>
+    <tr><td>Trademark or endorsement confusion with ASCM</td><td>No certification names in title or icon; nominative use only; seek partnership rather than imply one</td></tr>
+    <tr><td>Niche audience limits installs</td><td>Broaden with the strategy-fan persona, Daily Dispatch virality and Classroom seats; keep budget proportionate to a niche premium title</td></tr>
+    <tr><td>Simulation depth overwhelms mobile UX</td><td>Regions add one mode and one system at a time; analyst recommendations early; strong defaults and auto-dispatch</td></tr>
+    <tr><td>Dominant strategy breaks balance</td><td>Headless bot balancing; market cycle punishes any single fixed approach</td></tr>
+    <tr><td>Market data dates quickly</td><td>Rates are relative and driven by an in-game index, not real prices; yearly "market update" content patch</td></tr>
+  </table></div>
+
+  <h2>Recommended next steps</h2>
+  <ol>
+    <li><b>Lock the name.</b> Run a trademark and App Store search on "Modal Shift" and two backups.</li>
+    <li><b>Build the paper prototype.</b> A spreadsheet version of one region with the Lease Desk and Lane Planner, play-tested with 5 to 10 students or cert candidates.</li>
+    <li><b>Validate demand.</b> A one-page landing site with this pitch and a waitlist; post in logistics and study communities; aim for 1,000 sign-ups before committing to production.</li>
+    <li><b>Recruit one SME and one instructor</b> to review the concept map in section 08.</li>
+    <li><b>Decide the build path:</b> small studio or co-development partner, based on budget for an 18-month, 5 to 6 person effort.</li>
+  </ol>
+  <div class="callout gold"><b>The one sentence to remember:</b> Modal Shift wins if a student finishes a session thinking "that's why companies lease trucks," and a strategy fan finishes the same session thinking "one more week."</div>
+</div>
+
+<!-- ============ SOURCES ============ -->
+<div class="section">
+  <div class="kicker">Appendix A</div>
+  <h1>Sources</h1>
+  <p class="small">Market facts were checked on 12 December 2026. Game mechanics, prices for Modal Shift, revenue scenarios and the in-game numbers in worked examples are design assumptions, not sourced data.</p>
+  <table class="small">
+    <tr><th style="width:40%">Fact used</th><th>Source</th></tr>
+    <tr><td>Logistician median pay $82,320 (May 2025); 255,100 jobs; 18% growth 2025 to 2035; ~26,600 openings per year</td><td>US Bureau of Labor Statistics, Occupational Outlook Handbook: Logisticians. bls.gov/ooh/business-and-financial/logisticians.htm</td></tr>
+    <tr><td>ASCM exams: 150 questions, 3.5 hours, scaled pass 300; CSCP eight modules; CLTD nine modules; CPIM moving to nine modules in 2026</td><td>ASCM Exam Details page. ascm.org/learning-development/certifications-credentials/exam-details</td></tr>
+    <tr><td>CLTD module names; exam fee around USD 1,100</td><td>ProcessExam, "APICS CLTD Certification: The Nine Modules and a Study Plan." processexam.com</td></tr>
+    <tr><td>Pocket Prep Professional pricing ($20.99/mo, $49.99/3 mo, $124.99/yr); covers CPIM and CSCP; ~7K ratings</td><td>Apple App Store listing, Pocket Prep Professional. apps.apple.com/us/app/id1503584541</td></tr>
+    <tr><td>Logistics Empire Truck Manager: real-map truck tycoon, free with IAP $0.99 to $99.99, contains ads</td><td>Apple App Store listing. apps.apple.com/app/id6502345395</td></tr>
+    <tr><td>Other comparable mobile titles: Transport Tycoon Empire: City, Train Station 3, Railroad Empire, Rail Nation</td><td>Apple App Store search results, December 2026</td></tr>
+    <tr><td>Transport Fever 3 and PC rail network games</td><td>PlayStation Store listing; GameGeeker "Best Railway Network Management Games in 2026"</td></tr>
+    <tr><td>Classroom serious games (The Fresh Connection, The Beer Game) used in supply chain education</td><td>Erasmus University research repository (pure.eur.nl); INFORMS OR/MS Today "Issues in Education"; Times Higher Education, "Less beer, more couscous: gamifying supply chain education"</td></tr>
+  </table>
+  <h3>Glossary of terms used in this document</h3>
+  <div class="grid2 small">
+    <div><b>3PL</b>: third-party logistics provider.<br><b>ACMI</b>: aircraft, crew, maintenance and insurance lease (wet lease).<br><b>Deadhead</b>: miles driven empty.<br><b>Demurrage / detention</b>: charges for keeping containers too long inside / outside the terminal.<br><b>Drayage</b>: short truck move to or from a port or rail ramp.<br><b>FEU / TEU</b>: forty / twenty-foot equivalent unit.</div>
+    <div><b>Incoterms</b>: standard trade terms that set who pays and bears risk on each leg.<br><b>LTL / TL</b>: less-than-truckload / truckload.<br><b>OTIF</b>: on time, in full.<br><b>Operating ratio</b>: operating expenses ÷ revenue (lower is better).<br><b>ULD</b>: unit load device (air container or pallet).<br><b>Unit train</b>: a train carrying one commodity between two points.</div>
+  </div>
+</div>
+
+</body></html>

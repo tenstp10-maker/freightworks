@@ -1,0 +1,614 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Warp &amp; Weft Tycoon</title>
+<meta name="claude:search" content="A week-by-week supply chain tycoon game where you run a textile company that buys cotton yarn, weaves denim and jersey at a mill, and ships fabric to regional warehouses. You set reorder points, base-stock levels, supplier splits, freight modes and warehouse locations while disruptions, contracts and seasonal demand hit. Drawn as an indigo denim network map with yarn spools and fabric bolts moving along stitched lanes. A business simulation and study game for inventory, forecasting, bullwhip and network design.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday study game with tycoon swagger: a business sim you play one week at a time
+   IDEA a denim mill's planning board: indigo twill ground, stitched patch-label cards, selvedge red for trouble
+   PICTURE the live supply network: suppliers, mill and regional warehouses, with yarn spools and fabric bolts moving along stitched lanes
+   COLOUR indigo ground, cotton ink, washed denim support, selvedge red accent; denim blue and mint for the two fabrics
+   TYPE Barlow Condensed for labels and figures, Barlow for text
+   LAYOUT laptop: stats strip, map left with control desk right, feed and ledger beneath; phone: stats, map, sticky advance bar, desk */
+:root{color-scheme:dark;--bg:#16264b;--bg2:#1d3160;--card:#22396e;--line:#3b5592;--ink:#f3efe6;--mute:#b5c0da;--red:#ef4b4f;--den:#8fb3ff;--jer:#6fe0b6;--dom:#f3efe6;--near:#c3aaff;--off:#ff9f7a;--ok:#6fe0b6}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.5 Barlow,system-ui,sans-serif;overflow-x:clip}
+button,select,input{font:inherit;color:inherit}
+h1,h2,h3{font-family:"Barlow Condensed",Barlow,sans-serif;line-height:1.05;letter-spacing:-.01em;margin:0}
+.top{display:flex;flex-wrap:wrap;align-items:center;gap:12px 20px;padding:14px max(2.5vw,16px);background:var(--bg2);border-bottom:2px dashed var(--line)}
+.brand{display:flex;align-items:center;gap:10px;margin-right:auto}
+.brand h1{font-size:32px}
+.brand small{display:block;color:var(--mute);font-size:14px}
+.stats{display:flex;flex-wrap:wrap;gap:8px 22px}
+.stat b{display:block;font:700 24px/1.1 "Barlow Condensed",sans-serif;white-space:nowrap;font-variant-numeric:tabular-nums}
+.stat span{font-size:13px;color:var(--mute)}
+.adv{display:flex;gap:8px}
+.btn{min-height:44px;padding:8px 16px;border-radius:10px;border:1.5px solid var(--line);background:var(--card);cursor:pointer;font-weight:600}
+.btn:hover{border-color:var(--ink)}
+.btn:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--den);outline-offset:2px}
+.btn.go{background:var(--red);border-color:var(--red);color:#fff}
+.btn.sm{min-height:36px;padding:4px 12px;font-size:14px}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.main{display:grid;grid-template-columns:minmax(0,1.45fr) minmax(0,1fr);gap:18px;padding:18px max(2.5vw,16px)}
+.fig{position:relative;height:470px;border-radius:16px;background:var(--bg2);border:1.5px solid var(--line);overflow:hidden}
+.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+.legend{font-size:13px;color:var(--mute);margin:8px 2px 0}
+.desk{background:var(--bg2);border:1.5px solid var(--line);border-radius:16px;display:flex;flex-direction:column;max-height:calc(470px + 30px)}
+.tabs{display:flex;flex-wrap:wrap;border-bottom:1.5px solid var(--line);flex:none;padding:0 6px}
+.tabs button{flex:none;background:none;border:0;padding:10px 10px;min-height:44px;cursor:pointer;color:var(--mute);font-weight:600;border-bottom:3px solid transparent}
+.tabs button[aria-selected=true]{color:var(--ink);border-bottom-color:var(--red)}
+.pane{padding:16px;overflow-y:auto}
+.pane h3{font-size:22px;margin:4px 0 8px}
+.pane h4{margin:18px 0 6px;font:700 18px "Barlow Condensed",sans-serif}
+.pane p{margin:6px 0;color:var(--mute);font-size:15px}
+.pane p b,.pane td b{color:var(--ink)}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th{text-align:left;color:var(--mute);font-weight:500;padding:6px 6px;border-bottom:1px solid var(--line)}
+td{padding:6px 6px;border-bottom:1px solid color-mix(in srgb,var(--line) 50%,transparent)}
+.num{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+.scroll{overflow-x:auto}
+input[type=number],select{min-height:40px;padding:4px 8px;border-radius:8px;border:1.5px solid var(--line);background:var(--bg);font-size:16px}
+input[type=number]{width:7.5em}
+input.pct{width:4.8em}
+input[type=range]{width:100%;accent-color:var(--red)}
+label.row{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;margin:8px 0}
+label.row>span{min-width:8em;color:var(--mute);font-size:15px}
+.book{border:1.5px dashed var(--line);border-radius:12px;padding:10px 12px;margin:12px 0;background:color-mix(in srgb,var(--card) 60%,transparent)}
+.book p{font-size:14px}
+.book code{font-family:inherit;color:var(--ink);font-weight:600}
+.chip{display:inline-block;padding:1px 8px;border-radius:99px;font-size:13px;font-weight:600;white-space:nowrap}
+.chip.red{background:var(--red);color:#fff}.chip.ok{background:var(--ok);color:#10243f}.chip.dim{background:var(--line)}
+.lower{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:18px;padding:0 max(2.5vw,16px) 28px}
+.panel{background:var(--bg2);border:1.5px solid var(--line);border-radius:16px;padding:16px}
+.panel h2{font-size:24px;margin-bottom:8px}
+.feed{list-style:none;margin:0;padding:0;max-height:420px;overflow-y:auto}
+.feed li{padding:10px 0;border-bottom:1px solid var(--line)}
+.feed .wk{font:700 14px "Barlow Condensed",sans-serif;color:var(--mute);margin-right:6px}
+.feed .t{font-weight:600}
+.feed .tag-risk .t{color:var(--off)}.feed .tag-deal .t{color:var(--jer)}.feed .tag-bad .t{color:var(--red)}
+.feed p{margin:3px 0;font-size:14px;color:var(--mute)}
+.feed .note{color:var(--ink);font-size:14px;border-left:3px solid var(--red);padding-left:8px}
+.bars .r{display:grid;grid-template-columns:9.5em minmax(0,1fr) 3.5em;gap:8px;align-items:center;font-size:14px;margin:6px 0}
+.bars .tr{height:14px;background:var(--bg);border-radius:4px;overflow:hidden}
+.bars .tr i{display:block;height:100%;background:var(--den)}
+.mini{position:relative;height:170px}
+.mini>svg{position:absolute;inset:0;width:100%;height:100%}
+.modal{position:fixed;inset:0;background:#0b1530cc;display:none;place-items:center;padding:16px;z-index:9}
+.modal.on{display:grid}
+.modal>div{background:var(--bg2);border:2px dashed var(--line);border-radius:18px;max-width:560px;width:100%;padding:22px;max-height:90vh;overflow:auto}
+.modal h2{font-size:40px}
+.grade{font:700 72px/1 "Barlow Condensed",sans-serif;color:var(--red)}
+.foot{font-size:13px;color:var(--mute);padding:0 max(2.5vw,16px) 24px}
+svg text{font-family:Barlow,sans-serif;paint-order:stroke;stroke:var(--card);stroke-width:3px}
+@media(max-width:1100px){.main{grid-template-columns:minmax(0,1fr)}.desk{max-height:none}}
+@media(max-width:760px){.lower{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){.brand h1{font-size:28px}.fig{height:520px}.adv{position:fixed;left:0;right:0;bottom:0;z-index:5;padding:10px 16px;background:var(--bg2);border-top:2px dashed var(--line)}.adv .btn{flex:1}body{padding-bottom:70px}.stat b{font-size:20px}.bars .r{grid-template-columns:7em minmax(0,1fr) 3.2em}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="brand">
+    <svg width="40" height="40" viewBox="0 0 40 40" aria-hidden="true"><rect x="10" y="4" width="20" height="5" rx="2" fill="#f3efe6"/><rect x="10" y="31" width="20" height="5" rx="2" fill="#f3efe6"/><rect x="13" y="9" width="14" height="22" fill="#8fb3ff"/><path d="M13 13h14M13 17h14M13 21h14M13 25h14" stroke="#16264b" stroke-width="1.4"/><path d="M27 20c6 0 8 6 12 6" stroke="#ef4b4f" stroke-width="2" fill="none"/></svg>
+    <div><h1>Warp &amp; Weft Co.</h1><small id="sub">Textile supply chain tycoon</small></div>
+  </div>
+  <div class="stats" id="stats"></div>
+  <div class="adv"><button class="btn go" data-act="next">Next week</button><button class="btn" data-act="next4">+4 weeks</button></div>
+</header>
+<main class="main">
+  <section>
+    <div class="fig" id="map" aria-label="Supply network map"></div>
+    <p class="legend">Click any card to manage it. Spools are yarn orders on the way, bolts are fabric shipments, and lane thickness shows each supplier's share.</p>
+  </section>
+  <section class="desk">
+    <div class="tabs" role="tablist" id="tabs"></div>
+    <div class="pane" id="pane"></div>
+  </section>
+</main>
+<section class="lower">
+  <div class="panel"><h2>Trade wire</h2><ul class="feed" id="feed"></ul></div>
+  <div class="panel"><h2>Bullwhip meter</h2><p style="color:var(--mute);font-size:14px;margin:0 0 6px">Variance of each stage's orders divided by variance of customer demand, last 16 weeks, in yarn kg. Above 1 means the swing grows as it travels upstream.</p><div class="bars" id="bw"></div><h2 style="margin-top:14px">Cash</h2><div class="mini" id="cashfig"></div></div>
+</section>
+<p class="foot">All companies, places and prices are invented for the game. Progress saves in this browser.</p>
+<div class="modal" id="modal"><div id="mbody"></div></div>
+
+<script id="model">
+window.WW=(()=>{
+const R=Math.random;
+const gauss=()=>{let u=0,v=0;while(!u)u=R();while(!v)v=R();return Math.sqrt(-2*Math.log(u))*Math.cos(2*Math.PI*v)};
+const clamp=(x,a,b)=>Math.max(a,Math.min(b,x));
+const Z={0.9:1.282,0.95:1.645,0.98:2.054,0.99:2.326};
+const REG=[{id:'NE',name:'Northeast'},{id:'SE',name:'Southeast'},{id:'W',name:'West Coast'}];
+const PROD=[{id:'D',name:'Denim',price:7.4,yarn:.6,conv:1.3,peak:36,base:{NE:1250,SE:1050,W:950}},
+            {id:'J',name:'Jersey',price:5.2,yarn:.4,conv:.9,peak:22,base:{NE:1400,SE:1150,W:1250}}];
+const SUP=[{id:'dom',name:'Piedmont Spinning',where:'Domestic',cost:3.55,lt:1,sd:0,risk:.006},
+           {id:'near',name:'Bajío Hilados',where:'Nearshore',cost:2.95,lt:2,sd:.6,risk:.015},
+           {id:'off',name:'Mekong Yarn Works',where:'Offshore',cost:2.25,lt:5,sd:1.4,risk:.035}];
+const MODE={truck:{name:'Truck',lt:1,cost:{NE:.12,W:.24}},rail:{name:'Rail',lt:2,cost:{NE:.06,W:.11}},air:{name:'Air',lt:0,cost:{NE:.55,W:.9}}};
+const C={WEEKS:52,HOLD:.006,MILLFIX:9000,DCFIX:2400,DCOPEN:30000,LOSS:.35,DIRECT:.55,YARNV:2.8,OT:.8,EXPAND:150000,EXPADD:2500,SUPDEV:40000,LEAN:25000};
+const unitCost=P=>P.yarn*C.YARNV+P.conv;
+const fxOn=(g,t)=>g.fx.find(f=>f.type===t);
+const sum=a=>a.reduce((x,y)=>x+y,0);
+
+function demandMean(p,r,w){const P=PROD.find(x=>x.id===p);return P.base[r]*(1+.25*Math.cos(2*Math.PI*(w-P.peak)/52))*(1+.003*w)}
+function supPrice(g,s){return s.cost*(fxOn(g,'cotton')?1.25:1)}
+function supLT(g,s){return s.lt+(s.id==='off'&&fxOn(g,'port')?2:0)}
+function modeLT(g,m){return MODE[m].lt+(m==='truck'&&fxOn(g,'strike')?1:0)}
+function inTransit(g,to,p){return sum(g.ship.filter(s=>s.to===to&&s.p===p).map(s=>s.qty))}
+function onOrder(g){return sum(g.po.map(o=>o.qty))}
+function book(g,f,a){g.cur[f]=(g.cur[f]||0)+a;g.ytd[f]=(g.ytd[f]||0)+a;g.cash-=a}
+function earn(g,a){g.cur.rev=(g.cur.rev||0)+a;g.ytd.rev=(g.ytd.rev||0)+a;g.cash+=a}
+function log(g,tag,title,text,note,extra){g.feed.unshift(Object.assign({id:g.nid++,w:g.week,tag,title,text,note},extra||{}));g.feed.length=Math.min(g.feed.length,60)}
+
+function forecast(a,m,al,be){
+  const n=a.length,fits=new Array(n).fill(null);let L=a[0],T=0,next=a[n-1];
+  if(m==='holt'&&n>=4)T=(a[3]-a[0])/3;
+  for(let i=1;i<=n;i++){let f;
+    if(m==='naive')f=a[i-1];
+    else if(m==='ma4'){const s=a.slice(Math.max(0,i-4),i);f=sum(s)/s.length}
+    else if(m==='ses'){if(i>1)L=al*a[i-1]+(1-al)*L;f=L}
+    else{if(i>1){const Ln=al*a[i-1]+(1-al)*(L+T);T=be*(Ln-L)+(1-be)*T;L=Ln}f=L+T}
+    if(i<n)fits[i]=f;else next=f}
+  const e=[],ap=[];for(let i=Math.max(1,n-12);i<n;i++){e.push(a[i]-fits[i]);if(a[i]>0)ap.push(Math.abs(a[i]-fits[i])/a[i])}
+  const mad=e.length?sum(e.map(Math.abs))/e.length:0;
+  return{next:Math.max(0,next),fits,mad,mape:ap.length?sum(ap)/ap.length:0,bias:e.length?sum(e)/e.length:0,ts:mad?sum(e)/mad:0,sigma:e.length?Math.sqrt(sum(e.map(x=>x*x))/e.length):0};
+}
+function fcKey(g,k){return forecast(g.dem[k].slice(-30),g.pol.method,g.pol.alpha,g.pol.beta)}
+
+function textbook(g,apply){
+  const z=Z[g.pol.sl]||1.645,F={},T={dc:{NE:{},W:{}},mill:{},yarn:{}};
+  for(const P of PROD)for(const r of REG){const k=P.id+r.id,f=fcKey(g,k),con=sum(g.contracts.filter(c=>c.p===P.id&&c.r===r.id).map(c=>c.qty));F[k]={mu:f.next+con,sd:f.sigma}}
+  for(const r of ['NE','W']){const L=modeLT(g,g.pol.dc[r].mode);T.dc[r].L=L;
+    for(const P of PROD){const x=F[P.id+r];T.dc[r][P.id]=Math.round((x.mu*(L+1)+z*x.sd*Math.sqrt(L+1))/50)*50}}
+  let d=0,v=0;
+  for(const P of PROD){let mu=0,va=0;for(const r of REG){const x=F[P.id+r.id],k=(r.id==='SE'||g.dc[r.id])?1:1-C.LOSS;mu+=x.mu*k;va+=(x.sd*k)**2}
+    const sd=Math.sqrt(va);T.mill[P.id]=Math.round((mu*2+z*sd*Math.SQRT2)/50)*50;T.mill['mu'+P.id]=mu;T.mill['sd'+P.id]=sd;d+=mu*P.yarn;v+=(sd*P.yarn)**2}
+  const act=SUP.filter(s=>g.pol.split[s.id]>0&&!g.out[s.id]);const tot=sum(act.map(s=>g.pol.split[s.id]))||1;
+  let L=0,EL2=0,pr=0;for(const s of act){const w=g.pol.split[s.id]/tot,l=supLT(g,s);L+=w*l;EL2+=w*(s.sd**2+l*l);pr+=w*supPrice(g,s)}
+  const sdL=Math.sqrt(Math.max(0,EL2-L*L)),sdd=Math.sqrt(v),ss=z*Math.sqrt(L*sdd*sdd+d*d*sdL*sdL);
+  const H=.3*(pr||2.5),S=g.orderCost*Math.max(1,act.length);
+  Object.assign(T.yarn,{d,sdd,L,sdL,z,ss,rop:Math.round((d*L+ss)/100)*100,eoq:Math.round(Math.sqrt(2*d*52*S/H)/100)*100,H,S});
+  if(apply){
+    if(apply==='all'||apply==='dc')for(const r of ['NE','W'])for(const P of PROD)g.pol.dc[r][P.id]=T.dc[r][P.id];
+    if(apply==='all'||apply==='mill')for(const P of PROD)g.pol.mill[P.id]=T.mill[P.id];
+    if(apply==='all'||apply==='yarn'){g.pol.rop=T.yarn.rop;g.pol.q=T.yarn.eoq}
+  }
+  return T;
+}
+
+function placePO(g,sid,qty){
+  const s=SUP.find(x=>x.id===sid);if(!s||qty<=0||g.out[sid])return false;
+  const lt=Math.max(1,Math.round(supLT(g,s)+gauss()*s.sd));
+  book(g,'mat',qty*supPrice(g,s));book(g,'order',g.orderCost);
+  g.cur.poY=(g.cur.poY||0)+qty;
+  g.po.push({id:g.nid++,sid,qty:Math.round(qty),placed:g.week,arrive:g.week+lt});return true;
+}
+function ship(g,to,p,qty){
+  if(qty<=0)return;const m=g.pol.dc[to].mode,lt=modeLT(g,m);
+  book(g,'trans',qty*MODE[m].cost[to]);
+  if(lt===0)g.inv[to][p]+=qty;else g.ship.push({id:g.nid++,to,p,qty,mode:m,placed:g.week,arrive:g.week+lt});
+}
+function sell(g,P,r,x,ordered,sold,slow){
+  const c=g.cur,tot=x.d+x.con,share=tot>0?x.con/tot:0,ct=g.contracts.find(k=>k.p===P.id&&k.r===r);
+  const price=P.price*(g.promo&&g.promo.p===P.id&&g.promo.on>0?.9:1);
+  const cs=sold*share,co=ordered*share;
+  earn(g,(sold-cs)*price+(ct?cs*ct.price:0));
+  if(ct&&co-cs>0.5)book(g,'pen',(co-cs)*ct.pen);
+  c.dem+=ordered+slow;c.ord+=ordered;c.sold+=sold;c.lost+=ordered-sold;c.slow+=slow;c.demY+=(ordered+slow)*P.yarn;
+  c.cogs+=sold*unitCost(P);
+  const b=c.byR[r]=c.byR[r]||{ord:0,sold:0,slow:0};b.ord+=ordered;b.sold+=sold;b.slow+=slow;
+}
+
+function step(g,quiet){
+  const w=g.week;
+  g.cur=Object.assign({w,rev:0,dem:0,ord:0,sold:0,lost:0,slow:0,demY:0,ordY:0,prod:0,prodY:0,poY:0,cogs:0,byR:{}},g.cur||{});
+  const c=g.cur;
+  if(!quiet)for(const o of g.offers)log(g,'info','Offer lapsed',`${o.buyer} took the ${o.pname} business elsewhere.`);
+  g.offers=[];
+  g.po=g.po.filter(o=>{if(o.arrive<=w){g.inv.yarn+=o.qty;return false}return true});
+  g.ship=g.ship.filter(s=>{if(s.arrive<=w){g.inv[s.to][s.p]+=s.qty;return false}return true});
+  if(g.capBuild&&g.capBuild.ready<=w){g.cap+=g.capBuild.add;g.capBuild=null;if(!quiet)log(g,'deal','New looms running',`Mill capacity is now ${g.cap.toLocaleString('en-US')} yd a week.`)}
+  if(g.pol.auto)textbook(g,'all');
+  const D={};
+  for(const P of PROD){D[P.id]={};for(const r of REG){
+    let m=demandMean(P.id,r.id,w)*(.9+g.rep*.002);
+    for(const f of g.fx)if(f.type==='viral'&&f.p===P.id&&f.r===r.id)m*=1.6;
+    if(g.promo&&g.promo.p===P.id)m*=g.promo.on>0?1.35:.75;
+    const d=Math.max(0,Math.round(m*Math.exp(gauss()*.14-.0098)));g.dem[P.id+r.id].push(d);
+    D[P.id][r.id]={d,con:sum(g.contracts.filter(k=>k.p===P.id&&k.r===r.id).map(k=>k.qty))};
+  }}
+  for(const P of PROD){const p=P.id,reqs=[];
+    for(const r of REG){const x=D[p][r.id],tot=x.d+x.con;
+      if(r.id!=='SE'&&g.dc[r.id]){const ip=g.inv[r.id][p]+inTransit(g,r.id,p),q=Math.max(0,Math.round(g.pol.dc[r.id][p]-ip));if(q>0)reqs.push({dc:r.id,q})}
+      else{const slow=r.id==='SE'?0:Math.round(tot*C.LOSS);reqs.push({cust:r.id,q:tot-slow,slow,x})}}
+    const want=sum(reqs.map(q=>q.q)),fr=want>0?Math.min(1,g.inv.mill[p]/want):1;
+    for(const q of reqs){const a=Math.floor(q.q*fr);g.inv.mill[p]-=a;c.ordY+=q.q*P.yarn;
+      if(q.dc)ship(g,q.dc,p,a);else{sell(g,P,q.cust,q.x,q.q,a,q.slow);if(q.cust!=='SE')book(g,'trans',a*C.DIRECT)}}
+    for(const r of ['NE','W'])if(g.dc[r]){const x=D[p][r],tot=x.d+x.con,a=Math.min(g.inv[r][p],tot);g.inv[r][p]-=a;sell(g,P,r,x,tot,a,0)}
+  }
+  const cap=g.cap*(fxOn(g,'storm')?.5:1),max=cap*(g.pol.overtime?1.2:1);
+  const need={};for(const P of PROD)need[P.id]=Math.max(0,Math.round(g.pol.mill[P.id]-g.inv.mill[P.id]));
+  const tn=sum(Object.values(need));let f=tn>max?max/tn:1;
+  const yn=sum(PROD.map(P=>need[P.id]*f*P.yarn));c.yarnShort=yn>g.inv.yarn+1;if(c.yarnShort)f*=g.inv.yarn/yn;
+  c.capBind=tn>max;c.cap=cap;
+  for(const P of PROD){const q=Math.floor(need[P.id]*f);if(q<=0)continue;g.inv.yarn=Math.max(0,g.inv.yarn-q*P.yarn);book(g,'conv',q*P.conv);
+    g.ship.push({id:g.nid++,to:'mill',p:P.id,qty:q,mode:'mill',placed:w,arrive:w+1});c.prod+=q;c.prodY+=q*P.yarn}
+  if(c.prod>cap)book(g,'ot',(c.prod-cap)*C.OT);
+  const ip=g.inv.yarn+onOrder(g);
+  if(ip<=g.pol.rop&&g.pol.q>0){const n=Math.max(1,Math.ceil((g.pol.rop-ip)/g.pol.q)),tot=n*g.pol.q,blocked=[];
+    for(const s of SUP){const sh=g.pol.split[s.id]/100;if(sh<=0)continue;if(g.out[s.id])blocked.push(s.name);else placePO(g,s.id,Math.round(tot*sh))}
+    if(blocked.length&&!quiet)log(g,'bad','Purchase order bounced',`${blocked.join(' and ')} cannot ship during the outage, so that share of the order was not placed.`,'Move the split to a working supplier. Dual sourcing is insurance against exactly this.')}
+  let val=g.inv.yarn*C.YARNV+onOrder(g)*C.YARNV;
+  for(const P of PROD){val+=(g.inv.mill[P.id]+g.inv.NE[P.id]+g.inv.W[P.id]+inTransit(g,'NE',P.id)+inTransit(g,'W',P.id)+inTransit(g,'mill',P.id))*unitCost(P)}
+  c.invVal=val;book(g,'hold',val*C.HOLD);
+  book(g,'fixed',C.MILLFIX+C.DCFIX*((g.dc.NE?1:0)+(g.dc.W?1:0)));
+  const fill=c.ord>0?c.sold/c.ord:1;c.fill=fill;c.svc=c.ord>0?c.sold/(c.ord+.35*c.slow):1;
+  g.rep=clamp(g.rep+clamp((c.svc-.95)*50,-4,2),0,100);
+  const costs=['mat','order','conv','ot','trans','fixed','hold','pen'].reduce((a,k)=>a+(c[k]||0),0);
+  c.profit=c.rev-costs;c.cash=g.cash;c.rep=g.rep;
+  g.hist.push(c);
+  if(!quiet){
+    if(fill<.95&&c.ord>0)log(g,'bad',`Stockouts: ${Math.round(c.lost).toLocaleString('en-US')} yd lost`,`Fill rate was ${(fill*100).toFixed(1)}% this week.`,'Lost sales mean safety stock is too thin for the demand and lead-time swings. Check the base-stock levels against the textbook values.');
+    if(c.yarnShort)log(g,'bad','Looms idle: out of yarn','The mill could not run its full plan because the yarn store ran dry.','Reorder point = d × L + safety stock. Long, variable lead times need a much higher ROP.');
+    else if(c.capBind)log(g,'risk','Mill at full capacity','Production could not reach the base-stock targets.','Options: overtime (expensive per yard), a capacity expansion (fixed cost), or build stock before the peak.');
+  }
+  for(const k of g.contracts)k.weeks--;
+  for(const k of g.contracts.filter(k=>k.weeks<=0))if(!quiet)log(g,'deal','Contract complete',`${k.buyer} contract for ${k.pname} has ended.`);
+  g.contracts=g.contracts.filter(k=>k.weeks>0);
+  if(g.promo){if(g.promo.on>0)g.promo.on--;else g.promo.after--;if(g.promo.after<=0&&g.promo.on<=0)g.promo=null}
+  for(const f of g.fx)f.weeks--;g.fx=g.fx.filter(f=>f.weeks>0);
+  for(const k in g.out){g.out[k]--;if(g.out[k]<=0){delete g.out[k];if(!quiet)log(g,'deal','Supplier back online',`${SUP.find(s=>s.id===k).name} is shipping again.`)}}
+  if(!quiet)events(g);
+  g.cur={};
+  g.week++;if(g.week>C.WEEKS)g.over=true;
+}
+
+const BUY=['Northgate Apparel','Loop & Seam','Harbor Workwear','Fieldday Kids','Quarry Denim Co.'];
+function events(g){
+  for(const s of SUP)if(!g.out[s.id]&&R()<s.risk*g.riskMult){const d=3+Math.floor(R()*4);g.out[s.id]=d;
+    for(const o of g.po)if(o.sid===s.id&&o.arrive-g.week<=d)o.arrive+=Math.ceil(d/2);
+    log(g,'risk',`${s.name} outage`,`A fire at the ${s.where.toLowerCase()} spinner halts shipments for about ${d} weeks. Orders due soon are delayed.`,'Supplier risk: single sourcing concentrates risk. Dual sourcing and higher safety stock trade cost for resilience.')}
+  const r=R();
+  if(r<.03&&!fxOn(g,'port')){g.fx.push({type:'port',weeks:4});for(const o of g.po)if(o.sid==='off')o.arrive+=2;
+    log(g,'risk','Port congestion on the Pacific','Offshore yarn takes 2 extra weeks for the next month, including orders already at sea.','Lead-time variability (σL) enters safety stock as d²·σL². Offshore saves on price but adds this risk.')}
+  else if(r<.05&&!fxOn(g,'cotton')){g.fx.push({type:'cotton',weeks:8});log(g,'risk','Cotton prices jump 25%','All yarn costs 25% more for 8 weeks.','A price spike tempts forward buying, which is one of the four causes of the bullwhip effect.')}
+  else if(r<.075){const P=PROD[Math.floor(R()*2)],rg=REG[Math.floor(R()*3)];g.fx.push({type:'viral',p:P.id,r:rg.id,weeks:4});
+    log(g,'deal',`${P.name} goes viral in the ${rg.name}`,`Demand there runs about 60% higher for 4 weeks.`,'A forecast with a low smoothing constant reacts slowly to a level shift. A high one chases noise.')}
+  else if(r<.09&&!fxOn(g,'strike')){g.fx.push({type:'strike',weeks:3});log(g,'risk','Trucking slowdown','Truck shipments take 1 extra week for 3 weeks.','Mode choice: when truck lead time grows, compare rail cost with the extra pipeline and safety stock.')}
+  else if(r<.105&&!fxOn(g,'storm')){g.fx.push({type:'storm',weeks:1});log(g,'risk','Storm warning at the mill','Mill capacity is halved next week.','Capacity risk is why some firms keep strategic finished-goods buffers.')}
+  if(R()<.09&&g.contracts.length<2&&g.week<C.WEEKS-6){const P=PROD[Math.floor(R()*2)],rg=REG[Math.floor(R()*3)];
+    const o={id:g.nid++,buyer:BUY[Math.floor(R()*BUY.length)],p:P.id,pname:P.name,r:rg.id,rname:rg.name,qty:Math.round((500+R()*700)/50)*50,weeks:6+Math.floor(R()*4),price:+(P.price*(1.04+R()*.08)).toFixed(2),pen:1.5};
+    g.offers.push(o);log(g,'deal',`Contract offer from ${o.buyer}`,`${o.qty.toLocaleString('en-US')} yd of ${P.name} a week in the ${rg.name} for ${o.weeks} weeks at $${o.price.toFixed(2)}/yd. Shortfalls cost $${o.pen.toFixed(2)}/yd. Answer before next week.`,null,{offer:o.id})}
+}
+
+function newGame(){
+  const g={week:-7,cash:250000,rep:72,cap:10000,capBuild:null,orderCost:600,riskMult:1,up:{},out:{},fx:[],offers:[],contracts:[],promo:null,over:false,nid:1,
+    pol:{rop:14000,q:16000,split:{dom:0,near:20,off:80},sl:.95,auto:false,overtime:false,method:'ses',alpha:.3,beta:.1,
+      mill:{D:5200,J:5000},dc:{NE:{mode:'truck',D:3200,J:3600},W:{mode:'rail',D:2600,J:3300}}},
+    dc:{NE:true,W:false},inv:{yarn:20000,mill:{D:3600,J:3400},NE:{D:2100,J:2400},W:{D:0,J:0}},
+    po:[],ship:[],hist:[],dem:{},feed:[],ytd:{},cur:{}};
+  for(const P of PROD)for(const r of REG){const a=[];for(let w=-19;w<=-8;w++)a.push(Math.round(demandMean(P.id,r.id,w)*1.044*Math.exp(gauss()*.14)));g.dem[P.id+r.id]=a}
+  g.po.push({id:g.nid++,sid:'off',qty:12800,placed:-10,arrive:-5},{id:g.nid++,sid:'near',qty:3200,placed:-9,arrive:-7});
+  for(let i=0;i<8;i++)step(g,true);
+  g.cash=250000;g.ytd={};g.feed=[];g.week=1;
+  log(g,'info','You now run Warp & Weft Co.','You inherit a Southeast weaving mill, a Northeast warehouse and a West Coast market served by slow parcel from the mill. Your board wants the most cash and the best service after 52 weeks.','Inherited problems: 80% of yarn comes from one offshore supplier, the reorder point was never checked, and the West has no warehouse. Open the Sourcing tab first.');
+  return g;
+}
+function grade(g){
+  const h=g.hist.filter(x=>x.w>=1),ord=sum(h.map(x=>x.ord)),fill=ord?sum(h.map(x=>x.sold))/ord:1;
+  const inv=h.length?h[h.length-1].invVal:0,worth=g.cash+inv+.6*(g.ytd.capex||0);
+  let gr='D';if(worth>=1100000&&fill>=.97)gr='A';else if(worth>=980000&&fill>=.95)gr='B';else if(worth>=850000)gr='C';
+  return{worth,fill,gr};
+}
+return{C,REG,PROD,SUP,MODE,Z,newGame,step,textbook,forecast,fcKey,placePO,book,log,inTransit,onOrder,supPrice,supLT,modeLT,unitCost,demandMean,grade,sum,fxOn};
+})();
+</script>
+
+<script>
+{
+const W=window.WW,{C,REG,PROD,SUP,MODE}=W;
+const $=s=>document.querySelector(s);
+const fmt=n=>Math.round(n).toLocaleString('en-US');
+const money=n=>(n<0?'−$':'$')+Math.abs(Math.round(n)).toLocaleString('en-US');
+const kmoney=n=>Math.abs(n)>=1e6?(n<0?'−$':'$')+(Math.abs(n)/1e6).toFixed(2)+'M':Math.abs(n)>=1e4?(n<0?'−$':'$')+Math.round(Math.abs(n)/1000)+'k':money(n);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const KEY='warpweft-v1';
+let g,tab='source',fprod='all',prevT={},confirmNew=false;
+const lastH=()=>g.hist[g.hist.length-1]||{};
+const hy=()=>g.hist.filter(x=>x.w>=1);
+
+function save(){try{localStorage.setItem(KEY,JSON.stringify(g))}catch(e){}}
+function start(data){
+  g=data&&data.week?data:null;
+  if(!g){try{const s=localStorage.getItem(KEY);if(s)g=JSON.parse(s)}catch(e){g=null}}
+  if(!g||!g.pol)g=W.newGame();
+  window.claude?.hot?.snapshot?.(()=>g);
+  renderAll(true);
+}
+
+function stats(){
+  const h=lastH(),y=hy(),ord=W.sum(y.map(x=>x.ord)),fill=ord?W.sum(y.map(x=>x.sold))/ord:(h.fill||1);
+  const ytdP=W.sum(y.map(x=>x.profit));
+  const wk=Math.min(g.week,C.WEEKS);
+  const season=['Winter','Winter','Spring','Spring','Spring','Summer','Summer','Summer','Fall','Fall','Fall','Winter','Winter'][Math.floor((wk-1)/4.34)]||'';
+  $('#sub').textContent=`Week ${wk} of ${C.WEEKS} · ${season}`;
+  $('#stats').innerHTML=[['Cash',kmoney(g.cash)],['Profit last week',y.length?kmoney(h.profit||0):'—'],['Profit to date',kmoney(ytdP)],['Fill rate to date',(fill*100).toFixed(1)+'%'],['Reputation',Math.round(g.rep)+'/100']]
+    .map(([a,b])=>`<div class="stat"><b>${b}</b><span>${a}</span></div>`).join('');
+  document.querySelectorAll('[data-act=next],[data-act=next4]').forEach(b=>b.disabled=g.over);
+}
+
+/* ---------- map ---------- */
+const map=$('#map');
+const COL={dom:'var(--dom)',near:'var(--near)',off:'var(--off)',D:'var(--den)',J:'var(--jer)'};
+function drawMap(animate){
+  const Wd=map.clientWidth,H=map.clientHeight;if(!Wd)return;
+  const vert=Wd<560,pad=12,h=lastH();
+  const pos={};
+  if(!vert){const sw=Math.min(178,Wd*.25),rw=Math.min(196,Wd*.27),mw=Math.min(210,Wd*.28);
+    SUP.forEach((s,i)=>pos[s.id]={x:pad,y:H*[.17,.5,.83][i]-34,w:sw,h:68});
+    pos.mill={x:Wd*.47-mw/2,y:H*.5-86,w:mw,h:172};
+    REG.forEach((r,i)=>pos[r.id]={x:Wd-pad-rw,y:H*[.17,.5,.83][i]-50,w:rw,h:100});
+  }else{const cw=(Wd-pad*4)/3;
+    SUP.forEach((s,i)=>pos[s.id]={x:pad+i*(cw+pad),y:pad,w:cw,h:84});
+    pos.mill={x:Wd/2-Math.min(220,Wd*.62)/2,y:H*.5-84,w:Math.min(220,Wd*.62),h:168};
+    REG.forEach((r,i)=>pos[r.id]={x:pad+i*(cw+pad),y:H-pad-118,w:cw,h:118});}
+  const m=pos.mill,mid=(a)=>({x:a.x+a.w/2,y:a.y+a.h/2});
+  const lane=(a,b,id,col,wid,dash)=>{let d;
+    if(!vert){const x1=a.x+a.w,y1=a.y+a.h/2,x2=b.x,y2=b.y+b.h/2,cx=(x1+x2)/2;d=`M${x1},${y1} C${cx},${y1} ${cx},${y2} ${x2},${y2}`}
+    else{const x1=a.x+a.w/2,y1=a.y+a.h,x2=b.x+b.w/2,y2=b.y,cy=(y1+y2)/2;d=`M${x1},${y1} C${x1},${cy} ${x2},${cy} ${x2},${y2}`}
+    return `<path id="${id}" d="${d}" fill="none" stroke="${col}" stroke-width="${wid}" stroke-dasharray="${dash||'7 5'}" stroke-linecap="round" opacity=".9"/>`};
+  let s=`<defs><pattern id="twill" width="10" height="10" patternUnits="userSpaceOnUse" patternTransform="rotate(-30)"><rect width="10" height="10" fill="#1d3160"/><path d="M0 2.5H10M0 7.5H10" stroke="#24396d" stroke-width="2.2"/></pattern></defs><rect width="${Wd}" height="${H}" fill="url(#twill)"/>`;
+  for(const sp of SUP){const sh=g.pol.split[sp.id];s+=lane(pos[sp.id],m,'L'+sp.id,COL[sp.id],sh>0?1.5+sh/100*7:1.2,sh>0?'8 5':'2 6')}
+  for(const r of REG){const open=r.id==='SE'||g.dc[r.id];const md=g.pol.dc[r.id];
+    s+=lane(m,pos[r.id],'L'+r.id,open?'var(--ink)':'var(--mute)',open?(r.id==='SE'?3:4):1.5,open?(md&&md.mode==='air'?'2 4':md&&md.mode==='rail'?'14 4 2 4':'8 5'):'2 6')}
+  const card=(p,stroke,dashed)=>`<rect x="${p.x}" y="${p.y}" width="${p.w}" height="${p.h}" rx="12" fill="var(--card)" stroke="${stroke}" stroke-width="1.5" ${dashed?'stroke-dasharray="5 5"':''}/><rect x="${p.x+5}" y="${p.y+5}" width="${p.w-10}" height="${p.h-10}" rx="8" fill="none" stroke="${stroke}" stroke-opacity=".45" stroke-dasharray="3 4"/>`;
+  const tx=(x,y,t,o='')=>`<text x="${x}" y="${y}" ${o}>${esc(t)}</text>`;
+  const bar=(x,y,w,f,col)=>`<rect x="${x}" y="${y}" width="${w}" height="7" rx="3" fill="var(--bg)"/><rect x="${x}" y="${y}" width="${Math.max(0,Math.min(1,f))*w}" height="7" rx="3" fill="${col}"/>`;
+  for(const sp of SUP){const p=pos[sp.id],out=g.out[sp.id],x=p.x+14;
+    s+=`<g data-tab="source" style="cursor:pointer">${card(p,out?'var(--red)':COL[sp.id],out)}`;
+    s+=`<circle cx="${p.x+p.w-20}" cy="${p.y+20}" r="8" fill="${COL[sp.id]}"/><circle cx="${p.x+p.w-20}" cy="${p.y+20}" r="3" fill="var(--card)"/>`;
+    if(!vert){s+=tx(x,p.y+24,sp.name,'font-size="14" font-weight="600" fill="var(--ink)"')+tx(x,p.y+42,`$${W.supPrice(g,sp).toFixed(2)}/kg · ${W.supLT(g,sp)}${sp.sd?'±'+sp.sd:''} wk`,'font-size="13" fill="var(--mute)"')
+      +tx(x,p.y+59,out?`Outage · ${out} wk left`:`${sp.where} · ${g.pol.split[sp.id]}% share`,`font-size="13" font-weight="600" fill="${out?'var(--red)':'var(--ink)'}"`)}
+    else{s+=tx(p.x+8,p.y+24,sp.where,'font-size="13" font-weight="600" fill="var(--ink)"')+tx(p.x+8,p.y+44,`$${W.supPrice(g,sp).toFixed(2)} · ${W.supLT(g,sp)} wk`,'font-size="12" fill="var(--mute)"')
+      +tx(p.x+8,p.y+64,out?`Outage ${out}w`:`${g.pol.split[sp.id]}%`,`font-size="13" font-weight="600" fill="${out?'var(--red)':'var(--ink)'}"`)}
+    s+='</g>'}
+  {const p=m,x=p.x+14,bw=p.w-28,roof=[];for(let i=0;i<4;i++){const rx=p.x+12+i*(p.w-24)/4,rw=(p.w-24)/4;roof.push(`${rx},${p.y} ${rx},${p.y-16} ${rx+rw},${p.y}`)}
+    s+=`<g data-tab="mill" style="cursor:pointer"><polygon points="${roof.join(' ')}" fill="var(--line)"/><rect x="${p.x+p.w-34}" y="${p.y-34}" width="12" height="34" fill="var(--line)"/>${card(p,'var(--ink)')}`;
+    const yarnCap=Math.max(1,g.pol.rop+g.pol.q),made=h.prod||0,cap=g.cap*(W.fxOn(g,'storm')?.5:1);
+    s+=tx(x,p.y+26,'Weaving mill · Southeast','font-size="15" font-weight="600" fill="var(--ink)"');
+    s+=tx(x,p.y+48,`Yarn ${fmt(g.inv.yarn)} kg`,'font-size="13" fill="var(--mute)"')+bar(x,p.y+54,bw,g.inv.yarn/yarnCap,'var(--dom)');
+    s+=tx(x,p.y+80,`Wove ${fmt(made)} of ${fmt(cap)} yd`,'font-size="13" fill="var(--mute)"')+bar(x,p.y+86,bw,made/cap,made>=cap*.98?'var(--red)':'var(--near)');
+    for(const [i,P] of PROD.entries()){const y=p.y+112+i*26;s+=tx(x,y,`${P.name} ${fmt(g.inv.mill[P.id])}`,'font-size="13" fill="var(--ink)"')+bar(x,y+5,bw,g.inv.mill[P.id]/Math.max(1,g.pol.mill[P.id]),COL[P.id])}
+    s+='</g>'}
+  for(const r of REG){const p=pos[r.id],open=r.id==='SE'||g.dc[r.id],b=(h.byR||{})[r.id]||{ord:0,sold:0,slow:0},x=p.x+12,bw=p.w-24;
+    s+=`<g data-tab="${r.id==='SE'?'mill':'network'}" style="cursor:pointer">${card(p,open?'var(--ink)':'var(--mute)',!open)}`;
+    const nm=vert?(r.id==='W'?'West':r.id):r.name;
+    if(r.id==='SE'){s+=tx(x,p.y+24,vert?'SE · mill':'Southeast · from mill','font-size="14" font-weight="600" fill="var(--ink)"')}
+    else s+=tx(x,p.y+24,open?nm+(vert?'':' warehouse'):nm+(vert?'':' · no warehouse'),`font-size="14" font-weight="600" fill="${open?'var(--ink)':'var(--mute)'}"`);
+    if(open&&r.id!=='SE'){for(const [i,P] of PROD.entries()){const y=p.y+42+i*20;s+=tx(x,y,vert?`${P.id} ${fmt(g.inv[r.id][P.id])}`:`${P.name} ${fmt(g.inv[r.id][P.id])} yd`,'font-size="12" fill="var(--mute)"')+bar(x,y+4,bw,g.inv[r.id][P.id]/Math.max(1,g.pol.dc[r.id][P.id]),COL[P.id])}}
+    else if(r.id!=='SE')s+=tx(x,p.y+44,vert?'35% lost':'35% of buyers walk away','font-size="12" fill="var(--red)"')+tx(x,p.y+62,vert?'tap to open':'Click to open one','font-size="12" fill="var(--mute)"');
+    else s+=tx(x,p.y+44,vert?'local':'Local trucks, same week','font-size="12" fill="var(--mute)"');
+    const fr=b.ord?b.sold/b.ord:1,y0=p.y+p.h-12;
+    s+=tx(x,y0,vert?`${Math.round(fr*100)}% fill`:`Fill ${(fr*100).toFixed(0)}% · ${fmt(b.ord+b.slow)} yd wanted`,`font-size="12" font-weight="600" fill="${fr<.95?'var(--red)':'var(--ok)'}"`);
+    s+='</g>'}
+  s+='<g id="tok"></g>';
+  map.innerHTML=`<svg viewBox="0 0 ${Wd} ${H}" role="img" aria-label="Supply network">${s}</svg>`;
+  const svg=map.firstChild,tok=svg.querySelector('#tok'),list=[],NS='http://www.w3.org/2000/svg';
+  const mk=(lid,o,shape,col,title)=>{const path=svg.querySelector('#L'+lid);if(!path)return;const len=path.getTotalLength();
+    const t1=Math.max(.06,Math.min(.94,(g.week-o.placed)/Math.max(1,o.arrive-o.placed)));const t0=animate&&prevT[o.id]!=null?prevT[o.id]:t1;prevT[o.id]=t1;
+    const el=document.createElementNS(NS,'g');el.innerHTML=(shape==='spool'?`<circle r="8" fill="${col}" stroke="var(--bg)" stroke-width="2"/><circle r="3" fill="var(--bg)"/>`:`<rect x="-11" y="-6" width="22" height="12" rx="3" fill="${col}" stroke="var(--bg)" stroke-width="2"/><path d="M-5 -6V6M1 -6V6" stroke="var(--bg)" stroke-width="1.2"/>`)+`<title>${esc(title)}</title>`;
+    tok.appendChild(el);list.push({el,path,len,t0,t1})};
+  for(const o of g.po)mk(o.sid,o,'spool',COL[o.sid],`${fmt(o.qty)} kg yarn, due week ${o.arrive}`);
+  for(const o of g.ship)if(o.to!=='mill')mk(o.to,o,'bolt',COL[o.p],`${fmt(o.qty)} yd ${o.p==='D'?'denim':'jersey'} by ${MODE[o.mode].name.toLowerCase()}, due week ${o.arrive}`);
+  const place=k=>{for(const t of list){const pt=t.path.getPointAtLength(t.len*(t.t0+(t.t1-t.t0)*k));t.el.setAttribute('transform',`translate(${pt.x},${pt.y})`)}};
+  const rm=matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if(!animate||rm)place(1);else{const t0=performance.now();const fr=now=>{const k=Math.min(1,(now-t0)/700);place(1-(1-k)**3);if(k<1)requestAnimationFrame(fr)};place(0);requestAnimationFrame(fr)}
+}
+map.addEventListener('click',e=>{const t=e.target.closest('[data-tab]');if(t){tab=t.dataset.tab;renderPane();$('#pane').scrollTop=0;if(innerWidth<1100)$('.desk').scrollIntoView({behavior:'smooth',block:'start'})}});
+const mapRO=new ResizeObserver(()=>drawMap(false));mapRO.observe(map);
+
+/* ---------- control desk ---------- */
+const TABS=[['source','Sourcing'],['mill','Mill'],['network','Network'],['forecast','Forecast'],['ledger','Ledger'],['notes','Study notes']];
+const num=(k,v,step=100,cls='')=>`<input type="number" id="in-${k.replace(/\./g,'-')}" data-k="${k}" value="${Math.round(v)}" step="${step}" min="0" class="${cls}">`;
+function renderPane(){
+  $('#tabs').innerHTML=TABS.map(([id,l])=>`<button role="tab" aria-selected="${tab===id}" data-act="tab:${id}">${l}</button>`).join('');
+  $('#pane').innerHTML=({source:paneSource,mill:paneMill,network:paneNetwork,forecast:paneForecast,ledger:paneLedger,notes:paneNotes})[tab]();
+  if(tab==='forecast')drawFc();
+}
+function paneSource(){
+  const T=W.textbook(g),y=T.yarn,split=W.sum(SUP.map(s=>g.pol.split[s.id])),oo=W.onOrder(g),ip=g.inv.yarn+oo;
+  return `<h3>Yarn sourcing</h3><div class="scroll"><table><thead><tr><th>Supplier</th><th class="num">$/kg</th><th class="num">Lead time</th><th class="num">Outages</th><th class="num">Share</th></tr></thead><tbody>${SUP.map(s=>`<tr><td><b>${s.name}</b><br><span style="color:var(--mute)">${s.where}</span> ${g.out[s.id]?`<span class="chip red">Out ${g.out[s.id]} wk</span>`:''}</td><td class="num">${W.supPrice(g,s).toFixed(2)}</td><td class="num">${W.supLT(g,s)}${s.sd?' ± '+s.sd:''} wk</td><td class="num">${(s.risk*g.riskMult*52).toFixed(1)}/yr</td><td class="num">${num('pol.split.'+s.id,g.pol.split[s.id],5,'pct')}%</td></tr>`).join('')}</tbody></table></div>
+  <p>Shares add to <b style="color:${split===100?'var(--ok)':'var(--red)'}">${split}%</b>${split!==100?', so orders are scaled by that amount':''}.</p>
+  <h4>Reorder policy (reviewed weekly)</h4>
+  <label class="row"><span>Reorder point (ROP)</span>${num('pol.rop',g.pol.rop,500)} kg</label>
+  <label class="row"><span>Order quantity (Q)</span>${num('pol.q',g.pol.q,500)} kg</label>
+  <p>Inventory position = <b>${fmt(g.inv.yarn)}</b> on hand + <b>${fmt(oo)}</b> on order = <b>${fmt(ip)} kg</b>. The mill uses about <b>${fmt(y.d)} kg</b> a week, so that is ${(ip/Math.max(1,y.d)).toFixed(1)} weeks of cover.</p>
+  <div class="book"><p><b>Textbook check</b> at ${g.pol.sl*100}% cycle service (z = ${y.z.toFixed(2)})</p>
+  <p>Demand d = <code>${fmt(y.d)}</code> kg/wk, σd = <code>${fmt(y.sdd)}</code>; lead time L = <code>${y.L.toFixed(1)}</code> wk, σL = <code>${y.sdL.toFixed(2)}</code>.</p>
+  <p>Safety stock = z·√(L·σd² + d²·σL²) = <code>${fmt(y.ss)}</code> kg, so ROP = d·L + SS = <code>${fmt(y.rop)}</code> kg.</p>
+  <p>EOQ = √(2·D·S / H) with D = ${fmt(y.d*52)} kg/yr, S = $${fmt(y.S)} per order, H = $${y.H.toFixed(2)}/kg/yr → <code>${fmt(y.eoq)}</code> kg.</p>
+  <button class="btn sm" data-act="apply:yarn">Use ROP ${fmt(y.rop)} and Q ${fmt(y.eoq)}</button></div>
+  <h4>One-off purchase order</h4>
+  <label class="row"><select id="po-sup">${SUP.map(s=>`<option value="${s.id}" ${g.out[s.id]?'disabled':''}>${s.name} ($${W.supPrice(g,s).toFixed(2)})</option>`).join('')}</select><input type="number" id="po-qty" value="5000" step="500" min="0"> kg <button class="btn sm" data-act="po">Place order</button></label>
+  <h4>Upgrades</h4>
+  <p><button class="btn sm" data-act="upg:supdev" ${g.up.supdev?'disabled':''}>${g.up.supdev?'Done':'Fund'}</button> <b>Supplier development</b>, ${money(C.SUPDEV)}: audits and backup plans halve disruption risk at every supplier.</p>
+  <p><button class="btn sm" data-act="upg:lean" ${g.up.lean?'disabled':''}>${g.up.lean?'Done':'Fund'}</button> <b>E-procurement</b>, ${money(C.LEAN)}: cost per purchase order falls from $600 to $150, which shrinks the EOQ.</p>`;
+}
+function paneMill(){
+  const T=W.textbook(g),h=lastH(),cap=g.cap;
+  return `<h3>Weaving mill</h3>
+  <p>Capacity <b>${fmt(cap)} yd/wk</b>. Last week it wove <b>${fmt(h.prod||0)} yd</b> (${Math.round((h.prod||0)/cap*100)}% utilization).${g.capBuild?` <span class="chip ok">+${fmt(g.capBuild.add)} yd ready week ${g.capBuild.ready}</span>`:''}</p>
+  <label class="row"><input type="checkbox" data-k="pol.overtime" ${g.pol.overtime?'checked':''} style="width:22px;height:22px"> Run overtime shifts: up to +20% capacity at $${C.OT.toFixed(2)} extra per yard</label>
+  <p><button class="btn sm" data-act="expand" ${g.capBuild?'disabled':''}>Add looms</button> +${fmt(C.EXPADD)} yd/wk for ${money(C.EXPAND)}, running in 4 weeks.</p>
+  <h4>Finished fabric at the mill (base-stock)</h4>
+  <p>Each week the mill weaves enough to bring stock back up to the target S. Weaving takes a week, so S must cover 2 weeks of demand plus safety stock.</p>
+  ${PROD.map(P=>`<label class="row"><span>${P.name} target S</span>${num('pol.mill.'+P.id,g.pol.mill[P.id],100)} yd · on hand ${fmt(g.inv.mill[P.id])}</label>`).join('')}
+  <div class="book"><p><b>Textbook check</b>: S = μ·(L+R) + z·σ·√(L+R), with L+R = 2 weeks.</p>
+  ${PROD.map(P=>`<p>${P.name}: μ = <code>${fmt(T.mill['mu'+P.id])}</code>, pooled σ = <code>${fmt(T.mill['sd'+P.id])}</code> → S = <code>${fmt(T.mill[P.id])}</code></p>`).join('')}
+  <p>The mill's σ is the square root of the summed regional variances, smaller than their sum. That is risk pooling.</p>
+  <button class="btn sm" data-act="apply:mill">Use these targets</button></div>
+  <h4>Price promotion</h4>
+  <p>A 10% price cut for 2 weeks lifts orders 35%, then buyers who stocked up order 25% less for 2 weeks. Watch the bullwhip meter while it runs.</p>
+  <p>${g.promo?`<span class="chip ok">${PROD.find(P=>P.id===g.promo.p).name} promo running</span>`:PROD.map(P=>`<button class="btn sm" data-act="promo:${P.id}">Promote ${P.name}</button>`).join(' ')}</p>`;
+}
+function paneNetwork(){
+  const T=W.textbook(g),h=lastH();
+  const reg=r=>{const R=REG.find(x=>x.id===r),open=g.dc[r],b=(h.byR||{})[r]||{ord:0,sold:0,slow:0};
+    return `<h4>${R.name} ${open?'<span class="chip ok">Warehouse open</span>':'<span class="chip dim">No warehouse</span>'}</h4>
+    ${open?`<label class="row"><span>Freight mode</span><select data-k="pol.dc.${r}.mode" id="mode-${r}">${Object.entries(MODE).map(([k,m])=>`<option value="${k}" ${g.pol.dc[r].mode===k?'selected':''}>${m.name}: ${W.modeLT(g,k)} wk, $${m.cost[r].toFixed(2)}/yd</option>`).join('')}</select></label>
+    ${PROD.map(P=>`<label class="row"><span>${P.name} target S</span>${num(`pol.dc.${r}.${P.id}`,g.pol.dc[r][P.id],100)} yd · on hand ${fmt(g.inv[r][P.id])}, in transit ${fmt(W.inTransit(g,r,P.id))}</label>`).join('')}
+    <div class="book"><p>Textbook S = μ·(L+1) + z·σ·√(L+1) with L = ${T.dc[r].L} wk: ${PROD.map(P=>`${P.name} <code>${fmt(T.dc[r][P.id])}</code>`).join(', ')}.</p><button class="btn sm" data-act="apply:dc">Use textbook targets for both warehouses</button></div>
+    <p><button class="btn sm" data-act="close:${r}">Close warehouse</button> Saves ${money(C.DCFIX)}/wk. Stock left there returns to the mill.</p>`
+    :`<p>Served by parcel from the mill at $${C.DIRECT.toFixed(2)}/yd, and ${C.LOSS*100}% of buyers walk away because delivery is slow. Last week ${fmt(b.slow)} yd walked away.</p>
+    <p><button class="btn sm" data-act="open:${r}">Open warehouse</button> ${money(C.DCOPEN)} to open, then ${money(C.DCFIX)}/wk.</p>`}`};
+  return `<h3>Distribution network</h3><p>The Southeast buys straight from the mill. A regional warehouse captures every buyer and ships cheaply in bulk, but adds fixed cost and splits safety stock across more locations.</p>${reg('NE')}${reg('W')}`;
+}
+function fcSeries(){const keys=[];for(const P of PROD)if(fprod==='all'||fprod===P.id)for(const r of REG)keys.push(P.id+r.id);
+  const n=g.dem[keys[0]].length;const a=[];for(let i=0;i<n;i++)a.push(W.sum(keys.map(k=>g.dem[k][i])));return a}
+function paneForecast(){
+  const a=fcSeries().slice(-30),f=W.forecast(a,g.pol.method,g.pol.alpha,g.pol.beta),bad=Math.abs(f.ts)>4;
+  return `<h3>Demand forecast</h3>
+  <p>${['all','D','J'].map(k=>`<button class="btn sm" data-act="fprod:${k}" ${fprod===k?'style="border-color:var(--ink)"':''}>${k==='all'?'All fabric':PROD.find(P=>P.id===k).name}</button>`).join(' ')}</p>
+  <label class="row"><span>Method</span><select data-k="pol.method" id="fc-method">${[['naive','Naive (last week)'],['ma4','4-week moving average'],['ses','Exponential smoothing'],['holt','Holt (level + trend)']].map(([k,l])=>`<option value="${k}" ${g.pol.method===k?'selected':''}>${l}</option>`).join('')}</select></label>
+  ${g.pol.method==='ses'||g.pol.method==='holt'?`<label class="row"><span>α (level) ${g.pol.alpha.toFixed(2)}</span><input type="range" min="0.05" max="0.95" step="0.05" value="${g.pol.alpha}" data-k="pol.alpha" id="fc-a"></label>`:''}
+  ${g.pol.method==='holt'?`<label class="row"><span>β (trend) ${g.pol.beta.toFixed(2)}</span><input type="range" min="0.05" max="0.6" step="0.05" value="${g.pol.beta}" data-k="pol.beta" id="fc-b"></label>`:''}
+  <div class="mini" id="fcfig" style="height:200px"></div>
+  <div class="scroll"><table><tbody>
+  <tr><td>Next week forecast</td><td class="num"><b>${fmt(f.next)} yd</b></td></tr>
+  <tr><td>MAD (mean absolute deviation)</td><td class="num">${fmt(f.mad)} yd</td></tr>
+  <tr><td>MAPE</td><td class="num">${(f.mape*100).toFixed(1)}%</td></tr>
+  <tr><td>Bias (mean error)</td><td class="num">${f.bias>=0?'+':'−'}${fmt(Math.abs(f.bias))} yd</td></tr>
+  <tr><td>Tracking signal (RSFE ÷ MAD)</td><td class="num"><b style="color:${bad?'var(--red)':'var(--ok)'}">${f.ts.toFixed(1)}</b></td></tr></tbody></table></div>
+  <p>Errors use the last 12 weeks. A tracking signal beyond ±4 says the forecast is biased.</p>
+  <h4>Let the forecast drive stock levels</h4>
+  <label class="row"><span>Service level</span><select data-k="pol.sl" data-t="n" id="sl">${[.9,.95,.98,.99].map(v=>`<option value="${v}" ${g.pol.sl===v?'selected':''}>${v*100}% (z ${W.Z[v]})</option>`).join('')}</select></label>
+  <label class="row"><input type="checkbox" data-k="pol.auto" ${g.pol.auto?'checked':''} style="width:22px;height:22px"> Re-plan every target, ROP and Q from the forecast each week</label>
+  <p>Automatic re-planning keeps you safe, but every forecast change is passed upstream amplified. Try α = 0.9 with it on and watch the bullwhip meter.</p>`;
+}
+function drawFc(){
+  const el=$('#fcfig');if(!el)return;const draw=()=>{const Wd=el.clientWidth,H=el.clientHeight;if(!Wd)return;
+    const a=fcSeries().slice(-30),f=W.forecast(a,g.pol.method,g.pol.alpha,g.pol.beta),n=a.length,l=44,r=14,t=10,b=24;
+    const all=a.concat([f.next]),mx=Math.max(...all)*1.08,mn=Math.min(...all)*.9;
+    const X=i=>l+(Wd-l-r)*i/n,Y=v=>t+(H-t-b)*(1-(v-mn)/(mx-mn));
+    const pa=a.map((v,i)=>`${i?'L':'M'}${X(i)},${Y(v)}`).join('');
+    let pf='';f.fits.forEach((v,i)=>{if(v!=null)pf+=`${pf?'L':'M'}${X(i)},${Y(v)}`});pf+=`L${X(n)},${Y(f.next)}`;
+    const ticks=[mn+(mx-mn)*.15,mn+(mx-mn)*.5,mn+(mx-mn)*.85];
+    el.innerHTML=`<svg>${ticks.map(v=>`<line x1="${l}" x2="${Wd-r}" y1="${Y(v)}" y2="${Y(v)}" stroke="var(--line)"/><text x="${l-6}" y="${Y(v)+4}" text-anchor="end" font-size="12" fill="var(--mute)">${(v/1000).toFixed(1)}k</text>`).join('')}
+    <path d="${pa}" fill="none" stroke="var(--ink)" stroke-width="2"/><path d="${pf}" fill="none" stroke="var(--red)" stroke-width="2" stroke-dasharray="5 4"/>
+    <circle cx="${X(n)}" cy="${Y(f.next)}" r="5" fill="var(--red)"/>
+    <text x="${l}" y="${H-6}" font-size="12" fill="var(--mute)">${n} weeks ago</text><text x="${Wd-r}" y="${H-6}" font-size="12" fill="var(--mute)" text-anchor="end">next week</text>
+    <text x="${l+8}" y="${t+14}" font-size="12" fill="var(--ink)">Actual demand</text><text x="${l+110}" y="${t+14}" font-size="12" fill="var(--red)">Forecast</text></svg>`};
+  draw();const fro=new ResizeObserver(draw);fro.observe(el);
+}
+function paneLedger(){
+  const h=lastH(),y=g.ytd,rows=[['Fabric sales','rev',1],['Yarn purchases','mat'],['Purchase order fees','order'],['Weaving labour and power','conv'],['Overtime premium','ot'],['Freight','trans'],['Mill and warehouse fixed cost','fixed'],['Holding cost (30%/yr)','hold'],['Contract penalties','pen']];
+  const op=k=>(k==='h'?h.profit:W.sum(hy().map(x=>x.profit)))||0;
+  const yh=hy(),cogs=W.sum(yh.map(x=>x.cogs)),avgInv=yh.length?W.sum(yh.map(x=>x.invVal))/yh.length:0,turns=avgInv?cogs/avgInv*52/Math.max(1,yh.length):0;
+  const slow=W.sum(yh.map(x=>x.slow)),lost=W.sum(yh.map(x=>x.lost));
+  return `<h3>Ledger</h3><div class="scroll"><table><thead><tr><th>Cash basis</th><th class="num">Last week</th><th class="num">Year to date</th></tr></thead><tbody>
+  ${rows.map(([l,k,pos])=>`<tr><td>${l}</td><td class="num">${pos?'':'−'}${money(h[k]||0)}</td><td class="num">${pos?'':'−'}${money(y[k]||0)}</td></tr>`).join('')}
+  <tr><td><b>Operating profit</b></td><td class="num"><b>${money(op('h'))}</b></td><td class="num"><b>${money(op('y'))}</b></td></tr>
+  <tr><td>Investments</td><td class="num">−${money(h.capex||0)}</td><td class="num">−${money(y.capex||0)}</td></tr></tbody></table></div>
+  <h4>Operations</h4><div class="scroll"><table><tbody>
+  <tr><td>Inventory turns (annualized)</td><td class="num">${turns.toFixed(1)}×</td></tr>
+  <tr><td>Inventory value incl. pipeline</td><td class="num">${money(h.invVal||0)}</td></tr>
+  <tr><td>Yards lost to stockouts</td><td class="num">${fmt(lost)}</td></tr>
+  <tr><td>Yards lost to slow delivery</td><td class="num">${fmt(slow)}</td></tr></tbody></table></div>
+  <p>Yarn is paid for when ordered, so a big order dents profit that week. Holding cost includes stock in transit: slower freight means more pipeline inventory.</p>`;
+}
+function paneNotes(){
+  return `<h3>Formula sheet, as the game uses it</h3>
+  <h4>Inventory policies</h4><p><b>EOQ</b> = √(2DS/H). D annual demand, S cost per order, H holding cost per unit per year. Cheaper ordering (e-procurement) means smaller, more frequent orders.</p>
+  <p><b>Reorder point</b> = d·L + SS. With variable demand and lead time, <b>SS = z·√(L·σd² + d²·σL²)</b>. Offshore yarn has a long, uncertain L, so it needs far more safety stock.</p>
+  <p><b>Base-stock (periodic review)</b>: order up to S = μ(L+R) + z·σ·√(L+R) each review. Warehouses and the mill use this with R = 1 week.</p>
+  <h4>Forecasting</h4><p>Exponential smoothing: F(t+1) = αA(t) + (1−α)F(t). High α reacts fast but chases noise. Holt adds a trend term with β. Judge with MAD, MAPE, bias and tracking signal (RSFE ÷ MAD, alarm beyond ±4). Forecast σ (RMSE) feeds every safety-stock formula here.</p>
+  <h4>Bullwhip effect</h4><p>Order swings grow upstream. Its four classic causes all appear in the game: demand signal processing (auto re-planning with a twitchy forecast), order batching (a large Q), price fluctuation (promotions and cotton spikes), and rationing (the mill splits short stock across buyers). Remedies: share demand data, smaller and steadier orders, everyday low pricing, shorter lead times.</p>
+  <h4>Transport mode</h4><p>Total cost = freight + pipeline holding + safety stock. Rail is cheap per yard but its longer L raises both the stock in transit and S. Air has the shortest L and is worth it only for urgent, high-value moves.</p>
+  <h4>Network design</h4><p>More warehouses mean better service and cheaper outbound freight but higher fixed cost and less pooling. Square-root law: total safety stock grows with about √n locations. Pooling at the mill is why its σ is smaller than the sum of regional σ values.</p>
+  <h4>Supplier risk</h4><p>Low price offshore against higher disruption probability and lead-time variance. Dual sourcing, supplier development and buffer stock are the hedges. Expected cost of a disruption = probability × impact.</p>
+  <h4>Scoring</h4><p>After week 52 the board grades net worth (cash + inventory at cost + 60% of what you invested) and the year's fill rate. Grade A needs about $1.1M and 97% fill.</p>
+  <p><button class="btn sm" data-act="new">${confirmNew?'Click again to wipe this game':'Start a new game'}</button></p>`;
+}
+
+/* ---------- feed, bullwhip, cash ---------- */
+function renderFeed(){
+  $('#feed').innerHTML=g.feed.map(f=>{const o=f.offer&&g.offers.find(x=>x.id===f.offer);
+    return `<li class="tag-${f.tag}"><span class="wk">Wk ${f.w}</span><span class="t">${esc(f.title)}</span><p>${esc(f.text)}</p>${f.note?`<p class="note">${esc(f.note)}</p>`:''}${o?`<p><button class="btn sm go" data-act="accept:${o.id}">Accept</button> <button class="btn sm" data-act="decline:${o.id}">Decline</button></p>`:''}</li>`}).join('');
+}
+function insight(rows){const [,o,p,y]=rows.map(r=>r[1]);
+  if(y>20)return `<b>Order batching</b> dominates: yarn arrives in lumps of Q = ${fmt(g.pol.q)} kg every few weeks while looms use yarn smoothly. Smaller, more frequent orders (lower ordering cost, then a smaller EOQ) flatten it.`;
+  if(p>2.5)return `<b>The weaving plan</b> swings ${p.toFixed(1)}× demand. Stock targets that jump week to week (twitchy forecast or rationing) get amplified here.`;
+  if(o>1.5)return `<b>Warehouse orders</b> already swing more than demand. Promotions and changing targets are the usual culprits.`;
+  return 'Orders upstream move about as much as demand. Steady targets and shared demand data keep it that way.'}
+function renderBW(){
+  const h=g.hist.slice(-16),v=a=>{const m=W.sum(a)/a.length;return W.sum(a.map(x=>(x-m)**2))/a.length};
+  const base=v(h.map(x=>x.demY))||1;
+  const rows=[['Customer demand',h.map(x=>x.demY)],['Orders to the mill',h.map(x=>x.ordY)],['Weaving plan',h.map(x=>x.prodY)],['Yarn purchase orders',h.map(x=>x.poY||0)]].map(([l,a])=>[l,v(a)/base]);
+  const mx=Math.max(4,...rows.map(r=>r[1]));
+  $('#bw').innerHTML=rows.map(([l,r])=>`<div class="r"><span>${l}</span><div class="tr"><i style="width:${Math.min(100,r/mx*100)}%;background:${r>2.5?'var(--red)':r>1.3?'var(--off)':'var(--den)'}"></i></div><b class="num">${r>=100?Math.round(r):r.toFixed(1)}×</b></div>`).join('')+`<p style="font-size:14px;margin:8px 0 0">${insight(rows)}</p>`;
+}
+const cf=$('#cashfig');
+function drawCash(){const Wd=cf.clientWidth,H=cf.clientHeight;if(!Wd)return;
+  const h=hy(),pts=[{w:0,c:250000}].concat(h.map(x=>({w:x.w,c:x.cash}))),l=48,r=14,t=12,b=22;
+  const mx=Math.max(400000,...pts.map(p=>p.c))*1.05,mn=Math.min(0,...pts.map(p=>p.c));
+  const X=w=>l+(Wd-l-r)*w/C.WEEKS,Y=v=>t+(H-t-b)*(1-(v-mn)/(mx-mn));
+  const d=pts.map((p,i)=>`${i?'L':'M'}${X(p.w)},${Y(p.c)}`).join(''),last=pts[pts.length-1];
+  const tk=[0,mx/2,mx].map(v=>Math.round(v/50000)*50000);
+  cf.innerHTML=`<svg>${tk.map(v=>`<line x1="${l}" x2="${Wd-r}" y1="${Y(v)}" y2="${Y(v)}" stroke="var(--line)"/><text x="${l-6}" y="${Y(v)+4}" text-anchor="end" font-size="12" fill="var(--mute)">${v/1000}k</text>`).join('')}
+  <path d="${d}L${X(last.w)},${Y(Math.max(mn,0))}L${X(0)},${Y(Math.max(mn,0))}Z" fill="var(--den)" opacity=".18"/><path d="${d}" fill="none" stroke="var(--den)" stroke-width="2.5"/>
+  <circle cx="${X(last.w)}" cy="${Y(last.c)}" r="4.5" fill="var(--red)"/>
+  <text x="${l}" y="${H-5}" font-size="12" fill="var(--mute)">Week 1</text><text x="${Wd-r}" y="${H-5}" text-anchor="end" font-size="12" fill="var(--mute)">Week 52</text></svg>`}
+const cashRO=new ResizeObserver(drawCash);cashRO.observe(cf);
+
+function endModal(){
+  const s=W.grade(g),y=hy(),op=W.sum(y.map(x=>x.profit)),h=g.hist.slice(-16),v=a=>{const m=W.sum(a)/a.length;return W.sum(a.map(x=>(x-m)**2))/a.length},bw=v(h.map(x=>x.poY||0))/(v(h.map(x=>x.demY))||1);
+  $('#mbody').innerHTML=`<h2>Year-end board review</h2><div class="grade">${s.gr}</div>
+  <table><tbody><tr><td>Net worth</td><td class="num"><b>${money(s.worth)}</b></td></tr><tr><td>Operating profit</td><td class="num">${money(op)}</td></tr><tr><td>Fill rate</td><td class="num">${(s.fill*100).toFixed(1)}%</td></tr><tr><td>Reputation</td><td class="num">${Math.round(g.rep)}/100</td></tr><tr><td>Yarn order bullwhip (last 16 wk)</td><td class="num">${bw.toFixed(1)}×</td></tr><tr><td>Warehouses open</td><td class="num">${1+(g.dc.NE?1:0)+(g.dc.W?1:0)} locations</td></tr></tbody></table>
+  <p style="color:var(--mute)">A needs about $1.1M net worth with 97% fill; B $980k with 95%; C $850k. Exam prompt: explain which trade-off moved your result most, in terms of holding cost, stockout cost and fixed cost.</p>
+  <p><button class="btn go" data-act="new2">Play another year</button> <button class="btn" data-act="close">Look around</button></p>`;
+  $('#modal').classList.add('on');
+}
+
+function renderAll(animate){stats();drawMap(animate);renderPane();renderFeed();renderBW();drawCash();save();}
+
+/* ---------- input ---------- */
+function setPath(path,val){const ks=path.split('.');let o=g;for(let i=0;i<ks.length-1;i++)o=o[ks[i]];o[ks[ks.length-1]]=val}
+document.addEventListener('change',e=>{const el=e.target.closest('[data-k]');if(!el)return;
+  let v=el.type==='checkbox'?el.checked:el.type==='number'||el.type==='range'||el.dataset.t==='n'?Math.max(0,parseFloat(el.value)||0):el.value;
+  setPath(el.dataset.k,v);const id=el.id;renderAll(false);const n=id&&document.getElementById(id);if(n)n.focus()});
+document.addEventListener('input',e=>{const el=e.target;if(el.type==='range'&&el.dataset.k){setPath(el.dataset.k,parseFloat(el.value));const id=el.id;renderPane();const n=document.getElementById(id);if(n)n.focus()}});
+function advance(n){if(g.over)return;for(let i=0;i<n&&!g.over;i++){W.step(g,false);if(g.offers.length&&n>1)break}renderAll(true);if(g.over)endModal()}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(!b||b.disabled)return;const [a,arg]=b.dataset.act.split(':');
+  const spend=(amt,what)=>{if(g.cash<amt){W.log(g,'bad','Not enough cash',`${what} costs ${money(amt)}.`);return false}W.book(g,'capex',amt);return true};
+  if(a!=='new')confirmNew=false;
+  if(a==='tab'){tab=arg;renderPane();return}
+  if(a==='next')return advance(1);
+  if(a==='next4')return advance(4);
+  if(a==='apply')W.textbook(g,arg);
+  if(a==='po'){const sid=$('#po-sup').value,q=Math.max(0,parseFloat($('#po-qty').value)||0);
+    if(W.placePO(g,sid,q)){
+      W.log(g,'info','Purchase order placed',`${fmt(q)} kg from ${SUP.find(s=>s.id===sid).name}.`)}}
+  if(a==='upg'&&!g.up[arg]){if(spend(arg==='supdev'?C.SUPDEV:C.LEAN,'That upgrade')){g.up[arg]=true;if(arg==='supdev')g.riskMult=.5;else g.orderCost=150;W.log(g,'deal',arg==='supdev'?'Supplier development funded':'E-procurement live',arg==='supdev'?'Disruption risk is halved at all three spinners.':'Each purchase order now costs $150 to place. Re-check the EOQ.')}}
+  if(a==='expand'&&!g.capBuild){if(spend(C.EXPAND,'New looms')){g.capBuild={add:C.EXPADD,ready:g.week+4};W.log(g,'deal','Looms ordered',`+${fmt(C.EXPADD)} yd/wk from week ${g.week+4}.`)}}
+  if(a==='open'&&!g.dc[arg]){if(spend(C.DCOPEN,'A warehouse')){g.dc[arg]=true;W.textbook(g,'dc');for(const P of PROD){const q=Math.min(g.inv.mill[P.id],Math.round(g.pol.dc[arg][P.id]/2));g.inv.mill[P.id]-=q;g.inv[arg][P.id]+=q}W.log(g,'deal',`${REG.find(r=>r.id===arg).name} warehouse opened`,'Targets set to textbook values, and a first load went out from the mill stock.')}}
+  if(a==='close'&&g.dc[arg]){g.dc[arg]=false;for(const P of PROD){g.inv.mill[P.id]+=g.inv[arg][P.id]+W.inTransit(g,arg,P.id);g.inv[arg][P.id]=0}g.ship=g.ship.filter(s=>s.to!==arg);W.log(g,'info',`${REG.find(r=>r.id===arg).name} warehouse closed`,'Customers there are now served by parcel from the mill.')}
+  if(a==='promo'&&!g.promo){g.promo={p:arg,on:2,after:2};W.log(g,'deal',`${PROD.find(P=>P.id===arg).name} promotion starts`,'10% off for 2 weeks.','Price promotions cause forward buying: a spike, then a hole. That swing travels upstream as bullwhip.')}
+  if(a==='accept'){const o=g.offers.find(x=>x.id===+arg);if(o){g.contracts.push({...o});g.offers=g.offers.filter(x=>x!==o);W.log(g,'deal',`Signed with ${o.buyer}`,`${fmt(o.qty)} yd/wk of ${o.pname} to the ${o.rname} for ${o.weeks} weeks. Raise stock targets to cover it.`)}}
+  if(a==='decline'){g.offers=g.offers.filter(x=>x.id!==+arg)}
+  if(a==='fprod'){fprod=arg;renderPane();return}
+  if(a==='new'){if(!confirmNew){confirmNew=true;renderPane();return}confirmNew=false;g=W.newGame();prevT={};$('#modal').classList.remove('on')}
+  if(a==='new2'){g=W.newGame();prevT={};$('#modal').classList.remove('on')}
+  if(a==='close'&&!arg){$('#modal').classList.remove('on');return}
+  renderAll(false);
+});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')$('#modal').classList.remove('on')});
+window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
+}
+</script>
+</body>
+</html>

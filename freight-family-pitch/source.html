@@ -1,0 +1,553 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>Freightworks: Freight Game Family Pitch</title>
+<style>
+@page { size: 13.333in 7.5in; margin: 0; }
+:root{
+  --ink:#14213D; --ink2:#3B4663; --mute:#6B7489; --line:#D9DEE8; --bg:#F4F6FA;
+  --truck:#D9731A; --rail:#2E7D5B; --ocean:#1F5FA8; --air:#7A4FC2; --app:#B23A6E; --cash:#B8892B;
+  --dk:#1b2027; --dk2:#232a33; --dkcard:#2d3641; --dkline:#4a5666; --dkink:#f2efe8; --dkmute:#aeb8c4;
+}
+*{box-sizing:border-box}
+html{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+body{margin:0;font-family:Inter,sans-serif;color:var(--ink);font-size:12.5pt;line-height:1.42}
+.slide{width:13.333in;height:7.5in;padding:0.55in 0.7in 0.5in;position:relative;overflow:hidden;page-break-after:always;background:#fff}
+.slide:last-child{page-break-after:auto}
+h1,h2,h3,h4{font-family:"Inter Display",Inter,sans-serif;margin:0;line-height:1.15}
+h2{font-size:27pt;font-weight:800;letter-spacing:-0.4px;margin-bottom:6px}
+h3{font-size:14pt;font-weight:700;margin-bottom:4px}
+h4{font-size:12pt;font-weight:700;margin-bottom:3px}
+p{margin:0 0 8px}
+ul{margin:0 0 8px;padding-left:20px} li{margin-bottom:4px}
+.kicker{font-size:10pt;font-weight:700;letter-spacing:1.8px;text-transform:uppercase;color:var(--ocean);margin-bottom:6px}
+.lede{font-size:14.5pt;color:var(--ink2);margin-bottom:18px;max-width:10.5in}
+.mute{color:var(--mute)} .small{font-size:11pt} .tiny{font-size:8.5pt}
+.foot{position:absolute;left:0.7in;right:0.7in;bottom:0.25in;display:flex;justify-content:space-between;font-size:8.5pt;color:var(--mute)}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+.grid4{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}
+.grid5{display:grid;grid-template-columns:repeat(5,1fr);gap:11px}
+.tight p{font-size:10.4pt;margin-bottom:6px}.tight h3{font-size:12.5pt}
+.card{background:var(--bg);border-radius:10px;padding:14px 16px}
+.card p,.card li{font-size:11.8pt}
+.mode{border-top:6px solid}
+.callout{border-left:5px solid var(--ocean);background:#EEF3FB;padding:12px 16px;border-radius:0 10px 10px 0;margin:12px 0}
+.callout.gold{border-color:var(--cash);background:#FBF6EA}
+.callout.green{border-color:var(--rail);background:#ECF6F1}
+table{width:100%;border-collapse:collapse;font-size:10.5pt}
+th{background:var(--ink);color:#fff;text-align:left;font-weight:600;padding:7px 9px}
+td b{white-space:nowrap}
+td{padding:6px 9px;border-bottom:1px solid var(--line);vertical-align:top}
+tr:nth-child(even) td{background:#FAFBFD}
+.tag{display:inline-block;font-size:8.5pt;font-weight:700;padding:2px 9px;border-radius:10px;color:#fff;margin-right:4px;letter-spacing:.5px}
+.t-truck{background:var(--truck)}.t-rail{background:var(--rail)}.t-ocean{background:var(--ocean)}.t-air{background:var(--air)}.t-app{background:var(--app)}.t-ink{background:var(--ink)}
+.stat{font-family:"Inter Display";font-size:30pt;font-weight:800;line-height:1}
+.statlbl{font-size:10pt;color:var(--mute);margin-top:4px}
+.dark{background:var(--dk);color:var(--dkink)}
+.dark .mute{color:var(--dkmute)}
+.pill{display:inline-block;border:1px solid var(--line);border-radius:14px;padding:2px 10px;font-size:9.5pt;margin:0 4px 4px 0;background:#fff}
+.num{font-family:"Inter Display";font-weight:800;font-size:22pt;line-height:1}
+.gamehead{display:flex;align-items:center;gap:14px;margin-bottom:4px}
+.badge{width:62px;height:62px;border-radius:14px;display:flex;align-items:center;justify-content:center;flex:none}
+.status{font-size:9.5pt;font-weight:700;padding:3px 10px;border-radius:12px;background:var(--bg);color:var(--ink2);display:inline-block}
+</style></head><body>
+
+<!-- 1 COVER -->
+<section class="slide dark" style="padding:0">
+  <svg width="100%" height="100%" viewBox="0 0 1280 720" style="position:absolute;inset:0">
+    <defs><pattern id="g" width="40" height="40" patternUnits="userSpaceOnUse"><path d="M40 0H0V40" fill="none" stroke="#262e38" stroke-width="1"/></pattern></defs>
+    <rect width="1280" height="720" fill="url(#g)"/>
+    <path d="M700 560 C820 470 900 520 1010 420 S1180 300 1240 330" stroke="#D9731A" stroke-width="7" fill="none" stroke-linecap="round"/>
+    <path d="M680 610 C800 600 930 570 1040 500 S1200 450 1270 470" stroke="#2E7D5B" stroke-width="7" fill="none" stroke-dasharray="22 10"/>
+    <path d="M760 660 C900 640 1050 650 1280 600" stroke="#1F5FA8" stroke-width="7" fill="none" stroke-dasharray="3 12" stroke-linecap="round"/>
+    <path d="M720 380 Q960 140 1250 190" stroke="#7A4FC2" stroke-width="5" fill="none" stroke-dasharray="2 10" stroke-linecap="round"/>
+    <circle cx="700" cy="560" r="12" fill="#ffd23f"/><circle cx="1010" cy="420" r="9" fill="#f2efe8"/><circle cx="1040" cy="500" r="9" fill="#f2efe8"/><circle cx="1250" cy="190" r="9" fill="#f2efe8"/>
+  </svg>
+  <div style="position:relative;padding:0.9in 0.9in">
+    <div class="kicker" style="color:#ffd23f">Game family pitch · December 2026</div>
+    <h1 style="font-size:58pt;font-weight:900;letter-spacing:-1.5px;line-height:1">FREIGHTWORKS</h1>
+    <p style="font-size:20pt;max-width:7.4in;margin-top:14px;color:#f2efe8">Five tycoon games. One engine, one interface, one family. Then the flagship that teaches the whole supply chain.</p>
+    <div style="margin-top:22px">
+      <span class="tag t-air">JETSTREAM · AIR</span><span class="tag t-truck">MILE MARKER · TRUCK</span><span class="tag t-rail">RAILHEAD · RAIL</span><span class="tag t-ocean">DEEP DRAFT · OCEAN</span><span class="tag t-app">WARP &amp; WEFT · APPAREL</span>
+    </div>
+    <div style="margin-top:6px"><span class="tag" style="background:#ffd23f;color:#1b2027">FLAGSHIP · MODAL SHIFT</span></div>
+    <p class="mute" style="position:absolute;top:6.1in;font-size:10pt;max-width:7in">Prepared for Josh Morgan · Logistics game simulator project. "Freightworks" and "Modal Shift" are working names pending a trademark and App Store search.</p>
+  </div>
+</section>
+
+<!-- 2 THE IDEA -->
+<section class="slide">
+  <div class="kicker">The idea</div>
+  <h2>Build the games first. Then build the classroom on top of them.</h2>
+  <p class="lede">Freightworks is a family of small, entertainment-first transport tycoon games, one per freight mode plus one shipper game, that share a single engine and interface. Each one stands on its own as a fun game. Together they become the reference build, the audience and the proving ground for Modal Shift, the multimodal educational game.</p>
+  <div class="grid3">
+    <div class="card"><div class="num" style="color:var(--truck)">1</div><h3 style="margin-top:6px">Five small games</h3><p>Air, truck, ocean and rail carriers, plus an apparel company that ships through them. Each is a "run your own company" tycoon built for short sessions on a phone. Fun comes first; teaching stays in the background.</p></div>
+    <div class="card"><div class="num" style="color:var(--rail)">2</div><h3 style="margin-top:6px">One shared build</h3><p>Same simulation core, same screens, same controls, same art rules. Each new game swaps the map, the fleet and one signature mechanic, not the whole codebase.</p></div>
+    <div class="card"><div class="num" style="color:var(--ocean)">3</div><h3 style="margin-top:6px">One flagship</h3><p>Modal Shift joins all four modes and the shipper's view into one network and adds the learning layer for supply chain students. Its interface is the family interface its players already know.</p></div>
+  </div>
+  <div class="callout gold"><b>Why this order wins.</b> Small games ship in months, earn revenue early, test the engine with real players, and build a mailing list of freight fans. By the time Modal Shift is in production, every mode has already been designed, balanced and played by thousands of people.</div>
+  <div class="foot"><span>Freightworks · game family pitch</span><span>2</span></div>
+</section>
+
+<!-- 3 FAMILY AT A GLANCE -->
+<section class="slide">
+  <div class="kicker">The family</div>
+  <h2>Five games, one way to play</h2>
+  <p class="lede" style="margin-bottom:14px">Every game uses the same core loop and screens. What changes is the map, the assets and the one problem that makes each game feel different.</p>
+  <div class="grid5 tight">
+    <div class="card mode" style="border-color:var(--air)">
+      <span class="tag t-air">AIR</span><h3 style="margin-top:8px">Jetstream</h3>
+      <p class="small mute" style="margin-bottom:8px">Airline industry owner</p>
+      <p><b>You run:</b> an airline from one real US airport.</p>
+      <p><b>Fleet:</b> real aircraft types, Dash 8-400 to 777-300ER, leased or bought.</p>
+      <p><b>Signature twist:</b> a live clock. Aircraft wear every hour, and fares, service and rivals decide your share.</p>
+      <span class="status" style="background:#EEE7F8;color:#4f2f8a">Most complete build</span>
+    </div>
+    <div class="card mode" style="border-color:var(--truck)">
+      <span class="tag t-truck">TRUCK</span><h3 style="margin-top:8px">Mile Marker Freight</h3>
+      <p class="small mute" style="margin-bottom:8px">Trucking industry owner</p>
+      <p><b>You run:</b> a trucking company from one depot.</p>
+      <p><b>Fleet:</b> cargo vans, box trucks, tractor-trailers.</p>
+      <p><b>Signature twist:</b> drivers are the scarce resource; wages, benefits and turnover decide who grows.</p>
+      <span class="status" style="background:#FCEBDD;color:#8a4510">Playable prototype exists</span>
+    </div>
+    <div class="card mode" style="border-color:var(--rail)">
+      <span class="tag t-rail">RAIL</span><h3 style="margin-top:8px">Railhead Freight</h3>
+      <p class="small mute" style="margin-bottom:8px">Rail freight industry owner</p>
+      <p><b>You run:</b> a freight railroad from one yard.</p>
+      <p><b>Fleet:</b> switchers, road diesels and heavy haulers, plus the right car for each shipper.</p>
+      <p><b>Signature twist:</b> track. Grades limit what a locomotive can pull, and worn track brings slow orders.</p>
+      <span class="status" style="background:#E0F0E8;color:#1d5a40">Playable prototype exists</span>
+    </div>
+    <div class="card mode" style="border-color:var(--ocean)">
+      <span class="tag t-ocean">OCEAN</span><h3 style="margin-top:8px">Deep Draft Freight</h3>
+      <p class="small mute" style="margin-bottom:8px">Ocean shipping industry owner</p>
+      <p><b>You run:</b> a shipping line from one home port.</p>
+      <p><b>Fleet:</b> feeder and big container ships, small and very large bulk carriers.</p>
+      <p><b>Signature twist:</b> fleet speed. Slow down to save fuel or run fast to win cargo, across 13 trade lanes.</p>
+      <span class="status" style="background:#E0EAF6;color:#16467d">Playable prototype exists</span>
+    </div>
+    <div class="card mode" style="border-color:var(--app)">
+      <span class="tag t-app">APPAREL</span><h3 style="margin-top:8px">Warp &amp; Weft Apparel</h3>
+      <p class="small mute" style="margin-bottom:8px">Apparel company owner</p>
+      <p><b>You run:</b> one clothing company selling in five markets.</p>
+      <p><b>Assets:</b> your own sewing plant plus nearshore and overseas factories.</p>
+      <p><b>Signature twist:</b> seasons. Order coats and jerseys early enough, from the right factory, to meet demand.</p>
+      <span class="status" style="background:#F7E3EC;color:#7d2149">Playable prototype exists</span>
+    </div>
+  </div>
+  <div class="foot"><span>Freightworks · game family pitch</span><span>3</span></div>
+</section>
+
+<!-- 4 GAMES FIRST -->
+<section class="slide">
+  <div class="kicker">Design stance for the small games</div>
+  <h2>These are games. The teaching stays out of the way.</h2>
+  <p class="lede">The small games compete with Train Station 3 and truck tycoons, not with study apps. A player should never feel like they are in class. Real freight logic makes the systems feel authentic, but it is never explained, quizzed or graded.</p>
+  <div class="grid2">
+    <div>
+      <h3 style="color:var(--rail)">What the small games keep</h3>
+      <ul>
+        <li>Real-feeling trade-offs: lease or buy, spot or contract, fast or cheap.</li>
+        <li>Short, satisfying sessions: make a plan, press <b>Next week</b> or speed up the clock, watch the map move.</li>
+        <li>Growth you can see: new depots, bigger vehicles, more lanes on the map.</li>
+        <li>Stories from events: storms, fuel spikes, a big customer that wants more.</li>
+        <li>Goals and milestones instead of grades.</li>
+      </ul>
+    </div>
+    <div>
+      <h3 style="color:var(--truck)">What they leave to Modal Shift</h3>
+      <ul>
+        <li>No debrief cards, quizzes, Codex or exam mapping.</li>
+        <li>No formula sheets on the main screens; numbers just work.</li>
+        <li>No jargon without a plain word next to it ("boxes left at the port cost a daily fee", not "demurrage").</li>
+        <li>No multimodal chains. One mode per game keeps each one simple.</li>
+        <li>No classroom features, accounts or study analytics.</li>
+      </ul>
+    </div>
+  </div>
+  <div class="callout green"><b>The test for every feature:</b> would a tycoon fan who has never heard the word "logistics" enjoy it? If not, it belongs in Modal Shift.</div>
+  <div class="foot"><span>Freightworks · game family pitch</span><span>4</span></div>
+</section>
+
+<!-- 5 SHARED LOOP + INTERFACE -->
+<section class="slide">
+  <div class="kicker">Shared usability and interface</div>
+  <h2>Learn one game, you can play all five</h2>
+  <div style="display:grid;grid-template-columns:1.25fr 1fr;gap:26px;margin-top:10px">
+    <div>
+      <svg viewBox="0 0 640 380" width="100%">
+        <rect width="640" height="380" rx="14" fill="#1b2027"/>
+        <rect x="0" y="0" width="640" height="38" rx="14" fill="#232a33"/><rect x="0" y="24" width="640" height="14" fill="#232a33"/>
+        <rect x="12" y="7" width="24" height="24" rx="5" fill="#e0353f"/><text x="16" y="24" fill="#fff" font-family="Inter" font-weight="800" font-size="11">CO</text>
+        <text x="44" y="25" fill="#f2efe8" font-family="Inter" font-weight="800" font-size="14">COMPANY NAME</text>
+        <text x="190" y="25" fill="#aeb8c4" font-family="Inter" font-size="11">Clock or week · Cash $482,300</text>
+        <rect x="456" y="9" width="172" height="22" rx="6" fill="#ff7a1a"/><text x="466" y="24" fill="#1b2027" font-family="Inter" font-weight="700" font-size="10.5">Next week  /  ❚❚ 1× 10× 60×</text>
+        <rect x="12" y="50" width="400" height="270" rx="10" fill="#232a33"/>
+        <rect x="0" y="332" width="640" height="48" rx="0" fill="#232a33"/>
+        <g font-family="Inter" font-size="11" fill="#aeb8c4"><text x="22" y="361" fill="#ff7a1a" font-weight="700">Dashboard</text><text x="132" y="361">Routes</text><text x="232" y="361">Fleet</text><text x="322" y="361">Bases</text><text x="422" y="361">Money</text><text x="522" y="361">Company</text></g>
+        <path d="M70 270 C140 200 200 230 260 170 S360 110 390 120" stroke="#ffd23f" stroke-width="5" fill="none"/>
+        <path d="M70 270 C140 290 240 300 380 270" stroke="#ff7a1a" stroke-width="5" fill="none"/>
+        <path d="M70 270 L120 120" stroke="#ff5b5b" stroke-width="4" fill="none" stroke-dasharray="8 6"/>
+        <circle cx="70" cy="270" r="13" fill="#ffd23f"/><circle cx="260" cy="170" r="8" fill="#f2efe8"/><circle cx="390" cy="120" r="8" fill="#f2efe8"/><circle cx="380" cy="270" r="8" fill="#f2efe8"/><circle cx="120" cy="120" r="8" fill="#f2efe8"/>
+        <text x="24" y="72" fill="#aeb8c4" font-family="Inter" font-size="11">MAP · tap the home base or any route</text>
+        <rect x="424" y="50" width="204" height="100" rx="10" fill="#2d3641"/>
+        <text x="436" y="72" fill="#f2efe8" font-family="Inter" font-weight="700" font-size="12">News and ops wire</text>
+        <rect x="436" y="82" width="170" height="8" rx="4" fill="#4a5666"/><rect x="436" y="98" width="140" height="8" rx="4" fill="#4a5666"/><rect x="436" y="114" width="160" height="8" rx="4" fill="#4a5666"/>
+        <rect x="424" y="158" width="204" height="110" rx="10" fill="#2d3641"/>
+        <text x="436" y="180" fill="#f2efe8" font-family="Inter" font-weight="700" font-size="12">Route margins</text>
+        <rect x="436" y="192" width="120" height="10" rx="3" fill="#5fd39a"/><rect x="436" y="210" width="80" height="10" rx="3" fill="#5fd39a"/><rect x="436" y="228" width="40" height="10" rx="3" fill="#ff5b5b"/><rect x="436" y="246" width="100" height="10" rx="3" fill="#5fd39a"/>
+        <rect x="424" y="276" width="204" height="44" rx="10" fill="#2d3641"/>
+        <text x="436" y="303" fill="#f2efe8" font-family="Inter" font-weight="700" font-size="12">Cash</text>
+        <polyline points="480,312 506,306 532,309 558,298 584,294 612,286" stroke="#ffd23f" stroke-width="3" fill="none"/>
+      </svg>
+      <p class="tiny mute" style="margin-top:4px">Recommended shared layout: Jetstream's phone shell (company header, cash, time control, tab bar at the bottom) around the map, news wire and route margins that both prototypes already have. Only the map art, vehicles and lane colours change per game.</p>
+    </div>
+    <div>
+      <h3>The same core loop in every game</h3>
+      <table style="margin:6px 0 12px">
+        <tr><td><b>1 · Open</b></td><td>Open a route or take contract and spot freight on the map.</td></tr>
+        <tr><td><b>2 · Assign</b></td><td>Put vehicles on routes. Lane colour shows covered, short or empty.</td></tr>
+        <tr><td><b>3 · Grow</b></td><td>Lease or buy vehicles, hire crews, open a new base.</td></tr>
+        <tr><td><b>4 · Run</b></td><td>Press <b>Next week</b> or let the clock run. Events land on the wire.</td></tr>
+        <tr><td><b>5 · Read</b></td><td>Route margins and the cash line tell you what worked.</td></tr>
+      </table>
+      <h3>Shared rules</h3>
+      <ul class="small">
+        <li>Same panels, buttons and words in the same places.</li>
+        <li>Mode colour on every vehicle and lane: <b style="color:var(--air)">air purple</b>, <b style="color:var(--truck)">truck orange</b>, <b style="color:var(--rail)">rail green</b>, <b style="color:var(--ocean)">ocean blue</b>, <b style="color:var(--app)">apparel rose</b>, with line shapes for colour-blind players.</li>
+        <li>Map plus side panel on iPad and Mac; stacked panels on iPhone.</li>
+        <li>Time control in the same spot: weekly turns (Mile Marker) or a live clock with pause, 1×, 10×, 60× (Jetstream).</li>
+        <li>Auto-save, save codes to move between devices, no energy timers.</li>
+      </ul>
+    </div>
+  </div>
+  <div class="foot"><span>Freightworks · game family pitch</span><span>5</span></div>
+</section>
+
+<!-- 6 SHARED ENGINE -->
+<section class="slide">
+  <div class="kicker">Shared build</div>
+  <h2>One engine, five content packs</h2>
+  <p class="lede" style="margin-bottom:12px">The family is built like one game with five skins of rules. About 70 to 80% of the code is shared (a planning estimate). A new game is mostly new data, new art and one new mechanic.</p>
+  <div style="display:grid;grid-template-columns:1.1fr 1fr;gap:26px">
+    <svg viewBox="0 0 560 330" width="100%">
+      <g font-family="Inter" font-size="13">
+        <rect x="0" y="0" width="560" height="62" rx="10" fill="#14213D"/><text x="18" y="26" fill="#fff" font-weight="700" font-size="15">Per-game layer (swapped)</text><text x="18" y="48" fill="#cfd6e4">Map and nodes · vehicle catalog · signature mechanic · event deck · art and sound</text>
+        <rect x="0" y="72" width="104" height="44" rx="8" fill="#7A4FC2"/><text x="10" y="99" fill="#fff" font-weight="700">Jetstream</text>
+        <rect x="114" y="72" width="104" height="44" rx="8" fill="#D9731A"/><text x="124" y="99" fill="#fff" font-weight="700">Mile Marker</text>
+        <rect x="228" y="72" width="104" height="44" rx="8" fill="#1F5FA8"/><text x="238" y="99" fill="#fff" font-weight="700">Deep Draft</text>
+        <rect x="342" y="72" width="104" height="44" rx="8" fill="#2E7D5B"/><text x="352" y="99" fill="#fff" font-weight="700">Railhead</text>
+        <rect x="456" y="72" width="104" height="44" rx="8" fill="#B23A6E"/><text x="466" y="99" fill="#fff" font-weight="700">Warp &amp; Weft</text>
+        <rect x="0" y="128" width="560" height="56" rx="10" fill="#F4F6FA" stroke="#D9DEE8"/><text x="18" y="152" fill="#14213D" font-weight="700" font-size="15">UI kit (shared)</text><text x="18" y="173" fill="#3B4663">Map view · side panels · Dispatch wire · margins · fleet and lease screens · tokens</text>
+        <rect x="0" y="194" width="560" height="56" rx="10" fill="#F4F6FA" stroke="#D9DEE8"/><text x="18" y="218" fill="#14213D" font-weight="700" font-size="15">Simulation core (shared)</text><text x="18" y="239" fill="#3B4663">Clock or weekly tick · demand · fleet · crews · leases · cash · market cycle</text>
+        <rect x="0" y="260" width="560" height="56" rx="10" fill="#F4F6FA" stroke="#D9DEE8"/><text x="18" y="284" fill="#14213D" font-weight="700" font-size="15">Platform shell (shared)</text><text x="18" y="305" fill="#3B4663">Saves and iCloud · StoreKit purchases · settings · accessibility · analytics</text>
+      </g>
+    </svg>
+    <div>
+      <h3>How it is built</h3>
+      <ul class="small">
+        <li><b>Data-driven content.</b> Routes, customers, vehicles and events live in JSON tables, so a designer can tune a game without touching code.</li>
+        <li><b>Deterministic sim.</b> Same seed, same week. That gives replays, fair daily challenges and automated balance runs with bots.</li>
+        <li><b>Prototype in the browser, ship native.</b> Five working browser prototypes show the HTML prototype path works. The production shell wraps the shared core for iPhone, iPad and Mac.</li>
+        <li><b>Modal Shift inherits it all.</b> The flagship adds the multimodal network and learning layer on top of the same core, rather than starting fresh.</li>
+      </ul>
+      <div class="callout" style="margin-top:8px"><b>Cost effect:</b> the first game pays for the engine. Games 2 to 5 should each take a fraction of game 1's effort, and Modal Shift starts with four modes already working.</div>
+    </div>
+  </div>
+  <div class="foot"><span>Shared-code share is a planning estimate to confirm when the games move onto the shared engine.</span><span>6</span></div>
+</section>
+
+<!-- 8 JETSTREAM -->
+<section class="slide">
+  <div class="gamehead"><div class="badge" style="background:var(--air)"><svg width="38" height="38" viewBox="0 0 24 24" fill="#fff"><path d="M21 15.5v-2l-8-5V3.5a1.5 1.5 0 0 0-3 0V8.5l-8 5v2l8-2.5V18l-2 1.5V21l3.5-1 3.5 1v-1.5L13 18v-5z"/></svg></div>
+    <div><div class="kicker" style="color:var(--air);margin:0">Game 1 · Air · most complete build</div><h2 style="margin:0">Jetstream Airline Tycoon</h2></div></div>
+  <p class="lede" style="margin-top:8px">Found an airline at one real US airport. Open routes, lease or buy real aircraft, set fares and onboard service against rival airlines, keep the fleet maintained, and build hubs where passengers connect. Then take on the <b>Take over USA</b> campaign and claim all 34 US airports.</p>
+  <div class="grid3">
+    <div class="card"><h4>What's already built</h4><ul class="small">
+      <li>Live network map with aircraft on great-circle routes; pause, 1×, 10×, 60×</li>
+      <li>Real aircraft from Dash 8-400 to 777-300ER: lease (2-month deposit, arrives tomorrow) or buy (arrives in 2 days)</li>
+      <li>Fares, service and reputation set your share against rivals</li>
+      <li>Hourly wear and overnight A-checks</li>
+      <li>Money tab: loans, 30-day cash forecast, true profit by route, cost per seat-mile</li>
+      <li>Scenario campaign, world news, save codes and cloud saves</li></ul></div>
+    <div class="card"><h4>Why it launches first</h4><p>It's the furthest along: a full campaign, a deep money screen and a phone-first interface with a tab bar at the bottom. That interface becomes the <b>family phone shell</b>.</p><p>Its "Take over USA" scenario, where news stories block each deal, is the model for campaigns in the other three games.</p></div>
+    <div class="card"><h4>To fit the freight family</h4><ul class="small">
+      <li>Add cargo: belly freight on passenger flights first, then dedicated freighters, as a free update</li>
+      <li>Cargo brings the space-vs-weight puzzle that Modal Shift's air region needs</li>
+      <li>Move onto the shared engine and UI kit</li>
+      <li>Legal check on real aircraft names and airports</li></ul></div>
+  </div>
+  <div class="callout" style="border-color:var(--air);background:#F2EDFA"><b>Note:</b> Jetstream is a passenger airline game today, with no cargo yet. This pitch keeps passengers as its core, because that's what makes it fun, and adds cargo so it belongs in a freight family.</div>
+  <div class="foot"><span>Source: Jetstream Airline Tycoon, github.com/tenstp10-maker/jetstream-</span><span>7</span></div>
+</section>
+
+<!-- 7 MILE MARKER -->
+<section class="slide">
+  <div class="gamehead"><div class="badge" style="background:var(--truck)"><svg width="38" height="38" viewBox="0 0 24 24" fill="#fff"><path d="M2 6h11v9H2zM13 9h4l3 3v3h-7z"/><circle cx="6" cy="17" r="2"/><circle cx="16" cy="17" r="2"/></svg></div>
+    <div><div class="kicker" style="color:var(--truck);margin:0">Game 2 · Trucking · playable prototype</div><h2 style="margin:0">Mile Marker Freight</h2></div></div>
+  <p class="lede" style="margin-top:8px">Start with one depot and a cargo van. Win store contracts, lease bigger trucks, hire and keep drivers, and spread lanes across the map until you run terminals in three cities.</p>
+  <div class="grid3">
+    <div class="card"><h4>What's already built</h4><ul class="small"><li>Map of towns, stores and routes with colour-coded lane service</li><li>Vans, box trucks and tractor-trailers on leases</li><li>Driver labour market, wages and benefits packages</li><li>Contract and spot freight, chargebacks, storms, breakdowns</li><li>Extra terminals (Harbor City, Ridgeback), fleet upgrades</li><li>Dispatch wire, route margins and cash chart</li></ul></div>
+    <div class="card"><h4>Its role in the family</h4><p>Trucking is the most familiar mode, so it's an easy sell to casual tycoon players. It's the prototype that proves the weekly turn and the lease-and-staff loop.</p><p>It is the <b>reference for weekly-turn games</b> (rail and ocean) and for the map, wire and route margins panels.</p></div>
+    <div class="card"><h4>To reach launch</h4><ul class="small"><li>Move onto the shared engine</li><li>Adopt the family phone shell from Jetstream</li><li>Goals, milestones and a 3 to 5 hour campaign</li><li>Art pass: vehicles, towns, sounds</li><li>Sandbox mode after the campaign</li></ul></div>
+  </div>
+  <div class="foot"><span>Source: /freight-tycoon/index.html in the project files.</span><span>8</span></div>
+</section>
+
+<!-- 10 OCEAN -->
+<section class="slide">
+  <div class="gamehead"><div class="badge" style="background:var(--ocean)"><svg width="38" height="38" viewBox="0 0 24 24" fill="#fff"><path d="M3 14h18l-3 5H6z"/><rect x="6" y="9" width="4" height="4"/><rect x="11" y="9" width="4" height="4"/><rect x="11" y="5" width="4" height="3.5"/><path d="M2 21c2 0 2-1 4-1s2 1 4 1 2-1 4-1 2 1 4 1 2-1 4-1" stroke="#fff" stroke-width="1.2" fill="none"/></svg></div>
+    <div><div class="kicker" style="color:var(--ocean);margin:0">Game 3 · Ocean shipping · playable prototype</div><h2 style="margin:0">Deep Draft Freight</h2></div></div>
+  <p class="lede" style="margin-top:8px">Found a shipping line at Calloway Harbor with one chartered feeder ship. Carry containers on short coastal runs and grain, ore, coal and timber on bulk lanes, then open new terminals and grow into big container ships and very large bulk carriers across 13 trade lanes.</p>
+  <div class="grid3">
+    <div class="card"><h4>Signature mechanic: fleet speed</h4><p>Bunker fuel is the biggest bill on the water. Slow down to save fuel and you may lose cargo or deadlines; run fast and you win freight but burn cash. Getting speed right for each lane and each fuel price is the core puzzle.</p></div>
+    <div class="card"><h4>What's already built</h4><ul class="small">
+      <li>Feeder boxships, container ships, Handysize and Capesize bulkers</li>
+      <li>Charter hire or buy, crews and captains</li>
+      <li>Spot cargo and contracts with shippers</li>
+      <li>Port congestion, storms, canal routes and cargo claims when boxes get rolled</li>
+      <li>Extra terminals at Saltreach and Kestrel Sound</li>
+      <li>Harbor wire, lane margins and cash chart in the Mile Marker layout</li></ul></div>
+    <div class="card"><h4>To reach launch</h4><ul class="small">
+      <li>Move onto the shared engine</li>
+      <li>Adopt the family phone shell from Jetstream</li>
+      <li>Goals, milestones and a campaign</li>
+      <li>Art pass: ships, ports, sea and sound</li>
+      <li>Holiday peak event for the Q4 launch</li></ul></div>
+  </div>
+  <div class="callout"><b>Status:</b> playable as a browser prototype built on Mile Marker's weekly turn and screens, which shows the shared build already works across two modes.</div>
+  <div class="foot"><span>Source: /shipping-tycoon/index.html in the project files.</span><span>9</span></div>
+</section>
+
+<!-- 9 RAIL -->
+<section class="slide">
+  <div class="gamehead"><div class="badge" style="background:var(--rail)"><svg width="38" height="38" viewBox="0 0 24 24" fill="#fff"><rect x="5" y="3" width="14" height="13" rx="3"/><rect x="7.5" y="5.5" width="9" height="4" rx="1" fill="#2E7D5B"/><circle cx="8.5" cy="13" r="1.3" fill="#2E7D5B"/><circle cx="15.5" cy="13" r="1.3" fill="#2E7D5B"/><path d="M7 21l2-4h6l2 4h-2l-1-2h-4l-1 2z"/></svg></div>
+    <div><div class="kicker" style="color:var(--rail);margin:0">Game 4 · Rail freight · playable prototype</div><h2 style="margin:0">Railhead Freight</h2></div></div>
+  <p class="lede" style="margin-top:8px">Run a freight railroad from Cedar Junction yard. Win grain, coal, timber, ore and port freight from shippers along your lines, lease locomotives and the right cars, keep the track in shape, and grow to new yards across 26-week seasons.</p>
+  <div class="grid3">
+    <div class="card"><h4>Signature mechanic: track and grade</h4><p>Every line has grades and track limits that decide which locomotive can pull how much. Track wears with traffic; let it go and slow orders crawl your trains, so you send track gangs before it hurts. A railroad you have to maintain, not just run.</p></div>
+    <div class="card"><h4>What's already built</h4><ul class="small">
+      <li>Leased yard switchers, road diesels and heavy haulers</li>
+      <li>Car types per shipper: boxcars, covered and open hoppers, tank cars, flatcars, autoracks, well cars</li>
+      <li>Manifest trains or unit trains for big single-commodity shippers</li>
+      <li>Track wear, slow orders and track gangs</li>
+      <li>Charter moves, weather and inspection events</li>
+      <li>Extra yards at Ironwood and the Saltmarsh port terminal</li></ul></div>
+    <div class="card"><h4>To reach launch</h4><ul class="small">
+      <li>Move onto the shared engine</li>
+      <li>Adopt the family phone shell from Jetstream</li>
+      <li>Goals and milestones across seasons</li>
+      <li>Art pass: locomotives, cars, yards, horns</li>
+      <li>Autumn harvest event each season</li></ul></div>
+  </div>
+  <div class="callout green"><b>Status:</b> playable as a browser prototype on Mile Marker's weekly turn and screens. With Deep Draft, it makes three games on one shared layout.</div>
+  <div class="foot"><span>Source: /rail-tycoon/index.html in the project files.</span><span>10</span></div>
+</section>
+
+<!-- 10b WARP WEFT -->
+<section class="slide">
+  <div class="gamehead"><div class="badge" style="background:var(--app)"><svg width="38" height="38" viewBox="0 0 24 24" fill="#fff"><path d="M8 3l-5 3 2 5 2-1v11h10V10l2 1 2-5-5-3c-.5 1.5-2 2.5-4 2.5S8.5 4.5 8 3z"/></svg></div>
+    <div><div class="kicker" style="color:var(--app);margin:0">Game 5 · Apparel · playable prototype</div><h2 style="margin:0">Warp &amp; Weft Apparel</h2></div></div>
+  <p class="lede" style="margin-top:8px">Run one apparel company. Design a range of team jerseys, winter coats and everyday clothes, choose where each batch is sewn, and sell it across the Northeast, Midwest, South, West Coast and an online store, season after season.</p>
+  <div class="grid3">
+    <div class="card"><h4>Signature mechanic: where and when to make it</h4><p>Your own sewing plant is quick but small. Nearshore costs more and arrives fast; overseas is cheapest but slow. Coats ordered too late miss winter; jerseys ordered too early sit in the warehouse. Timing the seasons is the core puzzle.</p></div>
+    <div class="card"><h4>What's already built</h4><ul class="small">
+      <li>Three product lines and five markets, each with its own demand and seasons</li>
+      <li>Own plant, nearshore and overseas sourcing with different lead times</li>
+      <li>Pricing, marketing, markdowns and rival brands</li>
+      <li>Bulk orders and deals with buyers</li>
+      <li>Profit grade at 3, 6 and 12 months</li>
+      <li>Tabs: Dashboard, Products, Production, Markets, Deals; trade wire and line margins</li></ul></div>
+    <div class="card"><h4>Its role in the family</h4><p>It is the family's <b>shipper game</b>: the other four move freight; this one creates it. It is also the model for a market-detailed, single-company game.</p><p>In Modal Shift, its markets, seasons and sourcing become the customer side: the demand every freight decision serves.</p></div>
+  </div>
+  <div class="callout" style="border-color:var(--app);background:#FBEFF4"><b>Status:</b> playable as a browser prototype with the same interface as the other games, grown from the project's earlier textile tycoon prototype.</div>
+  <div class="foot"><span>Source: /textile-tycoon/apparel/index.html in the project files.</span><span>11</span></div>
+</section>
+
+<!-- 11 FEED THE FLAGSHIP -->
+<section class="slide">
+  <div class="kicker">How the small games feed the flagship</div>
+  <h2>Modal Shift is built on five finished games</h2>
+  <p class="lede" style="margin-bottom:8px;font-size:13.5pt">Modal Shift (concept: December 2026) puts students in charge of a logistics company that chains all four modes, leases its fleet, and learns the real ideas behind each week through a light learning layer. Every one of its modes, and its customers, comes from a family game.</p>
+  <table style="font-size:9.8pt">
+    <tr><th style="width:17%">Family game</th><th style="width:30%">What Modal Shift reuses</th><th style="width:24%">Becomes in Modal Shift</th><th>What the flagship adds on top</th></tr>
+    <tr><td><span class="tag t-truck">TRUCK</span> Mile Marker</td><td>Depots, routes, driver market, lease screen, weekly turn, margins</td><td>Region 1 (start), drayage that links every chain</td><td>Hours-of-service clock, deadhead, TL vs LTL; debrief cards</td></tr>
+    <tr><td><span class="tag t-rail">RAIL</span> Railhead</td><td>Locomotives and grades, car types, manifest vs unit trains, track upkeep</td><td>Rail mode, unlocked week 8</td><td>Ramp transfers to truck, dwell meter, landed cost comparisons</td></tr>
+    <tr><td><span class="tag t-ocean">OCEAN</span> Deep Draft</td><td>Trade lanes, ports, charters, fleet speed and fuel, container and bulk ships</td><td>Region 2 (coastal)</td><td>Incoterms, demurrage vs detention, customs holds</td></tr>
+    <tr><td><span class="tag t-air">AIR</span> Jetstream</td><td>Phone shell, live clock, aircraft market, hubs, rivals, maintenance; cargo layer once added</td><td>Region 3 (air hub)</td><td>Chargeable weight formula, value density and inventory carrying cost</td></tr>
+    <tr><td><span class="tag t-app">APPAREL</span> Warp &amp; Weft</td><td>Markets, seasonal demand, own vs nearshore vs overseas sourcing, bulk orders, profit grades</td><td>The shipper side: customers like Kestrel Devices and their demand</td><td>Landed cost, safety stock, forecasting and the bullwhip effect</td></tr>
+    <tr><td><span class="tag t-ink">ALL</span> Shared core</td><td>Engine, UI kit, saves, store, analytics, balance bots</td><td>The whole interface</td><td>Multimodal Lane Planner, Lease Desk, Codex, Exam Sprint, Classroom</td></tr>
+  </table>
+  <div class="grid3" style="margin-top:8px">
+    <div class="card" style="padding:9px 14px"><h4>Reference interface</h4><p class="small">Students meet a screen layout already tested by thousands of players.</p></div>
+    <div class="card" style="padding:9px 14px"><h4>Real play data</h4><p class="small">Where players stall, quit or go bankrupt in each mode tunes the flagship's difficulty.</p></div>
+    <div class="card" style="padding:9px 14px"><h4>A warm audience</h4><p class="small">Family players get a launch offer for Modal Shift; the best of them become its first reviewers.</p></div>
+  </div>
+  <div class="foot"><span>Modal Shift region plan and features from the project's Modal Shift Game Design Concept, v1.0.</span><span>12</span></div>
+</section>
+
+<!-- 12 AUDIENCE -->
+<section class="slide">
+  <div class="kicker">Target audience</div>
+  <h2>Two audiences, one ladder between them</h2>
+  <div class="grid2" style="margin-top:12px">
+    <div class="card" style="border-top:6px solid var(--truck)">
+      <h3>Small games: casual tycoon players</h3>
+      <p>People who already play mobile transport and city-builder tycoons and like watching a company grow. They want a session on the couch or the train, not a lesson.</p>
+      <ul class="small">
+        <li><b>Sam, 38, the systems player.</b> Plays deep tycoon games on PC; hates pay-to-win mobile games. Will pay up front for an honest sim.</li>
+        <li><b>Riley, 26, the commuter.</b> Plays a few turns of a tycoon game on the bus. Wants quick wins, no timers, no ads.</li>
+        <li><b>Freight people.</b> Truckers, dispatchers, rail fans and ship spotters who want a game about their world.</li>
+      </ul>
+      <p class="small mute">Competes with: airline tycoons, Logistics Empire Truck Manager, Train Station 3, Railroad Empire, Rail Nation, Transport Tycoon Empire: City.</p>
+    </div>
+    <div class="card" style="border-top:6px solid var(--ocean)">
+      <h3>Flagship: supply chain students</h3>
+      <p>Students and certification candidates who need to understand freight decisions and are already paying for study apps.</p>
+      <ul class="small">
+        <li><b>Maya, 21, the SCM student.</b> Midterm on mode selection; wants to "get it", not memorise.</li>
+        <li><b>Dev, 29, the cert candidate.</b> Studying for a logistics certification on the commute; tired of flashcards.</li>
+        <li><b>Instructors and corporate trainers</b> who need a classroom tool.</li>
+      </ul>
+      <div style="display:flex;gap:22px;margin-top:6px">
+        <div><div class="stat" style="font-size:24pt">18%</div><div class="statlbl">US logistician job growth, 2025 to 2035</div></div>
+        <div><div class="stat" style="font-size:24pt">26,600</div><div class="statlbl">openings a year</div></div>
+        <div><div class="stat" style="font-size:24pt">$21/mo</div><div class="statlbl">Pocket Prep, a study app</div></div>
+      </div>
+    </div>
+  </div>
+  <div class="callout gold" style="margin-top:12px"><b>The ladder:</b> a student who enjoyed Mile Marker is the easiest Modal Shift sale there is, and an instructor can assign a family game as a free warm-up before class.</div>
+  <div class="foot"><span>Personas Sam, Maya and Dev and the figures come from the Modal Shift concept (BLS; App Store). Riley is new here.</span><span>13</span></div>
+</section>
+
+<!-- 13 RELEASE SEQUENCE -->
+<section class="slide">
+  <div class="kicker">Release sequence</div>
+  <h2>A game every quarter, then the flagship</h2>
+  <svg viewBox="0 0 1200 300" width="100%" style="margin-top:10px">
+    <g font-family="Inter" font-size="13">
+      <line x1="40" y1="40" x2="1180" y2="40" stroke="#D9DEE8" stroke-width="2"/>
+      <g fill="#6B7489" font-weight="700">
+        <text x="40" y="28">Q1 2027</text><text x="180" y="28">Q2 2027</text><text x="320" y="28">Q3 2027</text><text x="460" y="28">Q4 2027</text><text x="600" y="28">Q1 2028</text><text x="740" y="28">Q2 2028</text><text x="880" y="28">2H 2028</text><text x="1020" y="28">2029</text>
+      </g>
+      <rect x="40" y="60" width="140" height="34" rx="7" fill="#14213D"/><text x="52" y="82" fill="#fff" font-weight="600">Engine + UI kit</text>
+      <rect x="40" y="104" width="250" height="34" rx="7" fill="#7A4FC2"/><text x="52" y="126" fill="#fff" font-weight="700">Jetstream · soft then full launch</text>
+      <rect x="180" y="148" width="250" height="34" rx="7" fill="#D9731A"/><text x="192" y="170" fill="#fff" font-weight="700">Mile Marker · launch Q3</text>
+      <rect x="320" y="192" width="250" height="34" rx="7" fill="#1F5FA8"/><text x="332" y="214" fill="#fff" font-weight="700">Deep Draft · launch Q4 peak</text>
+      <rect x="460" y="236" width="250" height="34" rx="7" fill="#2E7D5B"/><text x="472" y="258" fill="#fff" font-weight="700">Railhead · launch Q1</text>
+      <rect x="460" y="104" width="190" height="34" rx="7" fill="#B8892B"/><text x="472" y="126" fill="#fff" font-weight="700">Family Bundle opens</text>
+      <rect x="600" y="60" width="580" height="34" rx="7" fill="#ffd23f"/><text x="612" y="82" fill="#14213D" font-weight="700">Modal Shift: pre-production → production → soft launch → launch Aug 2029</text>
+      <line x1="460" y1="40" x2="460" y2="290" stroke="#14213D" stroke-dasharray="4 4"/>
+      <text x="466" y="292" fill="#14213D" font-size="11">Green light Modal Shift once 2 games are live</text>
+      <rect x="740" y="236" width="230" height="34" rx="7" fill="#B23A6E"/><text x="752" y="258" fill="#fff" font-weight="700">Warp &amp; Weft · launch Q2</text>
+    </g>
+  </svg>
+  <div class="grid3" style="margin-top:8px">
+    <div class="card"><h4>Why this order</h4><p class="small">Jetstream first: it is the most complete and sets the phone shell. Mile Marker next, already playable. Deep Draft goes next to catch the holiday peak, then Railhead, then Warp &amp; Weft.</p></div>
+    <div class="card"><h4>Seasonal hooks</h4><p class="small">Ocean launches into the Q4 holiday shipping peak. Jetstream's cargo update lands before the same peak. Warp &amp; Weft launches ahead of back-to-school and fall ordering. Modal Shift aims at the US fall semester, as its concept recommends.</p></div>
+    <div class="card"><h4>Gates</h4><p class="small">Each game ships only when a non-logistics player test is fun, a turn takes under 5 minutes, and crash-free sessions pass 99.5%.</p></div>
+  </div>
+  <div class="foot"><span>Indicative schedule for a small team; dates move with team size and test results.</span><span>14</span></div>
+</section>
+
+<!-- 14 CROSS PROMOTION -->
+<section class="slide">
+  <div class="kicker">Cross-promotion</div>
+  <h2>Every game sells the next one</h2>
+  <p class="lede">The family shares a look, a store page style and a developer name, so each launch lands on players who already trust the brand.</p>
+  <div class="grid3">
+    <div class="card"><h4>Inside the games</h4><ul class="small"><li>Sibling cameos: a Mile Marker truck picks up at your rail yard; a Jetstream freighter lands at your port's airport; Warp &amp; Weft's overseas orders arrive on Deep Draft ships</li><li>"More from Freightworks" shelf in the menu, never during play</li><li>Family badges for finishing each campaign</li></ul></div>
+    <div class="card"><h4>On the App Store</h4><ul class="small"><li>One developer page with all five games</li><li>Family Bundle with "Complete My Bundle", so owners pay only for what they're missing</li><li>Matching icons, screenshots and keywords</li><li>Launch-week discount on older games when a new one ships</li></ul></div>
+    <div class="card"><h4>Into Modal Shift</h4><ul class="small"><li>"Veteran" launch offer for family owners via App Store offer codes</li><li>Starting livery for each family game owned (cosmetic only)</li><li>Family Discord and mailing list become the Modal Shift beta pool</li><li>Instructors get the small games as free warm-ups</li></ul></div>
+  </div>
+  <div class="callout"><b>Shared community.</b> One Discord, one dev diary, one short-video series ("Can a real dispatcher beat my game?") across all six games. Every clip ends with the family logo.</div>
+  <div class="foot"><span>Freightworks · game family pitch</span><span>15</span></div>
+</section>
+
+<!-- 15 MONETIZATION -->
+<section class="slide">
+  <div class="kicker">App Store monetization</div>
+  <h2>Small games sell once. The flagship sells study time.</h2>
+  <div style="display:grid;grid-template-columns:1.25fr 1fr;gap:24px;margin-top:8px">
+    <div>
+      <table>
+        <tr><th>Product</th><th>Price (USD)</th><th>Notes</th></tr>
+        <tr><td>Each small game</td><td>$4.99 paid</td><td>Full campaign and sandbox. No ads, no timers, no gold.</td></tr>
+        <tr><td>Freightworks Family Bundle</td><td>$17.99</td><td>All five games (save 28%); Complete My Bundle credits games already bought</td></tr>
+        <tr><td>Cosmetic liveries</td><td>$0.99 to $1.99</td><td>Paint schemes and company logos only</td></tr>
+        <tr><td>Expansion maps</td><td>$2.99</td><td>New regions after launch, per game</td></tr>
+        <tr><td colspan="3" style="background:#FBF6EA"><b>Modal Shift (from its concept):</b> free first region · Full Network $9.99 · Study Pass $7.99/mo or $39.99/yr · classroom licence about $8 per seat per term</td></tr>
+      </table>
+      <p class="tiny mute" style="margin-top:6px">Why paid up front: Apple's app bundles hold paid apps, or free apps that share a subscription, not free apps with one-time unlocks. Paid pricing lets the five games sit in one bundle and fits players who avoid pay-to-win games. Test a free demo build if installs lag.</p>
+    </div>
+    <div>
+      <h3>Illustrative year-one revenue, small games</h3>
+      <table style="margin-top:4px">
+        <tr><th>Driver</th><th>Conservative</th><th>Target</th></tr>
+        <tr><td>Sales per game</td><td>5,000</td><td>20,000</td></tr>
+        <tr><td>Five games × $4.99</td><td>$124,750</td><td>$499,000</td></tr>
+        <tr><td>Liveries and maps (≈10%)</td><td>$12,500</td><td>$49,900</td></tr>
+        <tr><td><b>Gross</b></td><td><b>≈ $137,000</b></td><td><b>≈ $549,000</b></td></tr>
+        <tr><td>After Apple's 15%</td><td>≈ $116,500</td><td>≈ $467,000</td></tr>
+      </table>
+      <p class="tiny mute">Assumptions, not a forecast. Bundle sales are counted inside per-game sales. Apple's Small Business Program charges 15% while proceeds stay under $1M a year. Modal Shift's own model is in its concept ($65k to $288k gross in year one).</p>
+    </div>
+  </div>
+  <div class="foot"><span>Sources: Apple, "Offering app bundles" and "App Store Small Business Program"; Modal Shift concept §10.</span><span>16</span></div>
+</section>
+
+<!-- 16 RISKS / NEXT -->
+<section class="slide">
+  <div class="kicker">Risks and next steps</div>
+  <h2>What could go wrong, and what to do this month</h2>
+  <div class="grid2" style="margin-top:10px">
+    <div>
+      <table>
+        <tr><th>Risk</th><th>Answer</th></tr>
+        <tr><td>Five games feel like one game reskinned</td><td>Each gets a signature mechanic that changes how you plan, not just new art</td></tr>
+        <tr><td>Paid games get few installs</td><td>Strong store pages, video creators, launch discounts; test a free demo build</td></tr>
+        <tr><td>Shared engine slows the first game</td><td>Extract the engine from Jetstream and Mile Marker as they ship, not before</td></tr>
+        <tr><td>Teaching creeps into the small games</td><td>The tycoon-fan test on every feature; learning layer exists only in Modal Shift</td></tr>
+        <tr><td>Names clash with existing apps or marks</td><td>Trademark and App Store search before any store page goes live</td></tr>
+        <tr><td>Real aircraft and airport names in Jetstream</td><td>Legal review before launch; switch to generic names if needed</td></tr>
+      </table>
+    </div>
+    <div>
+      <h3>Next steps</h3>
+      <ol class="small" style="padding-left:20px">
+        <li><b>Confirm the family name</b> "Freightworks" with a trademark search.</li>
+        <li><b>Decide Jetstream's cargo update</b>: belly freight first, then freighters.</li>
+        <li><b>Line up the five prototypes side by side</b> and write the shared UI kit from what they have in common.</li>
+        <li><b>Run a fun test</b> on each with 5 tycoon players who don't work in logistics.</li>
+        <li><b>Pick the build path</b> for native iPhone and iPad: a small studio or a contract developer.</li>
+        <li><b>Open a waitlist page</b> for the family to start the mailing list Modal Shift will launch to.</li>
+      </ol>
+    </div>
+  </div>
+  <div class="callout gold" style="margin-top:14px"><b>The one-line pitch:</b> five tycoon games that players buy for fun, built on one engine, so the flagship can teach the whole supply chain to people who already know how to play it.</div>
+  <div class="foot"><span>Freightworks · game family pitch</span><span>17</span></div>
+</section>
+
+<!-- 17 SOURCES -->
+<section class="slide">
+  <div class="kicker">Appendix</div>
+  <h2>Sources and assumptions</h2>
+  <table style="margin-top:10px;font-size:10pt">
+    <tr><th style="width:42%">Fact used</th><th>Source</th></tr>
+    <tr><td>Logistician job growth 18% (2025 to 2035), about 26,600 openings a year</td><td>US Bureau of Labor Statistics, Occupational Outlook Handbook: Logisticians (via Modal Shift concept, checked 12 Dec 2026)</td></tr>
+    <tr><td>Pocket Prep Professional at $20.99 a month</td><td>Apple App Store listing (via Modal Shift concept)</td></tr>
+    <tr><td>Comparable tycoon titles and their models</td><td>Apple App Store listings and search, December 2026 (via Modal Shift concept)</td></tr>
+    <tr><td>App bundles: paid apps, or free apps sharing a subscription; up to 10 apps; Complete My Bundle for paid bundles</td><td>Apple Developer, "Offering app bundles", developer.apple.com/app-store/app-bundles</td></tr>
+    <tr><td>15% commission for developers under $1M in yearly proceeds</td><td>Apple Developer, "App Store Small Business Program", developer.apple.com/app-store/small-business-program</td></tr>
+    <tr><td>Modal Shift features, regions, pricing and revenue scenario</td><td>Modal Shift Game Design Concept v1.0, project files</td></tr>
+    <tr><td>Mile Marker Freight features and screen layout</td><td>Mile Marker Freight Tycoon prototype, project files</td></tr>
+    <tr><td>Warp &amp; Weft Apparel features</td><td>Warp &amp; Weft Apparel prototype, project files</td></tr>
+    <tr><td>Railhead Freight features</td><td>Railhead Freight Tycoon prototype, project files</td></tr>
+    <tr><td>Deep Draft Freight features</td><td>Deep Draft Freight Tycoon prototype, project files</td></tr>
+    <tr><td>Jetstream features, scenario and interface</td><td>Jetstream Airline Tycoon, github.com/tenstp10-maker/jetstream- (read 13 Dec 2026)</td></tr>
+  </table>
+  <p class="small mute" style="margin-top:12px">Not sourced, design assumptions: the family name, the Jetstream cargo update, prices for the small games, the shared-code estimate, the release dates and the revenue scenario. Companies in the games are invented. Jetstream uses real airports and aircraft types; the other games use invented places.</p>
+  <div class="foot"><span>Freightworks · game family pitch</span><span>18</span></div>
+</section>
+</body></html>

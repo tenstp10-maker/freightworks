@@ -1,0 +1,588 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Warp &amp; Weft Apparel</title>
+<meta name="claude:search" content="A week-by-week apparel company tycoon game. Run a clothing brand that makes team jerseys, winter coats and everyday clothes: plan your own sewing plant, order from nearshore and overseas factories, set prices and marketing market by market, take bulk retail orders and ride the seasons. Graded on profit at 3, 6 and 12 months. Drawn as an indigo supply map with factories, a warehouse and five markets.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday tycoon swagger: an apparel brand you run one week at a time
+   IDEA a denim mill's planning board: indigo twill ground, stitched patch-label cards, selvedge red for action and trouble
+   PICTURE factories feeding a warehouse that ships to five markets, with orders sailing in along stitched lanes
+   COLOUR indigo ground, cotton ink, selvedge red accent; sky for jerseys, lilac for coats, mint for everyday clothes
+   TYPE Barlow Condensed for labels and figures, Barlow for text
+   LAYOUT same family layout as Mile Marker Freight: stats strip, section tabs, map left with desk right, wire and margins beneath */
+:root{color-scheme:dark;--bg:#16264b;--bg2:#1d3160;--card:#22396e;--line:#3b5592;--ink:#f3efe6;--mute:#b5c0da;--red:#ef4b4f;--bad:#ff6b6b;--ok:#6fe0b6;--off:#ff9f7a;--jer:#7cc4ff;--coat:#c9a2ff;--wear:#6fe0b6}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.5 Barlow,system-ui,sans-serif;overflow-x:clip}
+button,select,input{font:inherit;color:inherit}
+h1,h2,h3{font-family:"Barlow Condensed",Barlow,sans-serif;line-height:1.05;letter-spacing:-.01em;margin:0}
+.top{display:flex;flex-wrap:wrap;align-items:center;gap:12px 20px;padding:14px max(2.5vw,16px);background:var(--bg2);border-bottom:2px dashed var(--line)}
+.brand{display:flex;align-items:center;gap:10px;margin-right:auto}
+.brand h1{font-size:32px}
+.brand small{display:block;color:var(--mute);font-size:14px}
+.stats{display:flex;flex-wrap:wrap;gap:8px 22px}
+.stat b{display:block;font:700 24px/1.1 "Barlow Condensed",sans-serif;white-space:nowrap;font-variant-numeric:tabular-nums}
+.stat span{font-size:13px;color:var(--mute)}
+.adv{display:flex;gap:8px}
+.btn{min-height:44px;padding:8px 16px;border-radius:10px;border:1.5px solid var(--line);background:var(--card);cursor:pointer;font-weight:600}
+.btn:hover{border-color:var(--ink)}
+.btn:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--jer);outline-offset:2px}
+.btn.go{background:var(--red);border-color:var(--red);color:#fff}
+.btn.sm{min-height:36px;padding:4px 12px;font-size:14px}
+.btn.warn{border-color:var(--bad);color:var(--bad)}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.nav{display:flex;flex-wrap:wrap;align-items:center;gap:4px;padding:0 max(2.5vw,16px);background:var(--bg2);border-bottom:1.5px solid var(--line);position:sticky;top:0;z-index:4}
+.nav button.t{background:none;border:0;padding:12px 14px;min-height:48px;cursor:pointer;color:var(--mute);font:700 19px "Barlow Condensed",sans-serif;letter-spacing:.02em;border-bottom:3px solid transparent;display:flex;align-items:center;gap:6px}
+.nav button.t[aria-selected=true]{color:var(--ink);border-bottom-color:var(--red)}
+.nav button.t .chip{font-family:Barlow,sans-serif}
+.nav .sp{margin-left:auto}
+.page[hidden]{display:none}
+.main{display:grid;grid-template-columns:minmax(0,1.45fr) minmax(0,1fr);gap:18px;padding:18px max(2.5vw,16px)}
+.fig{position:relative;height:500px;border-radius:16px;background:var(--bg2);border:1.5px solid var(--line);overflow:hidden}
+.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+.legend{font-size:13px;color:var(--mute);margin:8px 2px 0}
+.desk{background:var(--bg2);border:1.5px solid var(--line);border-radius:16px;display:flex;flex-direction:column;max-height:calc(500px + 30px)}
+.pane{padding:16px;overflow-y:auto}
+.pane h3{font-size:22px;margin:4px 0 8px}
+.pane h4{margin:18px 0 6px;font:700 18px "Barlow Condensed",sans-serif}
+.pane p{margin:6px 0;color:var(--mute);font-size:15px}
+.pane p b,.pane td b,.unit b{color:var(--ink)}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th{text-align:left;color:var(--mute);font-weight:500;padding:6px 6px;border-bottom:1px solid var(--line)}
+td{padding:6px 6px;border-bottom:1px solid color-mix(in srgb,var(--line) 50%,transparent)}
+.num{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+.scroll{overflow-x:auto}
+input[type=number],select{min-height:40px;padding:4px 8px;border-radius:8px;border:1.5px solid var(--line);background:var(--bg);font-size:16px}
+input[type=number]{width:6.5em}
+select{max-width:100%}
+label.row{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;margin:8px 0}
+label.row>span{min-width:8em;color:var(--mute);font-size:15px}
+.tip{border-left:3px solid var(--red);padding:2px 0 2px 10px;margin:10px 0;color:var(--ink)!important;font-size:14px!important}
+.unit{border:1.5px solid var(--line);border-radius:12px;padding:10px 12px;margin:10px 0;background:var(--card);font-size:14px;color:var(--mute)}
+.unit .hd{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 10px;margin-bottom:6px}
+.unit .hd b{font:700 19px "Barlow Condensed",sans-serif}
+.unit .ctl{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:8px;margin:6px 0}
+.unit .ctl label{display:flex;flex-direction:column;gap:2px;font-size:13px}
+.unit .acts{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px;align-items:center}
+.unit table{margin:6px 0}
+.chip{display:inline-block;padding:1px 8px;border-radius:99px;font-size:13px;font-weight:600;white-space:nowrap}
+.chip.red{background:var(--bad);color:#fff}.chip.ok{background:var(--ok);color:#10243f}.chip.dim{background:var(--line)}.chip.warn{background:var(--off);color:#2a1600}
+.dot{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:6px;vertical-align:middle}
+.meter{display:inline-block;width:70px;height:8px;border-radius:4px;background:var(--bg);overflow:hidden;vertical-align:middle;margin-left:4px}
+.meter i{display:block;height:100%}
+.lower{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:18px;padding:0 max(2.5vw,16px) 28px}
+.lower.one{grid-template-columns:minmax(0,1fr)}
+.panel{background:var(--bg2);border:1.5px solid var(--line);border-radius:16px;padding:16px}
+.panel h2{font-size:24px;margin-bottom:8px}
+.wide{margin:18px max(2.5vw,16px) 28px}
+.wide .pane{padding:4px 2px;overflow:visible}
+.units{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,380px),1fr));gap:12px;align-items:start}
+.units .unit{margin:0}
+.feed{list-style:none;margin:0;padding:0;max-height:440px;overflow-y:auto}
+.feed li{padding:10px 0;border-bottom:1px solid var(--line)}
+.feed .wk{font:700 14px "Barlow Condensed",sans-serif;color:var(--mute);margin-right:6px}
+.feed .t{font-weight:600}
+.feed .tag-risk .t{color:var(--off)}.feed .tag-deal .t{color:var(--ok)}.feed .tag-bad .t{color:var(--bad)}
+.feed p{margin:3px 0;font-size:14px;color:var(--mute)}
+.feed .note{color:var(--ink);font-size:14px;border-left:3px solid var(--red);padding-left:8px}
+.bars .r{display:grid;grid-template-columns:9em minmax(0,1fr) 4.8em;gap:8px;align-items:center;font-size:14px;margin:6px 0}
+.bars .tr{position:relative;height:14px;background:var(--bg);border-radius:4px;overflow:hidden}
+.bars .tr i{position:absolute;top:0;bottom:0;display:block}
+.bars .tr::after{content:"";position:absolute;left:50%;top:0;bottom:0;width:1px;background:var(--line)}
+.mini{position:relative;height:180px}
+.mini>svg{position:absolute;inset:0;width:100%;height:100%}
+.ckpt{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:8px 0}
+.ckpt div{border:1.5px dashed var(--line);border-radius:12px;padding:8px 10px;text-align:center}
+.ckpt b{display:block;font:700 30px/1.1 "Barlow Condensed",sans-serif}
+.ckpt span{font-size:13px;color:var(--mute)}
+.modal{position:fixed;inset:0;background:#0b1530cc;display:none;place-items:center;padding:16px;z-index:9}
+.modal.on{display:grid}
+.modal>div{background:var(--bg2);border:2px dashed var(--line);border-radius:18px;max-width:580px;width:100%;padding:22px;max-height:90vh;overflow:auto}
+.modal h2{font-size:40px}
+.grade{font:700 72px/1 "Barlow Condensed",sans-serif;color:var(--red)}
+.foot{font-size:13px;color:var(--mute);padding:0 max(2.5vw,16px) 24px}
+svg text{font-family:Barlow,sans-serif;paint-order:stroke;stroke:var(--card);stroke-width:3px}
+@keyframes flow{to{stroke-dashoffset:-26}}
+.flow{animation:flow 1.6s linear infinite}
+@media(max-width:1100px){.main{grid-template-columns:minmax(0,1fr)}.desk{max-height:none}}
+@media(max-width:760px){.lower{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){.brand h1{font-size:28px}.fig{height:560px}.adv{position:fixed;left:0;right:0;bottom:0;z-index:5;padding:10px 16px;background:var(--bg2);border-top:2px dashed var(--line)}.adv .btn{flex:1}body{padding-bottom:70px}.stat b{font-size:20px}.bars .r{grid-template-columns:7em minmax(0,1fr) 4.4em}.nav button.t{padding:10px 8px;font-size:17px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}.flow{animation:none}}
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="brand">
+    <svg width="40" height="40" viewBox="0 0 40 40" aria-hidden="true"><path d="M13 5l-9 5 3 8 4-2v19h18V16l4 2 3-8-9-5c-1 3-4 5-7 5s-6-2-7-5z" fill="#7cc4ff"/><path d="M11 22h18" stroke="#ef4b4f" stroke-width="2" stroke-dasharray="3 2"/><path d="M13 5c1 3 4 5 7 5s6-2 7-5" fill="none" stroke="#16264b" stroke-width="1.6"/></svg>
+    <div><h1>Warp &amp; Weft Apparel</h1><small id="sub">Apparel tycoon</small></div>
+  </div>
+  <div class="stats" id="stats"></div>
+  <div class="adv"><button class="btn go" data-act="next">Next week</button><button class="btn" data-act="next4">+4 weeks</button></div>
+</header>
+<nav class="nav" id="nav" role="tablist" aria-label="Sections"></nav>
+<div class="page" id="pg-dash">
+<main class="main">
+  <section>
+    <div class="fig" id="map" aria-label="Supply map"></div>
+    <p class="legend">Click a factory, the warehouse or a market to manage it. Boxes on the left lanes are production orders on the way. Lane thickness on the right shows last week's sales.</p>
+  </section>
+  <section class="desk"><div class="pane" id="dmk"></div></section>
+</main>
+<section class="lower">
+  <div class="panel"><h2>Trade wire</h2><ul class="feed" id="feed"></ul></div>
+  <div class="panel"><h2>Line margins</h2><p style="color:var(--mute);font-size:14px;margin:0 0 6px">Last week's sales minus the cost of the goods sold and freight, by product line. Marketing, rent and the plant are not included.</p><div class="bars" id="rm"></div><h2 style="margin-top:14px">Cash</h2><div class="mini" id="cashfig"></div></div>
+</section>
+<section class="lower one"><div class="panel pane" id="dledger" style="overflow:visible"></div></section>
+</div>
+<div class="page panel wide" id="pg-other" hidden><div class="pane" id="pane"></div></div>
+<p class="foot">All companies, teams and factories are invented for the game. Progress saves in this browser.</p>
+<div class="modal" id="modal"><div id="mbody"></div></div>
+
+<script id="model">
+window.AW=(()=>{
+const R=Math.random;
+const gauss=()=>{let u=0,v=0;while(!u)u=R();while(!v)v=R();return Math.sqrt(-2*Math.log(u))*Math.cos(2*Math.PI*v)};
+const clamp=(x,a,b)=>Math.max(a,Math.min(b,x));
+const sum=a=>a.reduce((x,y)=>x+y,0);
+const pick=a=>a[Math.floor(R()*a.length)];
+const bump=(w,c,s)=>{let d=Math.abs(w-c);d=Math.min(d,52-d);return Math.exp(-((d/s)**2))};
+const C={WEEKS:52,CHECKS:[[13,'3 months'],[26,'6 months'],[52,'12 months']],HOLD:.004,PLANTFIX:14000,HQ:9000,OTP:.3,EXPAND:120000,EXPADD:2000,START:350000,PEN:.25,CREDIT:150000,CLEAR:.35,
+  UP:{logos:60000,insul:50000,ocean:35000},MOQ:{own:0,near:500,off:2000}};
+const LINES={
+  jer:{name:'Team jerseys',short:'Jerseys',std:1.2,price:42,cost:{own:19,near:16,off:11},base:560,el:2,s:cw=>.5+.9*bump(cw,45,7)+.35*bump(cw,6,2.5)+.3*bump(cw,24,4)},
+  coat:{name:'Winter coats',short:'Coats',std:3,price:129,cost:{own:58,near:48,off:34},base:380,el:1.6,s:cw=>.06+1.45*bump(cw,48,6.5)+.55*bump(cw,3,3.5)},
+  wear:{name:'Everyday clothes',short:'Clothes',std:1,price:22,cost:{own:11,near:9,off:6},base:1600,el:2.4,s:cw=>.9+.35*bump(cw,33,3)+.45*bump(cw,50,3)+.15*bump(cw,14,4)}};
+const LK=['jer','coat','wear'];
+const SRC={own:{name:'Your sewing plant',short:'Own plant',lt:1,sd:0},near:{name:'Monterra Apparel',short:'Nearshore',lt:3,sd:.4},off:{name:'Pacific Rim Garment Co.',short:'Overseas',lt:7,sd:1}};
+const MK=[{id:'ne',name:'Northeast',short:'NE',size:1.1,aff:{jer:1,coat:1.35,wear:1},pt:1.05,ship:1.2,entry:70000,fix:6000},
+  {id:'mw',name:'Midwest',short:'MW',size:.9,aff:{jer:1.3,coat:1.45,wear:.9},pt:.95,ship:1,entry:55000,fix:4500},
+  {id:'so',name:'South',short:'South',size:1.05,aff:{jer:1.25,coat:.35,wear:1.05},pt:.95,ship:1.1,entry:60000,fix:5000},
+  {id:'we',name:'West Coast',short:'West',size:1.1,aff:{jer:.85,coat:.55,wear:1.25},pt:1.1,ship:1.8,entry:80000,fix:6500},
+  {id:'on',name:'Online store',short:'Online',size:.9,aff:{jer:1,coat:.9,wear:1.1},pt:1,ship:4,entry:45000,fix:2500,online:true}];
+const BUYERS=['Gridiron Outfitters','MegaMart','Summit Sports','Northway Department Stores','CampusWear','Peak & Pine Outdoor','ValueBarn','Stadium Shop Co.'];
+const TEAMS=['Harbor City Hawks','Prairie Bison','Gulf Coast Marlins','Ironridge Miners','Bay Valley Comets'];
+const MON=['January','February','March','April','May','June','July','August','September','October','November','December'];
+const cal=w=>((w-1+26)%52+52)%52+1;
+const month=w=>MON[Math.min(11,Math.floor((cal(w)-1)/4.33))];
+const fxOn=(g,t,k)=>g.fx.find(f=>f.type===t&&(k==null||f.m===k||f.l===k));
+const mk=id=>MK.find(m=>m.id===id);
+const money0=n=>'$'+Math.round(n).toLocaleString('en-US');
+function pl(g,f,a,cash=true){g.cur[f]=(g.cur[f]||0)+a;g.ytd[f]=(g.ytd[f]||0)+a;if(cash)g.cash-=a}
+function earn(g,f,a){g.cur[f]=(g.cur[f]||0)+a;g.ytd[f]=(g.ytd[f]||0)+a;g.cash+=a}
+function log(g,tag,title,text,note,extra){g.feed.unshift(Object.assign({id:g.nid++,w:g.week,tag,title,text,note},extra||{}));g.feed.length=Math.min(g.feed.length,70)}
+const PROFIT=['cogs','freight','mkt','fixed','hold','pen','capex','int'];
+
+function unitCost(g,l,src){return LINES[l].cost[src]*g.costMult}
+function leadTime(g,src){return SRC[src].lt-(src==='off'&&g.up.ocean?2:0)}
+function priceEff(g,m,l,p){const M=mk(m),pw=fxOn(g,'war',m),comp=g.mk[m].comp[l]*(pw?.88:1)*(l==='coat'&&g.up.insul?1.1:1),el=LINES[l].el+(M.online?.5:0);return Math.exp(-el*(p/comp-1))}
+function meanDem(g,m,l,w,price){const M=mk(m),S=g.mk[m],L=LINES[l];if(!S.open)return 0;
+  let d=L.base*M.size*M.aff[l]*L.s(cal(w))*(.3+.7*S.aw/100)*priceEff(g,m,l,price??S.price[l]);
+  if(l==='jer'&&g.up.logos)d*=1.25;
+  for(const f of g.fx){if(f.type==='champ'&&l==='jer'&&f.m===m)d*=2;if(f.type==='cold'&&l==='coat'&&(m==='ne'||m==='mw'))d*=1.6;if(f.type==='warm'&&l==='coat')d*=.65;if(f.type==='viral'&&l==='wear'&&m==='on')d*=1.6}
+  return d}
+function outlook(g,l,w){return sum(MK.map(M=>meanDem(g,M.id,l,w)))}
+function pipeline(g,l){return sum(g.orders.filter(o=>o.line===l).map(o=>o.qty))}
+function committed(g,l){return sum(g.deals.filter(d=>d.line===l).map(d=>d.qty))}
+function cover(g,l){let st=g.inv[l].q,w=g.week,n=0;while(n<26){const d=outlook(g,l,w+n);if(st<d)return n+st/Math.max(1,d);st-=d;n++}return 26}
+function canSpend(g,a){return g.cash-a>=-C.CREDIT}
+function order(g,src,l,qty,quiet){
+  qty=Math.round(qty);if(qty<=0||src==='own')return 'none';if(qty<C.MOQ[src])return 'moq';
+  const u=unitCost(g,l,src),cost=qty*u;if(!canSpend(g,cost))return 'cash';
+  if(g.out&&g.out[src])return 'out';
+  const lt=Math.max(1,Math.round(leadTime(g,src)+gauss()*SRC[src].sd)+(src==='off'&&fxOn(g,'port')?2:0));
+  g.cash-=cost;g.cur.spend=(g.cur.spend||0)+cost;
+  g.orders.push({id:g.nid++,src,line:l,qty,unit:u,placed:g.week,arrive:g.week+lt});
+  if(!quiet)log(g,'info',`Ordered ${qty.toLocaleString('en-US')} ${LINES[l].short.toLowerCase()}`,`${SRC[src].name} at $${u.toFixed(2)} each, ${money0(cost)} paid now. Due week ${g.week+lt}.`);
+  return 'ok'}
+
+function step(g,quiet){
+  const w=g.week,cw=cal(w);
+  g.cur=Object.assign({w,rev:0,byM:{},byL:{},lost:0,dem:0,sold:0},g.cur||{});
+  const c=g.cur;for(const l of LK)c.byL[l]={rev:0,cogs:0,fr:0,sold:0,dem:0};
+  if(!quiet)for(const o of g.offers)log(g,'info','Offer lapsed',`${o.buyer} placed the order with another brand.`);
+  g.offers=[];
+  // arrivals
+  g.orders=g.orders.filter(o=>{if(o.arrive<=w){g.inv[o.line].q+=o.qty;g.inv[o.line].v+=o.qty*o.unit;return false}return true});
+  if(g.capBuild&&g.capBuild.ready<=w){g.cap+=g.capBuild.add;g.capBuild=null;if(!quiet)log(g,'deal','New sewing lines running',`Plant capacity is now ${g.cap.toLocaleString('en-US')} standard units a week.`)}
+  const take=(l,q)=>{const I=g.inv[l],avg=I.q>0?I.v/I.q:0,t=Math.min(I.q,q);I.q-=t;I.v=Math.max(0,I.v-t*avg);return{t,cost:t*avg}};
+  // bulk deliveries due this week go first
+  for(const d of g.deals.filter(d=>d.due===w)){const {t,cost}=take(d.line,d.qty),short=d.qty-t;
+    earn(g,'rev',t*d.price);pl(g,'cogs',cost,false);c.byL[d.line].rev+=t*d.price;c.byL[d.line].cogs+=cost;c.byL[d.line].sold+=t;
+    if(short>0){pl(g,'pen',short*d.price*C.PEN);g.rep=Math.max(0,g.rep-6);if(!quiet)log(g,'bad',`Short on the ${d.buyer} order`,`Delivered ${Math.round(t).toLocaleString('en-US')} of ${d.qty.toLocaleString('en-US')} ${LINES[d.line].short.toLowerCase()}. The penalty was ${money0(short*d.price*C.PEN)}.`,'Keep committed bulk orders in mind when you plan production: they come out of stock before retail.')}
+    else{g.rep=Math.min(100,g.rep+3);if(!quiet)log(g,'deal',`Delivered to ${d.buyer}`,`${d.qty.toLocaleString('en-US')} ${LINES[d.line].short.toLowerCase()} for ${money0(d.qty*d.price)}.`)}}
+  g.deals=g.deals.filter(d=>d.due>w);
+  // retail demand
+  for(const l of LK){const rows=[];
+    for(const M of MK){const S=g.mk[M.id];if(!S.open)continue;const d=Math.max(0,Math.round(meanDem(g,M.id,l,w)*Math.exp(gauss()*.15-.011)));rows.push({M,S,d})}
+    const tot=sum(rows.map(r=>r.d)),avail=g.inv[l].q,f=tot>0?Math.min(1,avail/tot):1;
+    for(const r of rows){const sold=Math.floor(r.d*f),{cost}=take(l,sold),p=r.S.price[l],rv=sold*p,fr=sold*r.M.ship;
+      earn(g,'rev',rv);pl(g,'cogs',cost,false);pl(g,'freight',fr);
+      const b=c.byM[r.M.id]=c.byM[r.M.id]||{rev:0,dem:0,sold:0,lost:0,by:{}};b.rev+=rv;b.dem+=r.d;b.sold+=sold;b.lost+=r.d-sold;b.by[l]={d:r.d,s:sold};
+      const L=c.byL[l];L.rev+=rv;L.cogs+=cost;L.fr+=fr;L.sold+=sold;L.dem+=r.d;c.dem+=r.d;c.sold+=sold;c.lost+=r.d-sold}}
+  // own plant
+  const cap=g.cap*(fxOn(g,'jam')?.6:1),maxc=cap*(g.pol.ot?1.25:1);
+  const need=sum(LK.map(l=>g.pol.plan[l]*LINES[l].std)),f=need>maxc?maxc/need:1;let used=0;
+  for(const l of LK){const q=Math.floor(g.pol.plan[l]*f);if(q<=0)continue;const u=unitCost(g,l,'own');used+=q*LINES[l].std;
+    g.cash-=q*u;c.spend=(c.spend||0)+q*u;g.orders.push({id:g.nid++,src:'own',line:l,qty:q,unit:u,placed:w,arrive:w+1})}
+  if(used>cap){const prem=sum(LK.map(l=>g.pol.plan[l]*f*LINES[l].cost.own))*(used-cap)/used*C.OTP;pl(g,'fixed',prem)}
+  c.used=used;c.cap=cap;c.capBind=need>maxc;
+  // marketing, rent, holding
+  for(const M of MK){const S=g.mk[M.id];if(!S.open)continue;pl(g,'mkt',S.spend);pl(g,'fixed',M.fix);
+    const b=c.byM[M.id]||{dem:0,lost:0},lostSh=b.dem?b.lost/b.dem:0,tgt=Math.min(100,30+22*Math.log1p(S.spend/1500))+(g.rep-60)/8;
+    S.aw=clamp(S.aw+.1*(tgt-S.aw)-lostSh*8,5,100);
+    for(const l of LK){const base=LINES[l].price*M.pt;S.comp[l]=clamp(S.comp[l]*(1+gauss()*.012)+.05*(base-S.comp[l]),base*.8,base*1.2)}}
+  pl(g,'fixed',C.HQ+C.PLANTFIX);
+  const iv=sum(LK.map(l=>g.inv[l].v));pl(g,'hold',iv*C.HOLD);
+  if(g.cash<0)pl(g,'int',-g.cash*.003);
+  const fill=c.dem?c.sold/c.dem:1;c.fill=fill;g.rep=clamp(g.rep+clamp((fill-.93)*40,-3,1.5),0,100);
+  c.costs=sum(PROFIT.map(k=>c[k]||0));c.profit=c.rev-c.costs;c.cash=g.cash;c.rep=g.rep;c.invV=iv;
+  g.hist.push(c);
+  if(!quiet){
+    const short=LK.filter(l=>c.byL[l].dem>0&&c.byL[l].sold/c.byL[l].dem<.93);
+    if(short.length)log(g,'bad',`Sold out: ${Math.round(c.lost).toLocaleString('en-US')} sales lost`,short.map(l=>`${LINES[l].name}: ${Math.round(c.byL[l].sold).toLocaleString('en-US')} of ${Math.round(c.byL[l].dem).toLocaleString('en-US')} sold`).join('. ')+'.','Stockouts cost the sale and some brand awareness. Order ahead of the season by at least the lead time.');
+    if(c.capBind)log(g,'risk','Plant over capacity','The sewing plan needs more standard units than the plant has, so every line was scaled back.','Run overtime, add sewing lines, or shift volume to the nearshore and overseas factories.');
+  }
+  for(const f of g.fx)f.weeks--;g.fx=g.fx.filter(f=>f.weeks>0);
+  if(!fxOn(g,'cotton'))g.costMult=1;
+  if(!quiet)events(g);
+  // checkpoints
+  const rel=w-g.ys+1,ck=C.CHECKS.find(x=>x[0]===rel);
+  if(ck){const s=grade(g,ck[0]);g.checks.push(Object.assign({label:ck[1],yr:g.yr},s));g.newCheck=true;
+    if(!quiet)log(g,'info',`${ck[1]} review: grade ${s.gr}`,`Profit since the start of the year: ${money0(s.profit)}.`)}
+  g.cur={};
+  g.week++;if(g.week>g.end)g.over=true;
+}
+
+function events(g){
+  const w=g.week+1,cw=cal(w),winter=cw>=43||cw<=9,r=R();
+  if(r<.03&&winter&&!fxOn(g,'cold')&&!fxOn(g,'warm')){g.fx.push({type:'cold',weeks:2});log(g,'deal','Arctic blast in the Northeast and Midwest','Coat demand there runs about 60% higher for 2 weeks.','A cold snap is upside only if you have coats on hand. Spare stock in peak season pays.')}
+  else if(r<.05&&winter&&!fxOn(g,'warm')&&!fxOn(g,'cold')){g.fx.push({type:'warm',weeks:3});log(g,'risk','Unusually warm weather','Coat demand drops about 35% everywhere for 3 weeks.','Seasonal goods carry markdown risk. Watch weeks of cover and be ready to cut price.')}
+  else if(r<.075&&!fxOn(g,'champ')){const M=pick(MK),t=pick(TEAMS);g.fx.push({type:'champ',weeks:3,m:M.id});log(g,'deal',`${t} make a title run`,`Jersey demand in the ${M.name} doubles for 3 weeks${g.mk[M.id].open?'':', but you have not entered that market'}.`)}
+  else if(r<.09&&!fxOn(g,'port')){g.fx.push({type:'port',weeks:4});for(const o of g.orders)if(o.src==='off')o.arrive+=2;log(g,'risk','Port congestion','Overseas orders take 2 extra weeks, including the ones already at sea.','Long supply lines save on unit cost but add risk. Nearshore is the hedge.')}
+  else if(r<.105&&!fxOn(g,'cotton')){g.fx.push({type:'cotton',weeks:8});g.costMult=1.15;log(g,'risk','Cotton and nylon prices up 15%','Every new production order costs 15% more for 8 weeks. Stock you already own keeps its cost.')}
+  else if(r<.125){const M=pick(MK.filter(m=>g.mk[m.id].open));if(M&&!fxOn(g,'war',M.id)){g.fx.push({type:'war',weeks:6,m:M.id});log(g,'risk',`Price war in the ${M.name}`,'A rival brand cuts prices about 12% there for 6 weeks.','Match the price and keep volume, or hold price and keep margin. Check the line margins after a week.')}}
+  else if(r<.14&&g.mk.on.open&&!fxOn(g,'viral')){g.fx.push({type:'viral',weeks:3});log(g,'deal','Your hoodie goes viral online','Everyday clothes sell about 60% more in the online store for 3 weeks.')}
+  else if(r<.155&&!fxOn(g,'jam')){g.fx.push({type:'jam',weeks:1});log(g,'risk','Sewing machine breakdowns','The plant runs at 60% capacity next week.')}
+  // bulk order offers, weighted to lines coming into season
+  if(R()<.13&&g.week<g.end-3){const lw=LK.map(l=>LINES[l].s(cal(w+4))*(l==='wear'?.6:1)),t=sum(lw);let x=R()*t,l='wear';for(let i=0;i<3;i++){x-=lw[i];if(x<=0){l=LK[i];break}}
+    const L=LINES[l],qty=Math.round((l==='coat'?300+R()*900:l==='jer'?600+R()*1800:1500+R()*3500)/50)*50,lead=2+Math.floor(R()*4);
+    const o={id:g.nid++,buyer:pick(BUYERS),line:l,qty,due:g.week+lead,price:+(L.price*(.58+R()*.12)).toFixed(2)};g.offers.push(o);
+    log(g,'deal',`Bulk order offer: ${o.buyer}`,`${qty.toLocaleString('en-US')} ${L.short.toLowerCase()} at $${o.price.toFixed(2)} each (${money0(qty*o.price)}), due week ${o.due}. Short deliveries pay a ${C.PEN*100}% penalty. Answer on the Deals tab before next week.`,null,{offer:o.id})}
+}
+
+const GR={13:{A:220000,B:120000,C:0},26:{A:1400000,B:900000,C:500000},52:{A:2600000,B:1800000,C:1000000}};
+function grade(g,at){const h=g.hist.filter(x=>x.w>=g.ys&&x.w<=g.ys+at-1),profit=sum(h.map(x=>x.profit)),dem=sum(h.map(x=>x.dem)),fill=dem?sum(h.map(x=>x.sold))/dem:1,T=GR[at];
+  let gr='D';if(profit>=T.A&&fill>=.9)gr='A';else if(profit>=T.B&&fill>=.85)gr='B';else if(profit>=T.C)gr='C';return{profit,fill,gr,at}}
+function extend(g){g.ys=g.week;g.end=g.week+C.WEEKS-1;g.yr++;g.over=false;
+  log(g,'info',`Year ${g.yr} begins`,`Your brand, stock, factories and markets carry over. New checkpoints at weeks ${g.ys+12}, ${g.ys+25} and ${g.end}.`)}
+
+function newGame(){
+  const g={week:1,end:C.WEEKS,ys:1,yr:1,cash:C.START,rep:65,cap:6000,capBuild:null,costMult:1,pol:{plan:{jer:1100,coat:0,wear:3400},ot:false},
+    inv:{},orders:[],mk:{},up:{},fx:[],offers:[],deals:[],feed:[],hist:[],ytd:{},cur:{},checks:[],nid:1,over:false};
+  for(const l of LK){const q={jer:3500,coat:600,wear:9000}[l];g.inv[l]={q,v:q*LINES[l].cost.own}}
+  for(const M of MK){const open=['ne','mw','so'].includes(M.id),S=g.mk[M.id]={open,aw:open?55+Math.round(R()*12):25,spend:open?4000:3000,price:{},comp:{}};
+    for(const l of LK){S.comp[l]=+(LINES[l].price*M.pt*(.96+R()*.08)).toFixed(2);S.price[l]=+(LINES[l].price*M.pt).toFixed(2)}}
+  g.orders.push({id:g.nid++,src:'off',line:'wear',qty:6000,unit:LINES.wear.cost.off,placed:-4,arrive:3});
+  log(g,'info','You now run Warp & Weft Apparel',`It is early July. You have ${money0(C.START)}, a sewing plant, a warehouse, and shelves in the Northeast, Midwest and South. Your three lines are team jerseys, winter coats and everyday clothes.`,'Coat season starts in October and peaks in late November. Overseas factories need about 7 weeks, so the coat decisions start now. The board grades your profit at 3, 6 and 12 months.');
+  return g}
+return{C,GR,LINES,LK,SRC,MK,cal,month,newGame,step,order,grade,extend,meanDem,outlook,pipeline,committed,cover,unitCost,leadTime,priceEff,pl,log,sum,fxOn,mk,canSpend};
+})();
+</script>
+
+<script>
+{
+const W=window.AW,{C,LINES,LK,SRC,MK}=W;
+const $=s=>document.querySelector(s);
+const fmt=n=>Math.round(n).toLocaleString('en-US');
+const money=n=>(n<0?'−$':'$')+Math.abs(Math.round(n)).toLocaleString('en-US');
+const kmoney=n=>Math.abs(n)>=1e6?(n<0?'−$':'$')+(Math.abs(n)/1e6).toFixed(2)+'M':Math.abs(n)>=1e4?(n<0?'−$':'$')+Math.round(Math.abs(n)/1000)+'k':money(n);
+const ks=n=>Math.abs(n)>=1e4?Math.round(n/1000)+'k':Math.abs(n)>=1000?(n/1000).toFixed(1)+'k':fmt(n);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const KEY='warpweft-apparel-v1';
+const COL={jer:'var(--jer)',coat:'var(--coat)',wear:'var(--wear)',own:'var(--ink)',near:'var(--coat)',off:'var(--off)'};
+let g,tab='dash',confirm=null,prevT={},lastShown=0;
+const lastH=()=>g.hist[g.hist.length-1]||{};
+const hy=()=>g.hist.filter(x=>x.w>=g.ys);
+const meter=(f,col)=>`<span class="meter"><i style="width:${Math.max(0,Math.min(1,f))*100}%;background:${col}"></i></span>`;
+const dot=l=>`<span class="dot" style="background:${COL[l]}"></span>`;
+
+function save(){try{localStorage.setItem(KEY,JSON.stringify(g))}catch(e){}}
+function start(data){
+  g=data&&data.week?data:null;
+  if(!g){try{const s=localStorage.getItem(KEY);if(s)g=JSON.parse(s)}catch(e){g=null}}
+  if(!g||!g.mk||!g.inv)g=W.newGame();
+  lastShown=g.checks.length;
+  window.claude?.hot?.snapshot?.(()=>g);
+  renderAll(false);
+}
+
+function stats(){
+  const h=lastH(),y=hy(),dem=W.sum(y.map(x=>x.dem)),fill=dem?W.sum(y.map(x=>x.sold))/dem:null;
+  const wk=Math.min(g.week,g.end),rel=wk-g.ys+1;
+  $('#sub').textContent=`${g.yr>1?`Year ${g.yr} · `:''}Week ${rel} of 52 · ${W.month(wk)}`;
+  $('#stats').innerHTML=[['Cash',kmoney(g.cash)],['Profit last week',y.length?kmoney(h.profit||0):'—'],['Profit this year',kmoney(W.sum(y.map(x=>x.profit)))],['Sell-through',fill==null?'—':(fill*100).toFixed(1)+'%'],['Brand',Math.round(g.rep)+'/100']]
+    .map(([a,b])=>`<div class="stat"><b>${b}</b><span>${a}</span></div>`).join('');
+  document.querySelectorAll('[data-act=next],[data-act=next4]').forEach(b=>b.disabled=g.over);
+  if(g.over&&!document.getElementById('reopen'))$('.adv').insertAdjacentHTML('beforeend','<button class="btn go" id="reopen" data-act="review">Year review</button>');if(!g.over)document.getElementById('reopen')?.remove();
+}
+
+/* ---------- map ---------- */
+const map=$('#map');
+function drawMap(animate){
+  const Wd=map.clientWidth,H=map.clientHeight;if(!Wd)return;
+  const vert=Wd<560,pad=12,h=lastH(),pos={},SK=Object.keys(SRC);
+  if(!vert){const sw=Math.min(184,Wd*.25),mw=Math.min(204,Wd*.28),hw=Math.min(210,Wd*.28),gap=8,mh=(H-pad*2-gap*4)/5;
+    SK.forEach((k,i)=>pos[k]={x:pad,y:H*[.2,.5,.8][i]-40,w:sw,h:80});
+    pos.hub={x:Wd*.47-hw/2,y:H/2-104,w:hw,h:208};
+    MK.forEach((M,i)=>pos[M.id]={x:Wd-pad-mw,y:pad+i*(mh+gap),w:mw,h:mh});
+  }else{const cw=(Wd-pad*4)/3,mh=92,y2=H-pad-mh,y1=y2-8-mh;
+    SK.forEach((k,i)=>pos[k]={x:pad+i*(cw+pad),y:pad,w:cw,h:84});
+    const top=pad+84,hh=Math.min(176,y1-top-56);pos.hub={x:Wd/2-Math.min(230,Wd*.66)/2,y:top+(y1-top-hh)/2,w:Math.min(230,Wd*.66),h:hh};
+    MK.forEach((M,i)=>{const row=i<3?0:1,j=row?i-3:i,x=row?pad+(j+.5)*(cw+pad):pad+j*(cw+pad);pos[M.id]={x,y:row?y2:y1,w:cw,h:mh}})}
+  const hb=pos.hub;
+  const path=(a,b)=>{if(!vert){const x1=a.x+a.w,y1=a.y+a.h/2,x2=b.x,y2=b.y+b.h/2,cx=(x1+x2)/2;return `M${x1},${y1} C${cx},${y1} ${cx},${y2} ${x2},${y2}`}
+    const x1=a.x+a.w/2,y1=a.y+a.h,x2=b.x+b.w/2,y2=b.y,cy=(y1+y2)/2;return `M${x1},${y1} C${x1},${cy} ${x2},${cy} ${x2},${y2}`};
+  let s=`<defs><pattern id="twill" width="10" height="10" patternUnits="userSpaceOnUse" patternTransform="rotate(-30)"><rect width="10" height="10" fill="#1d3160"/><path d="M0 2.5H10M0 7.5H10" stroke="#24396d" stroke-width="2.2"/></pattern></defs><rect width="${Wd}" height="${H}" fill="url(#twill)"/>`;
+  for(const k of SK){const n=g.orders.filter(o=>o.src===k).length;s+=`<path id="L${k}" d="${path(pos[k],hb)}" fill="none" stroke="${COL[k]}" stroke-width="${n?3:1.5}" stroke-dasharray="${n?'8 5':'2 6'}" stroke-linecap="round" opacity=".85"/>`}
+  const maxS=Math.max(1,...MK.map(M=>((h.byM||{})[M.id]||{}).sold||0));
+  for(const M of MK){const S=g.mk[M.id],b=(h.byM||{})[M.id],d=path(hb,pos[M.id]);
+    s+=S.open?`<path d="${d}" fill="none" stroke="var(--ink)" stroke-width="${1.5+(b?b.sold/maxS*7:0)}" stroke-dasharray="9 4" class="flow" opacity=".8"/>`:`<path d="${d}" fill="none" stroke="var(--line)" stroke-width="1.5" stroke-dasharray="2 7"/>`}
+  const card=(p,stroke,dashed)=>`<rect x="${p.x}" y="${p.y}" width="${p.w}" height="${p.h}" rx="12" fill="var(--card)" stroke="${stroke}" stroke-width="1.5" ${dashed?'stroke-dasharray="5 5"':''}/><rect x="${p.x+5}" y="${p.y+5}" width="${p.w-10}" height="${p.h-10}" rx="8" fill="none" stroke="${stroke}" stroke-opacity=".4" stroke-dasharray="3 4"/>`;
+  const tx=(x,y,t,o='')=>`<text x="${x}" y="${y}" ${o}>${esc(t)}</text>`;
+  const bar=(x,y,w,f,col)=>`<rect x="${x}" y="${y}" width="${w}" height="7" rx="3" fill="var(--bg)"/><rect x="${x}" y="${y}" width="${Math.max(0,Math.min(1,f))*w}" height="7" rx="3" fill="${col}"/>`;
+  for(const k of SK){const p=pos[k],S=SRC[k],x=p.x+12,os=g.orders.filter(o=>o.src===k),q=W.sum(os.map(o=>o.qty));
+    s+=`<g data-tab="production" style="cursor:pointer">${card(p,COL[k])}`;
+    if(k==='own'){const used=h.used||0;s+=tx(x,p.y+24,vert?'Own plant':S.name,'font-size="14" font-weight="600" fill="var(--ink)"')+tx(x,p.y+43,vert?`${ks(used)}/${ks(g.cap)}`:`${fmt(used)} of ${fmt(g.cap)} std units`,'font-size="12" fill="var(--mute)"')+bar(x,p.y+51,p.w-24,used/g.cap,used>g.cap?'var(--red)':'var(--ink)')+tx(x,p.y+72,vert?'1 wk':'Ready next week',`font-size="12" fill="var(--mute)"`)}
+    else s+=tx(x,p.y+24,vert?S.short:S.name,'font-size="14" font-weight="600" fill="var(--ink)"')+tx(x,p.y+43,vert?`${W.leadTime(g,k)} wk`:`${S.short} · ${W.leadTime(g,k)} wk lead time`,'font-size="12" fill="var(--mute)"')+tx(x,p.y+64,os.length?(vert?`${ks(q)} due`:`${os.length} order${os.length>1?'s':''} · ${fmt(q)} units`):(vert?'idle':'No orders on the way'),`font-size="12" font-weight="600" fill="${os.length?'var(--ink)':'var(--mute)'}"`);
+    s+='</g>'}
+  {const p=hb,x=p.x+14,bw=p.w-28;s+=`<g data-tab="products" style="cursor:pointer"><polygon points="${p.x+16},${p.y} ${p.x+p.w/2},${p.y-18} ${p.x+p.w-16},${p.y}" fill="var(--line)"/>${card(p,'var(--ink)')}`;
+    s+=tx(x,p.y+26,vert?'Warehouse':'Warehouse · HQ','font-size="15" font-weight="600" fill="var(--ink)"');
+    const step=(p.h-44)/3;LK.forEach((l,i)=>{const y=p.y+50+i*step,cv=W.cover(g,l);s+=tx(x,y,`${vert?LINES[l].short:LINES[l].name} ${fmt(g.inv[l].q)}`,'font-size="13" fill="var(--ink)"')+tx(p.x+p.w-14,y,cv>=26?'26+ wk':`${cv.toFixed(1)} wk`,`font-size="12" fill="${cv<2?'var(--bad)':'var(--mute)'}" text-anchor="end"`)+bar(x,y+6,bw,cv/10,COL[l])});
+    s+='</g>'}
+  for(const M of MK){const p=pos[M.id],S=g.mk[M.id],b=(h.byM||{})[M.id],x=p.x+10;
+    s+=`<g data-tab="markets" style="cursor:pointer">${card(p,S.open?'var(--ink)':'var(--mute)',!S.open)}`;
+    s+=tx(x,p.y+22,vert?M.short:M.name,`font-size="14" font-weight="600" fill="${S.open?'var(--ink)':'var(--mute)'}"`);
+    if(!S.open){s+=tx(x,p.y+42,vert?'not entered':'Not entered','font-size="12" fill="var(--mute)"')+tx(x,p.y+60,`Enter ${kmoney(M.entry)}`,'font-size="12" fill="var(--mute)"')}
+    else{if(!vert)s+=tx(p.x+p.w-10,p.y+22,`brand ${Math.round(S.aw)}`,'font-size="12" fill="var(--mute)" text-anchor="end"');
+      const by=(b&&b.by)||{};
+      if(vert){s+=tx(x,p.y+42,b?`${ks(b.sold)} sold`:'—','font-size="12" fill="var(--ink)"')+bar(x,p.y+50,p.w-20,S.aw/100,'var(--jer)')}
+      else{let xx=x;LK.forEach(l=>{const v=by[l]?by[l].s:0;s+=`<rect x="${xx}" y="${p.y+33}" width="9" height="9" rx="2" fill="${COL[l]}"/>`+tx(xx+13,p.y+42,ks(v),'font-size="12" fill="var(--ink)"');xx+=(p.w-20)/3})}
+      const fr=b&&b.dem?b.sold/b.dem:1;
+      if(p.h>70)s+=tx(x,p.y+p.h-12,b?(vert?`${Math.round(fr*100)}%`:`${Math.round(fr*100)}% in stock · ${kmoney(b.rev)}`):'No sales yet',`font-size="12" font-weight="600" fill="${fr<.93?'var(--bad)':'var(--ok)'}"`)}
+    s+='</g>'}
+  s+='<g id="tok"></g>';
+  map.innerHTML=`<svg viewBox="0 0 ${Wd} ${H}" role="img" aria-label="Factories, warehouse and markets">${s}</svg>`;
+  const svg=map.firstChild,tok=svg.querySelector('#tok'),list=[],NS='http://www.w3.org/2000/svg';
+  for(const o of g.orders){const pth=svg.querySelector('#L'+o.src);if(!pth)continue;const len=pth.getTotalLength();
+    const t1=Math.max(.08,Math.min(.92,(g.week-o.placed)/Math.max(1,o.arrive-o.placed))),t0=animate&&prevT[o.id]!=null?prevT[o.id]:t1;prevT[o.id]=t1;
+    const el=document.createElementNS(NS,'g');el.innerHTML=`<rect x="-10" y="-8" width="20" height="16" rx="3" fill="${COL[o.line]}" stroke="var(--bg)" stroke-width="2"/><path d="M-10 -2H10" stroke="var(--bg)" stroke-width="1.4"/><title>${esc(`${fmt(o.qty)} ${LINES[o.line].short.toLowerCase()} from ${SRC[o.src].short.toLowerCase()}, due week ${o.arrive-g.ys+1}`)}</title>`;
+    tok.appendChild(el);list.push({el,pth,len,t0,t1})}
+  const place=k=>{for(const t of list){const pt=t.pth.getPointAtLength(t.len*(t.t0+(t.t1-t.t0)*k));t.el.setAttribute('transform',`translate(${pt.x},${pt.y})`)}};
+  if(!animate||matchMedia('(prefers-reduced-motion: reduce)').matches)place(1);else{const t0=performance.now();const fr=now=>{const k=Math.min(1,(now-t0)/700);place(1-(1-k)**3);if(k<1)requestAnimationFrame(fr)};place(0);requestAnimationFrame(fr)}
+}
+map.addEventListener('click',e=>{const t=e.target.closest('[data-tab]');if(t){tab=t.dataset.tab;renderPane();window.scrollTo({top:0})}});
+const mapRO=new ResizeObserver(()=>drawMap(false));mapRO.observe(map);
+
+/* ---------- tabs ---------- */
+const TABS=[['dash','Dashboard'],['products','Products'],['production','Production'],['markets','Markets'],['deals','Deals']];
+function renderPane(anim){
+  const badge=id=>{const n=id==='deals'?g.offers.length:id==='products'?LK.filter(l=>W.cover(g,l)<2&&W.outlook(g,l,g.week)>50).length:id==='production'?(lastH().capBind?1:0):0;
+    return n?` <span class="chip ${id==='deals'?'ok':'red'}">${n}</span>`:''};
+  $('#nav').innerHTML=TABS.map(([id,l])=>`<button class="t" role="tab" aria-selected="${tab===id}" data-act="tab:${id}">${l}${badge(id)}</button>`).join('')+'<span class="sp"></span><button class="btn sm" data-act="guide">Guide</button>';
+  const dash=tab==='dash';$('#pg-dash').hidden=!dash;$('#pg-other').hidden=dash;
+  if(dash){$('#dmk').innerHTML=paneOutlook();$('#dledger').innerHTML=paneLedger();drawOutlook();drawMap(anim);renderRM();drawCash()}
+  else $('#pane').innerHTML=({products:paneProducts,production:paneProduction,markets:paneMarkets,deals:paneDeals})[tab]();
+}
+function paneOutlook(){
+  const rel=g.week-g.ys+1,next=C.CHECKS.find(x=>x[0]>=Math.min(rel,52)),prof=W.sum(hy().map(x=>x.profit));
+  const done=C.CHECKS.map(([at,l])=>{const c=g.checks.find(x=>x.yr===g.yr&&x.at===at);return `<div><b style="color:${c?(c.gr==='A'?'var(--ok)':c.gr==='D'?'var(--bad)':'var(--ink)'):'var(--mute)'}">${c?c.gr:'–'}</b><span>${l}${c?' · '+kmoney(c.profit):''}</span></div>`}).join('');
+  const T=next&&W.GR[next[0]];
+  const fx=g.fx.map(f=>({cold:'Arctic blast',warm:'Warm spell',champ:'Title run in the '+(f.m?W.mk(f.m).name:''),port:'Port congestion',cotton:'Fabric costs +15%',war:'Price war in the '+(f.m?W.mk(f.m).name:''),viral:'Viral hoodie online',jam:'Plant breakdowns'})[f.type]+` (${f.weeks} wk)`);
+  return `<h3>Season outlook</h3>
+  <p>Expected weekly sales across your open markets at today's prices, for the next 20 weeks.</p>
+  <div class="mini" id="olk" style="height:200px"></div>
+  <p>Active conditions: <b>${fx.length?fx.map(esc).join(', '):'none'}</b>.</p>
+  <h4>Board checkpoints</h4><div class="ckpt">${done}</div>
+  ${next&&!g.over?`<p>Next review at <b>${next[1]}</b> (week ${next[0]}, ${next[0]-rel+1} week${next[0]-rel?'s':''} away). Profit this year so far <b>${money(prof)}</b>. Grade A needs ${kmoney(T.A)}, B ${kmoney(T.B)}, C ${kmoney(T.C)}.</p>`:''}`;
+}
+function drawOutlook(){const el=$('#olk');if(!el)return;const draw=()=>{const Wd=el.clientWidth,H=el.clientHeight;if(!Wd)return;
+  const n=20,ser=LK.map(l=>({l,v:Array.from({length:n},(_,i)=>W.outlook(g,l,g.week+i)*(l==='coat'?1:1))})),l0=46,r=12,t=24,b=22;
+  const mx=Math.max(100,...ser.flatMap(s=>s.v))*1.08,X=i=>l0+(Wd-l0-r)*i/(n-1),Y=v=>t+(H-t-b)*(1-v/mx);
+  const tk=[mx*.25,mx*.5,mx*.75].map(v=>Math.round(v/100)*100);
+  el.innerHTML=`<svg>${tk.map(v=>`<line x1="${l0}" x2="${Wd-r}" y1="${Y(v)}" y2="${Y(v)}" stroke="var(--line)"/><text x="${l0-6}" y="${Y(v)+4}" text-anchor="end" font-size="12" fill="var(--mute)">${ks(v)}</text>`).join('')}
+  ${ser.map(s=>`<path d="${s.v.map((v,i)=>`${i?'L':'M'}${X(i)},${Y(v)}`).join('')}" fill="none" stroke="${COL[s.l]}" stroke-width="2.5"/>`).join('')}
+  ${ser.map((s,i)=>`<text x="${l0+i*Math.min(110,(Wd-l0)/3)}" y="14" font-size="12" fill="${COL[s.l]}">${LINES[s.l].short} / wk</text>`).join('')}
+  <text x="${l0}" y="${H-5}" font-size="12" fill="var(--mute)">${W.month(g.week)}</text><text x="${Wd-r}" y="${H-5}" text-anchor="end" font-size="12" fill="var(--mute)">${W.month(g.week+n-1)}</text></svg>`};
+  draw();new ResizeObserver(draw).observe(el)}
+function paneProducts(){
+  const h=lastH(),y=hy();
+  const cards=LK.map(l=>{const L=LINES[l],I=g.inv[l],avg=I.q?I.v/I.q:L.cost.own,cv=W.cover(g,l),b=(h.byL||{})[l]||{sold:0,dem:0,rev:0},sold4=W.sum(g.hist.slice(-4).map(x=>(x.byL||{})[l]?x.byL[l].sold:0));
+    const nx8=W.sum(Array.from({length:8},(_,i)=>W.outlook(g,l,g.week+i))),pipe=W.pipeline(g,l),com=W.committed(g,l),avgP=W.sum(MK.filter(M=>g.mk[M.id].open).map(M=>g.mk[M.id].price[l]))/Math.max(1,MK.filter(M=>g.mk[M.id].open).length);
+    const st=cv<1.5?'<span class="chip red">Selling out</span>':cv>12&&nx8<I.q*.4?'<span class="chip warn">Overstocked</span>':'<span class="chip ok">Healthy</span>';
+    const up=l==='jer'?['logos','Licensed team logos','Jersey demand +25% everywhere']:l==='coat'?['insul','Premium insulation','Buyers accept coat prices 10% higher']:null;
+    return `<div class="unit"><div class="hd">${dot(l)}<b>${L.name}</b>${st}</div>
+    <table><tbody><tr><td>In stock</td><td class="num"><b>${fmt(I.q)}</b> · avg cost $${avg.toFixed(2)}</td></tr>
+    <tr><td>On order</td><td class="num">${fmt(pipe)}</td></tr>
+    <tr><td>Promised to bulk buyers</td><td class="num">${fmt(com)}</td></tr>
+    <tr><td>Weeks of cover</td><td class="num" style="color:${cv<2?'var(--bad)':'var(--ink)'}">${cv>=26?'26+':cv.toFixed(1)}</td></tr>
+    <tr><td>Sold last week · last 4 weeks</td><td class="num">${fmt(b.sold)} · ${fmt(sold4)}</td></tr>
+    <tr><td>Expected next 8 weeks</td><td class="num"><b>${fmt(nx8)}</b></td></tr>
+    <tr><td>Margin per unit at avg price</td><td class="num">$${(avgP-avg).toFixed(2)} on $${avgP.toFixed(2)}</td></tr></tbody></table>
+    <div class="acts"><label class="row" style="margin:0"><span style="min-width:0">Price in every market</span><input type="number" step="0.5" min="1" value="${avgP.toFixed(2)}" id="np-${l}"></label><button class="btn sm" data-act="nprice:${l}">Set</button></div>
+    <div class="acts"><input type="number" step="100" min="0" value="${Math.round(Math.max(0,I.q-nx8)/100)*100}" id="cl-${l}" aria-label="Units to clear"><button class="btn sm warn" data-act="clear:${l}">Sell to off-price jobber at $${(L.price*C.CLEAR).toFixed(2)}</button></div>
+    ${up?`<div class="acts"><button class="btn sm" data-act="upg:${up[0]}" ${g.up[up[0]]?'disabled':''}>${g.up[up[0]]?'Done':'Fund '+money(C.UP[up[0]])}</button> <span><b>${up[1]}</b>: ${up[2]}.</span></div>`:''}</div>`}).join('');
+  return `<h3>Product lines</h3><p>Each line has its own season. Jerseys follow football in the fall with smaller bumps for the winter final and summer leagues. Coats sell from October to January and barely at all in summer. Everyday clothes sell all year with back-to-school and holiday peaks.</p>
+  <p class="tip">Weeks of cover = stock ÷ expected weekly sales. Seasonal lines need cover built before the peak, and a plan to clear what's left after it.</p>
+  <div class="units">${cards}</div>`;
+}
+function paneProduction(){
+  const h=lastH(),need=W.sum(LK.map(l=>g.pol.plan[l]*LINES[l].std)),maxc=g.cap*(g.pol.ot?1.25:1);
+  const plan=LK.map(l=>`<label>${LINES[l].short} / wk<input type="number" step="100" min="0" value="${g.pol.plan[l]}" data-k="pol.plan.${l}" id="pl-${l}"></label>`).join('');
+  const sopts=Object.keys(SRC).filter(k=>k!=='own').map(k=>`<option value="${k}">${SRC[k].name} (${SRC[k].short.toLowerCase()}, ${W.leadTime(g,k)} wk, min ${fmt(C.MOQ[k])})</option>`).join('');
+  const costs=`<table><thead><tr><th>Cost per unit</th>${Object.keys(SRC).map(k=>`<th class="num">${SRC[k].short}</th>`).join('')}</tr></thead><tbody>${LK.map(l=>`<tr><td>${dot(l)}${LINES[l].short}</td>${Object.keys(SRC).map(k=>`<td class="num">$${W.unitCost(g,l,k).toFixed(2)}</td>`).join('')}</tr>`).join('')}
+  <tr><td>Lead time</td>${Object.keys(SRC).map(k=>`<td class="num">${W.leadTime(g,k)} wk${SRC[k].sd?' ±1':''}</td>`).join('')}</tr></tbody></table>`;
+  const pipe=[...g.orders].sort((a,b)=>a.arrive-b.arrive).map(o=>`<tr><td>${dot(o.line)}${LINES[o.line].short}</td><td>${SRC[o.src].short}</td><td class="num">${fmt(o.qty)}</td><td class="num">wk ${o.arrive-g.ys+1}</td></tr>`).join('');
+  return `<h3>Production</h3><div class="units">
+  <div class="unit"><div class="hd"><b>${SRC.own.name}</b>${h.capBind?'<span class="chip red">Over capacity</span>':''}</div>
+    <div>Capacity <b>${fmt(g.cap)}</b> standard units a week${g.capBuild?` <span class="chip ok">+${fmt(g.capBuild.add)} from week ${g.capBuild.ready-g.ys+1}</span>`:''}. A jersey takes ${LINES.jer.std}, a coat ${LINES.coat.std}, everyday clothes 1. Plant overhead ${money(C.PLANTFIX)}/wk.</div>
+    <div class="ctl">${plan}</div>
+    <div>This plan needs <b style="color:${need>maxc?'var(--bad)':'var(--ink)'}">${fmt(need)}</b> of ${fmt(maxc)} standard units${need>maxc?', so every line will be scaled back':''}. Goods are paid when sewn and ready next week.</div>
+    <label class="row"><input type="checkbox" data-k="pol.ot" ${g.pol.ot?'checked':''} style="width:22px;height:22px"> Overtime shifts: +25% capacity, ${C.OTP*100}% premium on the extra units</label>
+    <div class="acts"><button class="btn sm" data-act="expand" ${g.capBuild?'disabled':''}>Add sewing lines, ${money(C.EXPAND)}</button><span>+${fmt(C.EXPADD)} std units a week, running in 4 weeks.</span></div></div>
+  <div class="unit"><div class="hd"><b>Order from a partner factory</b></div>
+    <div class="ctl"><label>Line<select id="o-line">${LK.map(l=>`<option value="${l}">${LINES[l].name}</option>`).join('')}</select></label><label>Factory<select id="o-src">${sopts}</select></label><label>Units<input type="number" id="o-qty" value="3000" step="500" min="0"></label></div>
+    <div class="acts"><button class="btn sm go" data-act="order">Place order</button><span id="o-note">Paid when ordered. Pick a factory whose lead time lands the goods before the selling weeks.</span></div>
+    ${costs}
+    <div class="acts"><button class="btn sm" data-act="upg:ocean" ${g.up.ocean?'disabled':''}>${g.up.ocean?'Done':'Fund '+money(C.UP.ocean)}</button><span><b>Express ocean contract</b>: overseas lead time 2 weeks shorter.</span></div></div>
+  <div class="unit"><div class="hd"><b>On the way</b><span>${fmt(W.sum(g.orders.map(o=>o.qty)))} units</span></div>
+    ${pipe?`<div class="scroll"><table><thead><tr><th>Line</th><th>From</th><th class="num">Units</th><th class="num">Arrives</th></tr></thead><tbody>${pipe}</tbody></table></div>`:'<p>Nothing on order.</p>'}</div></div>
+  <p class="tip">Total landed cost = unit cost + freight + the cost of holding stock while you wait. Overseas is cheapest per unit but slow and exposed to port delays; nearshore is the middle path for topping up mid-season.</p>`;
+}
+function paneMarkets(){
+  const h=lastH();
+  const cards=MK.map(M=>{const S=g.mk[M.id],b=(h.byM||{})[M.id];
+    if(!S.open)return `<div class="unit"><div class="hd"><b>${M.name}</b><span class="chip dim">Not entered</span></div>
+      <div>Climate and taste: jerseys ×${M.aff.jer}, coats ×${M.aff.coat}, everyday ×${M.aff.wear}. Freight $${M.ship.toFixed(2)}/unit${M.online?' (parcel to the door, buyers compare prices harder)':''}.</div>
+      <div class="acts"><button class="btn sm go" data-act="enter:${M.id}">Enter for ${money(M.entry)}</button><span>then ${money(M.fix)}/wk ${M.online?'for the site and returns':'for shelf space and showroom'}.</span></div></div>`;
+    const rows=LK.map(l=>{const by=b&&b.by[l],eff=W.priceEff(g,M.id,l,S.price[l]);return `<tr><td>${dot(l)}${LINES[l].short}</td><td class="num"><input type="number" step="0.5" min="1" value="${S.price[l].toFixed(2)}" data-k="mk.${M.id}.price.${l}" id="p-${M.id}-${l}" style="width:5.5em"></td><td class="num">$${(S.comp[l]*(W.fxOn(g,'war',M.id)?.88:1)).toFixed(2)}</td><td class="num">${by?fmt(by.s):'–'}${by&&by.d-by.s>0?` <span style="color:var(--bad)">−${fmt(by.d-by.s)}</span>`:''}</td><td class="num" style="color:${eff<.8?'var(--bad)':eff>1.1?'var(--ok)':'var(--mute)'}">${Math.round(eff*100)}%</td></tr>`}).join('');
+    return `<div class="unit"><div class="hd"><b>${M.name}</b><span>Brand awareness <b>${Math.round(S.aw)}</b>${meter(S.aw/100,'var(--jer)')}</span>${W.fxOn(g,'war',M.id)?'<span class="chip warn">Price war</span>':''}</div>
+    <div class="scroll"><table><thead><tr><th>Line</th><th class="num">Your price</th><th class="num">Rivals</th><th class="num">Sold</th><th class="num">Price pull</th></tr></thead><tbody>${rows}</tbody></table></div>
+    <div class="ctl"><label>Marketing $/wk<input type="number" step="500" min="0" value="${S.spend}" data-k="mk.${M.id}.spend" id="m-${M.id}"></label><div>Rent ${money(M.fix)}/wk · freight $${M.ship.toFixed(2)}/unit<br>${b?`Last week ${money(b.rev)} from ${fmt(b.sold)} units`:'No sales yet'}</div></div>
+    <div class="acts"><button class="btn sm warn" data-act="exit:${M.id}">${confirm==='exit'+M.id?'Click again to pull out':'Pull out of this market'}</button></div></div>`}).join('');
+  return `<h3>Markets</h3><p>Every market has its own climate, team loyalties, rival prices and brand awareness. <b>Price pull</b> is demand at your price compared with matching the rivals: under 100% you are pricier, over 100% you are undercutting them. Marketing lifts awareness slowly, and sold-out shelves knock it back.</p>
+  <p class="tip">Price elasticity: everyday clothes and online shoppers react most to price, coats least. A small price cut on an elastic line can raise revenue; on an inelastic line it mostly gives margin away.</p>
+  <div class="units">${cards}</div>`;
+}
+function paneDeals(){
+  const offers=g.offers.map(o=>{const L=LINES[o.line],free=g.inv[o.line].q+W.pipeline(g,o.line)-W.committed(g,o.line);
+    return `<div class="unit"><div class="hd">${dot(o.line)}<b>${esc(o.buyer)}</b><span>${money(o.qty*o.price)}</span></div>
+    <div><b>${fmt(o.qty)}</b> ${L.short.toLowerCase()} at <b>$${o.price.toFixed(2)}</b> each (retail list about $${L.price}), due week ${o.due-g.ys+1}. Stock plus orders on the way, less earlier promises: <b>${fmt(free)}</b>. Short deliveries pay ${C.PEN*100}% of the missing value.</div>
+    <div class="acts"><button class="btn sm go" data-act="accept:${o.id}">Accept</button><button class="btn sm" data-act="decline:${o.id}">Decline</button></div></div>`}).join('');
+  const deals=g.deals.map(d=>`<tr><td>${esc(d.buyer)}</td><td>${dot(d.line)}${LINES[d.line].short}</td><td class="num">${fmt(d.qty)}</td><td class="num">$${d.price.toFixed(2)}</td><td class="num">wk ${d.due-g.ys+1}</td></tr>`).join('');
+  return `<h3>Deals</h3><h4>Bulk order offers</h4>${offers?`<div class="units">${offers}</div>`:'<p>No offers this week. Retail chains call more often as a line comes into season.</p>'}
+  <h4>Promised deliveries</h4>${deals?`<div class="scroll"><table><thead><tr><th>Buyer</th><th>Line</th><th class="num">Units</th><th class="num">Price</th><th class="num">Due</th></tr></thead><tbody>${deals}</tbody></table></div>`:'<p>Nothing promised.</p>'}
+  <p class="tip">A bulk order is lower margin but certain volume, and it ships before retail. Taking one when stock is tight trades a sure sale for lost full-price sales.</p>`;
+}
+function paneLedger(){
+  const h=lastH(),y=g.ytd,rows=[['Sales','rev',1],['Cost of goods sold','cogs'],['Freight to markets','freight'],['Marketing','mkt'],['Rent, plant and HQ overhead','fixed'],['Holding cost','hold'],['Bulk order penalties','pen'],['Investments','capex'],['Interest on credit line','int']];
+  const op=k=>(k==='h'?h.profit:W.sum(hy().map(x=>x.profit)))||0,iv=W.sum(LK.map(l=>g.inv[l].v));
+  return `<h3>Ledger</h3><div class="scroll"><table><thead><tr><th>Profit and loss</th><th class="num">Last week</th><th class="num">Year to date</th></tr></thead><tbody>
+  ${rows.map(([l,k,pos])=>`<tr><td>${l}</td><td class="num">${pos||!h[k]?'':'−'}${money(h[k]||0)}</td><td class="num">${pos||!y[k]?'':'−'}${money(y[k]||0)}</td></tr>`).join('')}
+  <tr><td><b>Profit</b></td><td class="num"><b>${money(op('h'))}</b></td><td class="num"><b>${money(op('y'))}</b></td></tr></tbody></table></div>
+  <h4>Balance</h4><div class="scroll"><table><tbody>
+  <tr><td>Cash${g.cash<0?' (on the credit line)':''}</td><td class="num">${money(g.cash)}</td></tr>
+  <tr><td>Stock in the warehouse, at cost</td><td class="num">${money(iv)}</td></tr>
+  <tr><td>Paid for and on the way</td><td class="num">${money(W.sum(g.orders.map(o=>o.qty*o.unit)))}</td></tr>
+  <tr><td>Production paid last week</td><td class="num">${money(h.spend||0)}</td></tr></tbody></table></div>
+  <p>Production is paid when ordered but only counts against profit when the goods sell. That is why cash can fall while profit looks fine before a big season.</p>`;
+}
+function paneGuide(){
+  return `<h3>How to play</h3>
+  <h4>Each week</h4><p>Press <b>Next week</b>. Orders that are due arrive, bulk deliveries ship, then every open market buys what it wants at your prices from the warehouse. Your plant sews this week's plan, and rent, marketing and holding costs are paid.</p>
+  <h4>Making product</h4><p>Your plant is quick but limited and mid-priced. The nearshore partner takes 3 weeks; the overseas contractor is cheapest but takes about 7 weeks and needs big orders. Plan coats in summer.</p>
+  <h4>Selling</h4><p>Each market has its own price, rival price, awareness and climate. Coats barely sell in the South; jerseys sell best where football is big. Online reaches everyone but shoppers compare prices hard and parcels cost more.</p>
+  <h4>Scoring</h4><p>The board grades your profit at <b>3 months</b> (A ${kmoney(W.GR[13].A)}), <b>6 months</b> (A ${kmoney(W.GR[26].A)}) and <b>12 months</b> (A ${kmoney(W.GR[52].A)}). A and B also need you to keep shelves stocked, at least 90% and 85% sell-through. Profit counts goods when they sell, so building stock for winter doesn't hurt the 3-month grade, but market entry and upgrades do.</p>
+  <p><button class="btn sm warn" data-act="new">${confirm==='new'?'Click again to wipe this game':'Start a new company'}</button></p>`;
+}
+function renderFeed(){
+  $('#feed').innerHTML=g.feed.map(f=>{const o=f.offer&&g.offers.find(x=>x.id===f.offer);
+    return `<li class="tag-${f.tag}"><span class="wk">Wk ${f.w-g.ys+1}</span><span class="t">${esc(f.title)}</span><p>${esc(f.text)}</p>${f.note?`<p class="note">${esc(f.note)}</p>`:''}${o?`<p><button class="btn sm go" data-act="accept:${o.id}">Accept</button> <button class="btn sm" data-act="decline:${o.id}">Decline</button></p>`:''}</li>`}).join('');
+}
+function renderRM(){
+  const h=lastH(),rows=LK.map(l=>{const b=(h.byL||{})[l]||{rev:0,cogs:0,fr:0};return[l,b.rev-b.cogs-b.fr,b]}),mx=Math.max(1000,...rows.map(r=>Math.abs(r[1])));
+  $('#rm').innerHTML=rows.map(([l,v,b])=>`<div class="r"><span>${dot(l)}${LINES[l].short}</span><div class="tr"><i style="${v>=0?`left:50%;width:${v/mx*50}%`:`right:50%;width:${-v/mx*50}%`};background:${v>=0?COL[l]:'var(--bad)'}"></i></div><b class="num">${kmoney(v)}</b></div>`).join('')
+    +`<p style="font-size:14px;margin:8px 0 0;color:var(--mute)">${insight(rows)}</p>`;
+}
+function insight(rows){const top=[...rows].sort((a,b)=>b[1]-a[1])[0],cw=W.cal(g.week);
+  if(!lastH().byL)return 'Press Next week to see how each line earns.';
+  if(cw>=30&&cw<=40&&W.cover(g,'coat')<6)return `<b>Coat season is coming.</b> Expected coat sales climb sharply from October. Check the Production tab: overseas orders placed now land in about ${W.leadTime(g,'off')} weeks.`;
+  if((cw>=6&&cw<=14)&&g.inv.coat.q>2000)return `<b>${fmt(g.inv.coat.q)} coats</b> are left as winter ends. Cut coat prices or sell to the off-price jobber before they sit in the warehouse until fall.`;
+  return `<b>${LINES[top[0]].name}</b> earned the most last week.`}
+const cf=$('#cashfig');
+function drawCash(){const Wd=cf.clientWidth,H=cf.clientHeight;if(!Wd)return;
+  const h=hy(),pts=[{w:g.ys-1,c:h.length?h[0].cash-(h[0].profit||0):g.cash}].concat(h.map(x=>({w:x.w,c:x.cash}))),l=48,r=14,t=12,b=22;
+  const mx=Math.max(400000,...pts.map(p=>p.c))*1.05,mn=Math.min(0,...pts.map(p=>p.c))*1.05;
+  const X=w=>l+(Wd-l-r)*(w-g.ys+1)/52,Y=v=>t+(H-t-b)*(1-(v-mn)/(mx-mn));
+  const d=pts.map((p,i)=>`${i?'L':'M'}${X(p.w)},${Y(p.c)}`).join(''),last=pts[pts.length-1];
+  const tk=[mn<0?mn:0,mx/2,mx].map(v=>Math.round(v/50000)*50000);
+  cf.innerHTML=`<svg>${tk.map(v=>`<line x1="${l}" x2="${Wd-r}" y1="${Y(v)}" y2="${Y(v)}" stroke="var(--line)"/><text x="${l-6}" y="${Y(v)+4}" text-anchor="end" font-size="12" fill="var(--mute)">${v/1000}k</text>`).join('')}
+  ${[13,26].map(k=>`<line x1="${X(g.ys+k-1)}" x2="${X(g.ys+k-1)}" y1="${t}" y2="${H-b}" stroke="var(--line)" stroke-dasharray="3 4"/>`).join('')}
+  <path d="${d}" fill="none" stroke="var(--jer)" stroke-width="2.5"/><circle cx="${X(last.w)}" cy="${Y(last.c)}" r="4.5" fill="var(--red)"/>
+  <text x="${l}" y="${H-5}" font-size="12" fill="var(--mute)">July</text><text x="${X(g.ys+12)}" y="${H-5}" font-size="12" fill="var(--mute)" text-anchor="middle">3 mo</text><text x="${X(g.ys+25)}" y="${H-5}" font-size="12" fill="var(--mute)" text-anchor="middle">6 mo</text><text x="${Wd-r}" y="${H-5}" text-anchor="end" font-size="12" fill="var(--mute)">12 mo</text></svg>`}
+const cashRO=new ResizeObserver(drawCash);cashRO.observe(cf);
+
+function checkModal(c){
+  const final=c.at===52,all=g.checks.filter(x=>x.yr===g.yr);
+  $('#mbody').classList.remove('pane');
+  $('#mbody').innerHTML=`<h2>${final?'Year-end':c.label} board review</h2><div class="grade">${c.gr}</div>
+  <table><tbody><tr><td>Profit since July${g.yr>1?' of this year':''}</td><td class="num"><b>${money(c.profit)}</b></td></tr><tr><td>Sell-through (demand you could serve)</td><td class="num">${(c.fill*100).toFixed(1)}%</td></tr><tr><td>Brand</td><td class="num">${Math.round(g.rep)}/100</td></tr>
+  ${all.map(x=>`<tr><td>${x.label}</td><td class="num">${x.gr} · ${money(x.profit)}</td></tr>`).join('')}</tbody></table>
+  <p style="color:var(--mute)">At ${c.label}: A needs ${kmoney(W.GR[c.at].A)} with 90% sell-through, B ${kmoney(W.GR[c.at].B)} with 85%, C ${kmoney(W.GR[c.at].C)}.</p>
+  <p>${final?`<button class="btn go" data-act="extend">Keep going: another year</button> <button class="btn" data-act="new2">Start a new company</button> `:'<button class="btn go" data-act="close">Back to work</button> '}<button class="btn" data-act="close">Look around</button></p>`;
+  $('#modal').classList.add('on')}
+function showGuide(){$('#mbody').innerHTML=paneGuide()+'<p><button class="btn" data-act="close">Close</button></p>';$('#mbody').classList.add('pane');$('#modal').classList.add('on')}
+
+function renderAll(anim){stats();renderFeed();renderPane(anim);save()}
+function setPath(path,val){const ks=path.split('.');let o=g;for(let i=0;i<ks.length-1;i++)o=o[ks[i]];o[ks[ks.length-1]]=val}
+document.addEventListener('change',e=>{const el=e.target.closest('[data-k]');if(!el)return;
+  const v=el.type==='checkbox'?el.checked:el.type==='number'?Math.max(0,parseFloat(el.value)||0):el.value;
+  setPath(el.dataset.k,v);const id=el.id;renderAll(false);const n=id&&document.getElementById(id);if(n)n.focus()});
+document.addEventListener('input',e=>{if(e.target.closest('#o-qty,#o-src,#o-line')){const l=$('#o-line').value,s=$('#o-src').value,q=parseFloat($('#o-qty').value)||0;$('#o-note').textContent=`${fmt(q)} × $${W.unitCost(g,l,s).toFixed(2)} = ${money(q*W.unitCost(g,l,s))}, arriving about week ${g.week+W.leadTime(g,s)-g.ys+1}.${q<C.MOQ[s]?` Minimum order is ${fmt(C.MOQ[s])}.`:''}`}});
+function advance(n){if(g.over)return;confirm=null;for(let i=0;i<n&&!g.over;i++){W.step(g,false);if(g.newCheck||(g.offers.length&&n>1))break}
+  renderAll(true);if(g.newCheck){g.newCheck=false;save();checkModal(g.checks[g.checks.length-1])}}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(!b||b.disabled)return;const [a,arg]=b.dataset.act.split(':');
+  const spend=(amt,what)=>{if(!W.canSpend(g,amt)){W.log(g,'bad','Not enough cash',`${what} costs ${money(amt)} and your credit line is used up.`);return false}W.pl(g,'capex',amt);return true};
+  if(a!=='new'&&a!=='exit')confirm=null;
+  if(a==='tab'){tab=arg;renderPane();window.scrollTo({top:0});return}
+  if(a==='guide'){showGuide();return}
+  if(a==='next')return advance(1);
+  if(a==='next4')return advance(4);
+  if(a==='review'){const c=g.checks.filter(x=>x.yr===g.yr).pop();if(c)checkModal(c);return}
+  if(a==='close'){$('#modal').classList.remove('on');return}
+  if(a==='order'){const r=W.order(g,$('#o-src').value,$('#o-line').value,parseFloat($('#o-qty').value)||0);
+    if(r!=='ok')W.log(g,'bad','Order not placed',r==='moq'?`That factory's minimum is ${fmt(C.MOQ[$('#o-src').value])} units.`:r==='cash'?'Not enough cash or credit for that order.':'Enter a quantity.')}
+  if(a==='nprice'){const v=Math.max(1,parseFloat($('#np-'+arg).value)||0);for(const M of MK)g.mk[M.id].price[arg]=v}
+  if(a==='clear'){const q=Math.min(g.inv[arg].q,Math.max(0,parseFloat($('#cl-'+arg).value)||0)),I=g.inv[arg],avg=I.q?I.v/I.q:0;if(q>0){I.q-=q;I.v=Math.max(0,I.v-q*avg);const rv=q*LINES[arg].price*C.CLEAR;
+    g.cur.rev=(g.cur.rev||0)+rv;g.ytd.rev=(g.ytd.rev||0)+rv;g.cash+=rv;W.pl(g,'cogs',q*avg,false);
+    W.log(g,'info',`Cleared ${fmt(q)} ${LINES[arg].short.toLowerCase()}`,`Sold to an off-price jobber for ${money(rv)} against ${money(q*avg)} at cost.`,'Markdowns hurt, but stock that sits until next season ties up cash and keeps costing to hold.')}}
+  if(a==='upg'&&!g.up[arg]){const nm={logos:'Licensed team logos',insul:'Premium insulation',ocean:'Express ocean contract'}[arg];if(spend(C.UP[arg],nm)){g.up[arg]=true;W.log(g,'deal',`${nm} live`,'The upgrade takes effect next week.')}}
+  if(a==='expand'&&!g.capBuild){if(spend(C.EXPAND,'New sewing lines')){g.capBuild={add:C.EXPADD,ready:g.week+4};W.log(g,'deal','Sewing lines ordered',`+${fmt(C.EXPADD)} std units a week from week ${g.week+4-g.ys+1}.`)}}
+  if(a==='enter'){const M=W.mk(arg);if(!g.mk[arg].open&&spend(M.entry,`Entering the ${M.name}`)){g.mk[arg].open=true;g.mk[arg].aw=Math.max(g.mk[arg].aw,30);g.mk[arg].spend=Math.max(g.mk[arg].spend,3000);W.log(g,'deal',`Launched in the ${M.name}`,`Shelves are stocked from next week. Awareness starts low, so marketing matters here.`)}}
+  if(a==='exit'){if(confirm!=='exit'+arg){confirm='exit'+arg;renderPane();return}confirm=null;g.mk[arg].open=false;W.log(g,'info',`Pulled out of the ${W.mk(arg).name}`,'No more rent or marketing there. Re-entering costs the full entry fee.')}
+  if(a==='accept'){const o=g.offers.find(x=>x.id===+arg);if(o){g.deals.push({...o});g.offers=g.offers.filter(x=>x!==o);W.log(g,'deal',`Signed with ${o.buyer}`,`${fmt(o.qty)} ${LINES[o.line].short.toLowerCase()} due week ${o.due-g.ys+1}.`)}}
+  if(a==='decline'){g.offers=g.offers.filter(x=>x.id!==+arg)}
+  if(a==='new'){if(confirm!=='new'){confirm='new';showGuide();return}confirm=null;g=W.newGame();prevT={};$('#modal').classList.remove('on')}
+  if(a==='new2'){g=W.newGame();prevT={};$('#modal').classList.remove('on')}
+  if(a==='extend'&&g.over){W.extend(g);$('#modal').classList.remove('on')}
+  renderAll(false);
+});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')$('#modal').classList.remove('on')});
+window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
+}
+</script>
+</body>
+</html>

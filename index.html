@@ -186,7 +186,7 @@ footer p{margin:0 0 6px}
 <footer class="band">
   <div class="wrap">
     <p><b style="color:var(--ink)">Freightworks</b> is a working name for the family.</p>
-    <p>Some games open on claude.ai and some on the web; you may be asked to sign in to open a claude.ai game.</p>
+    <p>Every game runs in your browser; nothing to install or sign in to.</p>
   </div>
 </footer>
 
@@ -194,9 +194,9 @@ footer p{margin:0 0 6px}
 {
 const games=[
  {key:'air',mode:'Air',name:'Jetstream',short:'Jetstream',c:'var(--air)',pitch:'Run an airline from one real US airport, flying real aircraft from the Dash 8-400 to the 777-300ER.',twist:'Live clock: aircraft wear every hour, and fares, service and rivals decide your share.',status:'Most complete build',href:'https://tenstp10-maker.github.io/jetstream-/'},
- {key:'truck',mode:'Trucking',name:'Mile Marker Freight',short:'Mile Marker',c:'var(--truck)',pitch:'Run a trucking company from one depot with cargo vans, box trucks and tractor-trailers.',twist:'Drivers are the scarce resource: wages, benefits and turnover decide who grows.',status:'Playable prototype',href:'https://claude.ai/artifact/9543thiGPuY7gMhu3VzpnT'},
- {key:'rail',mode:'Rail',name:'Railhead Freight',short:'Railhead',c:'var(--rail)',pitch:'Run a freight railroad from one yard with switchers, road diesels and heavy haulers.',twist:'Track matters: grades limit what a locomotive can pull, and worn track brings slow orders.',status:'Playable prototype',href:'https://claude.ai/artifact/AbmG9qdYLPxS7UgGpUbEqg'},
- {key:'ocean',mode:'Ocean shipping',name:'Deep Draft Freight',short:'Deep Draft',c:'var(--ocean)',pitch:'Run a shipping line from one home port with container ships and bulk carriers.',twist:'Fleet speed: slow down to save fuel or run fast to win cargo, across 13 trade lanes.',status:'Playable prototype',href:'https://claude.ai/artifact/SiQJBQReBjtLJ7gVMS75op',alt:{label:'Web version',href:'https://tenstp10-maker.github.io/blue-ocean-/'}}
+ {key:'truck',mode:'Trucking',name:'Mile Marker Freight',short:'Mile Marker',c:'var(--truck)',pitch:'Run a trucking company from one depot with cargo vans, box trucks and tractor-trailers.',twist:'Drivers are the scarce resource: wages, benefits and turnover decide who grows.',status:'Playable prototype',href:'freight-tycoon/'},
+ {key:'rail',mode:'Rail',name:'Railhead Freight',short:'Railhead',c:'var(--rail)',pitch:'Run a freight railroad from one yard with switchers, road diesels and heavy haulers.',twist:'Track matters: grades limit what a locomotive can pull, and worn track brings slow orders.',status:'Playable prototype',href:'rail-tycoon/'},
+ {key:'ocean',mode:'Ocean shipping',name:'Deep Draft Freight',short:'Deep Draft',c:'var(--ocean)',pitch:'Run a shipping line from one home port with container ships and bulk carriers.',twist:'Fleet speed: slow down to save fuel or run fast to win cargo, across 13 trade lanes.',status:'Playable prototype',href:'shipping-tycoon/',alt:{label:'Web version',href:'https://tenstp10-maker.github.io/blue-ocean-/'}}
 ];
 const dash={air:'2 8',truck:'',rail:'14 7',ocean:'1 8'};
 const line=(k,w)=>`<svg width="${w}" height="10" aria-hidden="true"><path d="M3 5 H${w-3}" stroke="var(--${k})" stroke-width="4" stroke-linecap="round" stroke-dasharray="${dash[k]}"/></svg>`;
