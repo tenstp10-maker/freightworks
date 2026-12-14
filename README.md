@@ -29,5 +29,6 @@ Every game page links to its other edition (weekly or live clock) and back to th
 | [`freight-family-pitch/`](freight-family-pitch/) | Freightworks family pitch (PDF plus HTML source) |
 | [`modal-shift-concept/`](modal-shift-concept/) | Modal Shift game design concept (PDF plus HTML source) |
 | [`freightworks-home/`](freightworks-home/) | Copy of the landing page source |
+| [`assets/`](assets/) | Landing page hero art (`hero.jpg`) |
 
 Games save progress in the browser's local storage.
