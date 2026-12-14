@@ -38,6 +38,9 @@ select,input{background:var(--bg);border:1px solid var(--line);border-radius:10p
 .spd{display:flex;border:1px solid var(--line);border-radius:10px;overflow:hidden;flex:none}
 .spd button{border:0;border-radius:0;min-height:38px;padding:0 9px;background:transparent;font:700 14px var(--fc)}
 .spd button.on{background:var(--ink);color:var(--bg)}
+.tmode .s{display:none}@media(max-width:600px){.tmode .l{display:none}.tmode .s{display:inline}}
+#bWeek{flex:none;min-height:38px;padding:0 12px;font:700 14px var(--fc)}
+body.wk #spd{display:none}body:not(.wk) #bWeek{display:none}
 main{padding:12px max(12px,env(safe-area-inset-right)) calc(86px + env(safe-area-inset-bottom)) max(12px,env(safe-area-inset-left));max-width:1240px;margin:0 auto}
 .view{display:none}.view.on{display:block}
 h2{font:700 26px/1.1 var(--f);margin:6px 0 12px;text-wrap:balance}
@@ -57,6 +60,8 @@ h3{font:700 17px var(--f);margin:18px 0 8px}
   <div class="hname"><b id="hName">Jetstream</b><span id="hTime">Jan 1 · 06:00</span></div>
   <div class="cash"><b class="num" id="hCash">$0</b><span id="hDelta">today $0</span></div>
   <button class="hsave" id="hSave" aria-label="Save and load"><svg viewBox="0 0 24 24"><path d="M5 3h11l3 3v15H5z"/><path d="M8 3v6h8V3"/><rect x="8" y="13" width="8" height="5"/></svg><span>Save</span></button>
+  <div class="spd tmode" id="tmode" role="radiogroup" aria-label="How time moves"><button data-m="week" role="radio"><span class="l">Weekly turns</span><span class="s">Weekly</span></button><button data-m="live" role="radio"><span class="l">Live clock</span><span class="s">Live</span></button></div>
+  <button class="pri" id="bWeek">Next week</button>
   <div class="spd" id="spd"><button data-s="0" aria-label="Pause">❚❚</button><button data-s="1">1×</button><button data-s="10" class="on">10×</button><button data-s="60">60×</button></div>
 </header>
 <main>
@@ -1314,6 +1319,8 @@ const toast = msg => { const d = document.createElement('div'); d.textContent = 
 const store = { get() { try { return JSON.parse(localStorage.getItem(KEY)); } catch (e) { return null; } }, set(g) { try { g.lastReal = Date.now(); localStorage.setItem(KEY, JSON.stringify(g)); } catch (e) { } }, clear() { try { localStorage.removeItem(KEY); } catch (e) { } } };
 
 let G = null, speed = 10, view = 'dash';
+// time mode: 'live' runs the clock (pause/1x/10x/60x); 'week' stops it and Next week plays the next 7 days at once. Same game, same save.
+let tmode = (() => { try { return localStorage.getItem('jetstream_time_mode'); } catch (e) { return null; } })() === 'week' ? 'week' : 'live';
 
 /* ---------------- views ---------------- */
 function show(v) {
@@ -1324,6 +1331,22 @@ function show(v) {
   if (v === 'dash') requestAnimationFrame(() => { sizeMap(); });
 }
 $('#nav').onclick = e => { const b = e.target.closest('button'); if (b) show(b.dataset.v); };
+function setTimeMode(m) {
+  tmode = m === 'week' ? 'week' : 'live'; try { localStorage.setItem('jetstream_time_mode', tmode); } catch (e) { }
+  document.body.classList.toggle('wk', tmode === 'week');
+  document.querySelectorAll('#tmode button').forEach(b => { const on = b.dataset.m === tmode; b.classList.toggle('on', on); b.setAttribute('aria-checked', on); });
+  if (G) renderHeader();
+}
+$('#tmode').onclick = e => { const b = e.target.closest('button'); if (b) setTimeMode(b.dataset.m); };
+// play to 06:00 on the first day of the next week (finishes a part-played week too); stops early for a scenario alert or the end
+function advanceWeek() {
+  if (!G || G.over || !$('#ovStart').hidden) return;
+  const target = (Math.floor(E.dayOf(G.t) / 7) + 1) * 7 * E.DAY + 360;
+  while (G.t < target && !G.over && !(G.scn && G.scn.alert)) E.step(G, Math.min(5, target - G.t));
+  acc = 0; renderHeader(); renderView(true); save();
+}
+$('#bWeek').onclick = advanceWeek;
+setTimeMode(tmode);
 $('#spd').onclick = e => { const b = e.target.closest('button'); if (!b) return; speed = +b.dataset.s; document.querySelectorAll('#spd button').forEach(x => x.classList.toggle('on', x === b)); };
 document.querySelectorAll('[data-close]').forEach(b => b.onclick = () => b.closest('.ov').hidden = true);
 document.querySelectorAll('.ov').forEach(o => o.addEventListener('click', e => { if (e.target === o && o.id !== 'ovStart') o.hidden = true; }));
@@ -1332,7 +1355,7 @@ document.querySelectorAll('.ov').forEach(o => o.addEventListener('click', e => {
 const todayProfit = T => T.rev - (T.fuel + T.crew + T.mx + T.fees + T.service + T.lease + T.overhead + T.interest);
 function renderHeader() {
   $('#hTail').textContent = G.code; $('#hName').textContent = G.name;
-  $('#hTime').textContent = `${E.dateLabel(G.t)} · ${E.clock(G.t)}`;
+  $('#hTime').textContent = tmode === 'week' ? `Week ${Math.floor(E.dayOf(G.t) / 7) + 1} · ${E.dateLabel(G.t)}` : `${E.dateLabel(G.t)} · ${E.clock(G.t)}`;
   $('#hCash').textContent = money(G.cash); $('#hCash').className = 'num ' + (G.cash < 0 ? 'neg' : '');
   const p = todayProfit(G.today); $('#hDelta').innerHTML = `today <span class="${cls(p)}">${money(p, 1)}</span>`;
 }
@@ -2448,7 +2471,7 @@ function save() { if (G && $('#ovStart').hidden) { store.set(G); lastLocalSave =
 let lastCloudTry = performance.now(), last = performance.now(), lastUi = 0, lastSave = 0, acc = 0, overShown = false;
 function frame(now) {
   const dt = Math.min(0.25, (now - last) / 1000); last = now;
-  if (G && speed > 0 && $('#ovStart').hidden) {
+  if (G && tmode === 'live' && speed > 0 && $('#ovStart').hidden) {
     acc += dt * speed;
     while (acc >= 1) { E.step(G, Math.min(5, Math.floor(acc))); acc -= Math.min(5, Math.floor(acc)); if (acc > 600) acc = 0; }
   }
@@ -2468,7 +2491,7 @@ const saved = store.get();
 if (saved && saved.v === 1 && !saved.over) {
   E.trimNews(saved); E.pruneStations(saved); G = saved;
   const away = Date.now() - (G.lastReal || Date.now());
-  if (away > 60e3 && G.fleet.length && !G.scn) {
+  if (away > 60e3 && G.fleet.length && !G.scn && tmode === 'live') {
     const r = E.catchUp(G, away, 1, E.DAY);
     if (r.flights > 0) { $('#awayText').textContent = `Your airline kept flying for ${Math.round(r.mins / 60)} game hours: ${r.flights} flights operated, cash ${money(r.cash, 1)}.`; $('#ovAway').hidden = false; }
   }
@@ -2492,6 +2515,6 @@ requestAnimationFrame(frame);
 })();
 </script>
 <!-- freightworks-edition-link -->
-<nav aria-label="Other editions" style="padding:14px 16px 22px;text-align:center;font:14px/1.5 system-ui,sans-serif"><a href="../jetstream-weekly/" style="color:inherit;font-weight:600">Play the weekly edition</a> · <a href="../" style="color:inherit">All Freightworks games</a></nav>
+<nav aria-label="More games" style="padding:14px 16px 22px;text-align:center;font:14px/1.5 system-ui,sans-serif"><a href="../" style="color:inherit;font-weight:600">All Freightworks games</a></nav>
 </body>
 </html>

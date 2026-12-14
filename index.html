@@ -107,7 +107,7 @@ footer p{margin:0 0 6px}
 <section class="band" id="games">
   <div class="wrap">
     <h2>Pick a game</h2>
-    <p class="lede">Each game starts you with one base and a little cash. Win freight or passengers, put vehicles on routes, and grow the network.</p>
+    <p class="lede">Each game starts you with one base and a little cash. Win freight or passengers, put vehicles on routes, and grow the network. Every game plays in weekly turns or on a live clock from January 1, and you can switch between them any time from the game's header.</p>
     <div class="games" id="list"></div>
   </div>
 </section>
@@ -131,10 +131,10 @@ footer p{margin:0 0 6px}
 <script>
 {
 const games=[
- {key:'air',mode:'Air',name:'Jetstream',short:'Jetstream',c:'var(--air)',pitch:'Run an airline from one real US airport, flying real aircraft from the Dash 8-400 to the 777-300ER.',twist:'Live clock: aircraft wear every hour, and fares, service and rivals decide your share.',status:'Most complete build',href:'jetstream/',alts:[{label:'Weekly turns',href:'jetstream-weekly/'}]},
- {key:'truck',mode:'Trucking',name:'Mile Marker Freight',short:'Mile Marker',c:'var(--truck)',pitch:'Run a trucking company from one depot with cargo vans, box trucks and tractor-trailers.',twist:'Drivers are the scarce resource: wages, benefits and turnover decide who grows.',status:'Playable prototype',href:'freight-tycoon/',alts:[{label:'Live clock',href:'live/freight-tycoon/'}]},
- {key:'rail',mode:'Rail',name:'Railhead Freight',short:'Railhead',c:'var(--rail)',pitch:'Run a freight railroad from one yard with switchers, road diesels and heavy haulers.',twist:'Track matters: grades limit what a locomotive can pull, and worn track brings slow orders.',status:'Playable prototype',href:'rail-tycoon/',alts:[{label:'Live clock',href:'live/rail-tycoon/'}]},
- {key:'ocean',mode:'Ocean shipping',name:'Deep Draft Freight',short:'Deep Draft',c:'var(--ocean)',pitch:'Run a shipping line from one home port with container ships and bulk carriers.',twist:'Fleet speed: slow down to save fuel or run fast to win cargo, across 13 trade lanes.',status:'Playable prototype',href:'shipping-tycoon/',alts:[{label:'Live clock',href:'live/shipping-tycoon/'},{label:'Web version',href:'https://tenstp10-maker.github.io/blue-ocean-/'}]}
+ {key:'air',mode:'Air',name:'Jetstream',short:'Jetstream',c:'var(--air)',pitch:'Run an airline from one real US airport, flying real aircraft from the Dash 8-400 to the 777-300ER.',twist:'Aircraft wear every hour, and fares, service and rivals decide your share.',status:'Most complete build',href:'jetstream/'},
+ {key:'truck',mode:'Trucking',name:'Mile Marker Freight',short:'Mile Marker',c:'var(--truck)',pitch:'Run a trucking company from one depot with cargo vans, box trucks and tractor-trailers.',twist:'Drivers are the scarce resource: wages, benefits and turnover decide who grows.',status:'Playable prototype',href:'freight-tycoon/'},
+ {key:'rail',mode:'Rail',name:'Railhead Freight',short:'Railhead',c:'var(--rail)',pitch:'Run a freight railroad from one yard with switchers, road diesels and heavy haulers.',twist:'Track matters: grades limit what a locomotive can pull, and worn track brings slow orders.',status:'Playable prototype',href:'rail-tycoon/'},
+ {key:'ocean',mode:'Ocean shipping',name:'Deep Draft Freight',short:'Deep Draft',c:'var(--ocean)',pitch:'Run a shipping line from one home port with container ships and bulk carriers.',twist:'Fleet speed: slow down to save fuel or run fast to win cargo, across 13 trade lanes.',status:'Playable prototype',href:'shipping-tycoon/',alts:[{label:'Web version',href:'https://tenstp10-maker.github.io/blue-ocean-/'}]}
 ];
 const dash={air:'2 8',truck:'',rail:'14 7',ocean:'1 8'};
 const line=(k,w)=>`<svg width="${w}" height="10" aria-hidden="true"><path d="M3 5 H${w-3}" stroke="var(--${k})" stroke-width="4" stroke-linecap="round" stroke-dasharray="${dash[k]}"/></svg>`;
