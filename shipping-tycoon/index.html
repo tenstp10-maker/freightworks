@@ -484,7 +484,7 @@ function stats0(){
 
 /* ---------- sea chart ---------- */
 const map=$('#map');
-function laneState(r){const dem=W.demEst(g,r),cap=W.capEst(g,r);return{dem,cap,st:dem<=0?'none':cap<=0?'none-cap':cap<dem*1.02?'short':'ok'}}
+function laneState(r){const dem=W.demEst(g,r),cap=W.capEst(g,r);return{dem,cap,st:dem<=0?'none':cap<=0?'none-cap':cap<dem*.98?'short':'ok'}}
 function drawMap(){
   const Wd=map.clientWidth,H=map.clientHeight;if(!Wd)return;
   const vert=Wd<560,pad=12,h=lastH(),pos={},RS=depLanes(),nl=Math.ceil(RS.length/2),left=RS.slice(0,nl).map(r=>r.id),right=RS.slice(nl).map(r=>r.id);

@@ -503,7 +503,7 @@ function stats0(){
 /* ---------- map ---------- */
 const map=$('#map');
 function laneState(r){const dem=W.demEst(g,r),tc=W.trainCap(g,r),cc=W.carCap(g,r),cap=Math.min(tc,cc);
-  return{dem,cap,tc,cc,st:dem<=0?'none':tc<=0?'none-cap':cap<dem*1.02?'short':'ok'}}
+  return{dem,cap,tc,cc,st:dem<=0?'none':tc<=0?'none-cap':cap<dem*.98?'short':'ok'}}
 function drawMap(){
   const Wd=map.clientWidth,H=map.clientHeight;if(!Wd)return;
   const vert=Wd<560,pad=12,h=lastH(),pos={},RS=depRoutes(),nl=Math.ceil(RS.length/2),left=RS.slice(0,nl).map(r=>r.id),right=RS.slice(nl).map(r=>r.id);
@@ -538,7 +538,7 @@ function drawMap(){
     s+=tx(x,p.y+22,vert?r.short:r.name,'font-size="14" font-weight="600" fill="var(--ink)"');
     if(!vert)s+=tx(p.x+p.w-12,p.y+22,`${r.miles} mi`,'font-size="12" fill="var(--mute)" text-anchor="end"');
     s+=tx(x,p.y+41,vert?`${ss.length} shipper${ss.length===1?'':'s'}`:`${ss.length} shipper${ss.length===1?'':'s'} · ~${fmt(L.dem)} cars/wk`,'font-size="12" fill="var(--mute)"');
-    s+=tx(x,p.y+60,vert?`cap ${fmt(L.cap)}`:L.cc<L.tc&&L.cc<L.dem*1.02?`Capacity ~${fmt(L.cap)} · short of railcars`:`Capacity ~${fmt(L.cap)} carloads`,`font-size="12" fill="${stc==='var(--ink)'?'var(--mute)':stc}"`)+bar(x,p.y+66,bw,L.dem?L.cap/L.dem/1.5:0,L.st==='ok'?'var(--yel)':L.st==='short'?'var(--off)':'var(--bad)');
+    s+=tx(x,p.y+60,vert?`cap ${fmt(L.cap)}`:L.cc<L.tc&&L.cc<L.dem*.98?`Capacity ~${fmt(L.cap)} · short of railcars`:`Capacity ~${fmt(L.cap)} carloads`,`font-size="12" fill="${stc==='var(--ink)'?'var(--mute)':stc}"`)+bar(x,p.y+66,bw,L.dem?L.cap/L.dem/1.5:0,L.st==='ok'?'var(--yel)':L.st==='short'?'var(--off)':'var(--bad)');
     if(L.dem)s+=`<line x1="${x+bw/1.5}" x2="${x+bw/1.5}" y1="${p.y+63}" y2="${p.y+76}" stroke="var(--ink)" stroke-width="1.5"/>`;
     s+=tx(x,p.y+94,vs.length?vs.map(v=>v.unit+(W.drvOf(g,v)?'':'*')+(v.svc?'u':'')).join(vert?' ':'  '):(ss.length?'No train assigned':'No contracts yet'),`font-size="12" font-weight="600" fill="${vs.length?'var(--ink)':ss.length?'var(--bad)':'var(--mute)'}"`);
     if(!vert)s+=tx(p.x+p.w-12,p.y+94,g.tw[r.id]?'Track gang':`Track ${Math.round(tc)}%`,`font-size="12" fill="${g.tw[r.id]?'var(--yel)':condCol(tc)}" text-anchor="end"`);
