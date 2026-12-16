@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Railhead Freight Tycoon</title>
-<meta name="claude:search" content="A rail freight tycoon game. Run a freight railroad out of a rail yard: lease locomotives and railcars, hire train crews, run manifest and unit trains on branch lines to grain elevators, mines, mills, plants and intermodal ramps, keep track in shape, book charter moves and win shipper contracts. Drawn as a track map with trains running lines out of the yard. Play it in weekly turns, or flip a switch in the header to a live clock that runs from January 1 with pause, 1x, 10x and 60x speeds. Both modes share one company and one save.">
+<meta name="claude:search" content="A rail freight tycoon game. Run a freight railroad out of a rail yard: lease or buy locomotives and railcars, hire train crews, run manifest and unit trains on branch lines to grain elevators, mines, mills, plants and intermodal ramps, keep track in shape, book spot jobs at each yard and win shipper contracts. Drawn as a track map with trains running lines out of the yard. Play it in weekly turns, or flip a switch in the header to a live clock that runs from January 1 with pause, 1x, 10x and 60x speeds. Both modes share one company and one save.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
@@ -160,13 +160,15 @@ const sum=a=>a.reduce((x,y)=>x+y,0);
 const bump=(w,c,s)=>Math.exp(-(((w-c)/s)**2));
 const pick=a=>a[Math.floor(R()*a.length)];
 const C={CARH:.08,FPC:.08,YARD:3000,PERLINE:700,WEEKS:26,CON:13,GUAR:24,SWH:1.5,TERMH:2,UNITH:4,CHARGE:150,PITCH:2500,HIRE:{Local:3000,Main:5000},
-  UP:{ctc:60000,train:45000,benefits:30000},BENWK:150,MISS:1500,BLOCK:5,BLOCKSET:1500,LMOVE:3000,CMOVE:2000};
+  UP:{ctc:60000,train:45000,benefits:30000},BENWK:150,MISS:1500,BLOCK:5,BLOCKSET:1500,LMOVE:3000,CMOVE:2000,OD:.01,ODMAX:250000};
 const LT={
-  sw:{name:'Yard switcher',short:'Switcher',hp:1500,max:25,gpm:2.2,maint:.8,lease:1500,setup:4000,wear:900,qual:'Local',pre:'SW',maxMi:120},
-  gp:{name:'Road diesel',short:'Road',hp:3000,max:50,gpm:3.6,maint:1.3,lease:2800,setup:8000,wear:1100,qual:'Local',pre:'GP'},
-  ac:{name:'Heavy hauler',short:'Heavy',hp:4400,max:90,gpm:5,maint:1.9,lease:4500,setup:12000,wear:1300,qual:'Main',pre:'AC'}};
+  sw:{name:'Yard switcher',short:'Switcher',hp:1500,max:25,gpm:2.2,maint:.8,lease:1500,setup:4000,price:150000,wear:900,qual:'Local',pre:'SW',maxMi:120},
+  gp:{name:'Road diesel',short:'Road',hp:3000,max:50,gpm:3.6,maint:1.3,lease:2800,setup:8000,price:280000,wear:1100,qual:'Local',pre:'GP'},
+  ac:{name:'Heavy hauler',short:'Heavy',hp:4400,max:90,gpm:5,maint:1.9,lease:4500,setup:12000,price:450000,wear:1300,qual:'Main',pre:'AC'}};
 const CT={box:{name:'Boxcar',pl:'Boxcars',lease:90},hop:{name:'Covered hopper',pl:'Covered hoppers',lease:85},ore:{name:'Open hopper',pl:'Open hoppers',lease:75},
   tank:{name:'Tank car',pl:'Tank cars',lease:130},flat:{name:'Flatcar',pl:'Flatcars',lease:95},rack:{name:'Autorack',pl:'Autoracks',lease:190},well:{name:'Well car',pl:'Well cars',lease:150}};
+for(const t in CT)CT[t].price=CT[t].lease*45; // buying a car pays back in about 45 weeks of lease
+const CARUP=.12; // owned cars: inspection and repairs, as a share of the lease rate
 const DEPOTS=[
   {id:'cj',name:'Cedar Junction yard',town:'Cedar Junction',price:350000,blurb:'A busy junction in farm and factory country: an industrial belt, a grain line, a river sub, a mountain timber line, a coal branch and the main line east.'},
   {id:'sm',name:'Saltmarsh port terminal',town:'Saltmarsh Harbor',price:420000,blurb:'A container port: dock spurs, a coast route, a valley line inland and a busy port corridor.'},
@@ -227,6 +229,8 @@ const depot=id=>DEPOTS.find(d=>d.id===id);
 const owns=(g,rid)=>g.own.includes(rid);
 const ownedRoutes=g=>ROUTES.filter(r=>owns(g,r.id));
 const mkStore=([id,name,kind,rt,base,rate,anchor])=>({id,name,kind,route:rt,base,rate,list:rate,mult:1,signed:false,sat:70,left:0,last:null,anchor:!!anchor});
+const locoVal=v=>v.own?Math.round(LT[v.type].price*(.5+.35*v.cond/100)/500)*500:0;
+const carSell=t=>Math.round(CT[t].price*.7);
 const money0=n=>'$'+Math.round(n).toLocaleString('en-US');
 let K=1;
 function book1(g,f,a){const k=K;K=1;book(g,f,a);K=k}
@@ -256,9 +260,12 @@ function canDrive(d,v){return LT[v.type].qual!=='Main'||d.lic==='Main'}
 function canRun(v,r){return !(r.light&&v.type==='ac')&&!(v.type==='sw'&&r.miles>LT.sw.maxMi)}
 function drvOf(g,v){return v.driver?g.drv.find(d=>d.id===v.driver):null}
 function spotH(g,v){return sum(g.spot.filter(L=>L.veh===v.id).map(L=>L.hours))}
-function carHave(g,dep,t){return (g.cars[dep]||{})[t]||0}
+function carLeased(g,dep,t){return (g.cars[dep]||{})[t]||0}
+function carOwned(g,dep,t){return ((g.cown||{})[dep]||{})[t]||0}
+function carHave(g,dep,t){return carLeased(g,dep,t)+carOwned(g,dep,t)}
+function carTotal(g,dep){return Object.keys(CT).reduce((a,t)=>a+carHave(g,dep,t),0)}
 function carNeed(g,dep,t){return sum(ownedRoutes(g).filter(r=>r.dep===dep).flatMap(r=>signedOn(g,r.id).filter(s=>KIND[s.kind].car===t).map(s=>storeMean(s,g.week)/turns(r))))}
-function carBooked(g,dep,t){return sum(g.spot.filter(L=>L.car===t&&(g.veh.find(v=>v.id===L.veh)||{}).depot===dep).map(L=>L.cars))}
+function carBooked(g,dep,t){return sum(g.spot.filter(L=>L.car===t&&!L.pc&&(g.veh.find(v=>v.id===L.veh)||{}).depot===dep).map(L=>L.cars))}
 function carFillEst(g,dep,t){const n=carNeed(g,dep,t);return n>0?Math.min(1,Math.max(0,carHave(g,dep,t)-carBooked(g,dep,t))/n):1}
 function unitDem(g,v){const s=g.stores.find(x=>x.id===v.svc);return s&&s.signed?storeMean(s,g.week):0}
 function trainCap(g,r){const tM=tripM(g,r),tU=tripU(g,r);
@@ -276,9 +283,10 @@ function freeEst(g,v){const r=v.route&&route(v.route);let used=spotH(g,v);
   return Math.max(0,g.pol.hrs-used)}
 function mkDriver(g,lic){const exp=Math.round(R()**1.5*20),mk=wageMkt(g,lic);
   return{id:g.nid++,name:pick(FIRST)+' '+pick(LAST),lic,exp,safety:Math.round(clamp(55+exp*1.6+gauss()*10,30,98)),ask:Math.round(mk*(.92+exp*.008+R()*.08)*4)/4}}
-function mkLoad(g){const [goods,car,a,b,k]=pick(CHARTER),cars=a+Math.floor(R()*(b-a+1)),miles=Math.round((150+R()*350)/10)*10;
-  const pay=Math.round(miles*cars*k*spotRate(g)/2.2*(.9+R()*.2)/50)*50;
-  return{id:g.nid++,goods,car,cars,miles,pay,hours:+(miles/40+4).toFixed(1),to:pick(TOWNS)}}
+function mkLoad(g,dep){const [goods,car,a,b,k]=pick(CHARTER),cars=a+Math.floor(R()*(b-a+1)),miles=Math.round((150+R()*350)/10)*10;
+  const pc=R()<.45?1:0; // about half the jobs come with the shipper's own cars, for less money
+  const pay=Math.round(miles*cars*k*spotRate(g)/2.2*(.9+R()*.2)*(pc?.7:1)/50)*50;
+  return{id:g.nid++,goods,car,cars,miles,pay,pc,hours:+(miles/40+4).toFixed(1),to:pick(TOWNS),dep:dep||g.deps[0]}}
 
 function step(g,quiet,f=1,end=true){K=f;try{
   const w=g.week,PR=x=>1-Math.pow(1-Math.min(1,x),f);
@@ -292,12 +300,12 @@ function step(g,quiet,f=1,end=true){K=f;try{
     if(v.avail>0&&(v.route||g.spot.some(L=>L.veh===v.id))){const p=((100-v.cond)/100)**2*.5;
       if(R()<PR(p)){const cost=Math.round((4000+R()*8000)/100)*100;book1(g,'maint',cost);v.avail=Math.round(v.avail*.45);v.cond=Math.min(100,v.cond+12);v.broke=true;if(f<1)v.down=Math.max(v.down,.35);
         if(!quiet)log(g,'bad',`${v.unit} broke down`,`A traction motor failed out on the line. Repairs cost ${money0(cost)} and ${f<1?'a few days':'most of the week'}.`,'Breakdowns climb fast as condition drops. A planned shop visit is cheaper.')}}}
-  const pool={};for(const id of g.deps)pool[id]=Object.assign({},g.cars[id]||{});
+  const pool={};for(const id of g.deps){pool[id]={};for(const t in CT)pool[id][t]=carHave(g,id,t)}
   // charter moves run first: a booked move starts at the next midnight and is paid over the following 7 days
   for(const L of g.spot){const v=g.veh.find(x=>x.id===L.veh),P=v&&pool[v.depot];
-    if(!L.go){if(v&&v.avail-v.hrs>=L.hours&&LT[v.type].max>=L.cars&&P&&(P[L.car]||0)>=L.cars){L.go=1;L.d=0}
-      else{L.dead=1;book1(g,'charge',C.MISS);g.rep=Math.max(0,g.rep-2);if(!quiet)log(g,'bad','Charter move missed',`${v?v.unit:'The locomotive'} could not run ${L.goods} to ${L.to}. The shipper charged a ${money0(C.MISS)} cancellation fee.`,'A charter needs crew hours, a locomotive strong enough, and enough free cars of the right type in the yard.');continue}}
-    if(v){v.hrs+=Math.min(L.hours,Math.max(0,v.avail-v.hrs));v.mi+=L.miles;v.gal+=L.miles*(LT[v.type].gpm+.08*L.cars);if(P)P[L.car]=Math.max(0,(P[L.car]||0)-L.cars)}
+    if(!L.go){if(v&&(!L.dep||v.depot===L.dep)&&v.avail-v.hrs>=L.hours&&LT[v.type].max>=L.cars&&P&&(L.pc||(P[L.car]||0)>=L.cars)){L.go=1;L.d=0}
+      else{L.dead=1;book1(g,'charge',C.MISS);g.rep=Math.max(0,g.rep-2);if(!quiet)log(g,'bad','Spot job missed',`${v?v.unit:'The locomotive'} could not run ${L.goods} to ${L.to}. The shipper charged a ${money0(C.MISS)} cancellation fee.`,'A spot job needs crew hours, a locomotive strong enough, and enough free cars of the right type at its yard.');continue}}
+    if(v){v.hrs+=Math.min(L.hours,Math.max(0,v.avail-v.hrs));v.mi+=L.miles;v.gal+=L.miles*(LT[v.type].gpm+.08*L.cars);if(P&&!L.pc)P[L.car]=Math.max(0,(P[L.car]||0)-L.cars)}
     earn(g,'spot',L.pay);L.d+=f;if(L.d>=1-1e-6){L.dead=1;c.spotN=(c.spotN||0)+1}}
   g.spot=g.spot.filter(L=>!L.dead);
   // demand this week, then railcar supply per yard
@@ -328,12 +336,12 @@ function step(g,quiet,f=1,end=true){K=f;try{
   for(const id in g.tw){if(!g.tw[id]){delete g.tw[id];continue}if(f>=1){g.trk[id]=97;delete g.tw[id]}else{if(g.tw[id]===true)g.tw[id]=7;g.tw[id]-=1;if(g.tw[id]<=1e-6){g.trk[id]=97;delete g.tw[id]}}}
   // locomotives: fuel, wear, derailments
   for(const v of g.veh){const T=LT[v.type],d=drvOf(g,v);
-    const fuel=v.gal*g.mkt.diesel*(g.up.train?.94:1),mt=v.mi*T.maint*(1+(100-v.cond)/100);
-    book(g,'fuel',fuel);book(g,'maint',mt);book(g,'lease',T.lease);
+    const fuel=v.gal*g.mkt.diesel*(g.up.train?.94:1),mt=v.mi*T.maint*(1+(100-v.cond)/100),ls=v.own?0:T.lease;
+    book(g,'fuel',fuel);book(g,'maint',mt);if(ls)book(g,'lease',ls);
     v.cond=Math.max(5,v.cond-v.mi/T.wear*f);
     const A=v.acc=v.acc||{mi:0,trips:0,hrs:0,carry:0,cost:0,broke:false};
-    A.mi+=v.mi*f;A.trips+=v.trips*f;A.hrs+=v.hrs*f;A.carry+=v.carry*f;A.cost+=(fuel+mt+T.lease)*f;A.broke=A.broke||v.broke;
-    if(v.route&&c.byR[v.route])c.byR[v.route].cost+=(fuel+mt+T.lease)*f;
+    A.mi+=v.mi*f;A.trips+=v.trips*f;A.hrs+=v.hrs*f;A.carry+=v.carry*f;A.cost+=(fuel+mt+ls)*f;A.broke=A.broke||v.broke;
+    if(v.route&&c.byR[v.route])c.byR[v.route].cost+=(fuel+mt+ls)*f;
     if(d)d.h+=v.hrs;
     if(v.down>0)v.down=Math.max(0,+(v.down-f).toFixed(4));
     if(d&&v.mi>0){const tc=v.route?trk(g,v.route):85,p=v.mi/1000*(.012+((100-tc)/100)**2*.12)*(115-d.safety)/50*(g.up.train?.5:1);
@@ -341,18 +349,19 @@ function step(g,quiet,f=1,end=true){K=f;try{
         for(const s of signedOn(g,v.route||''))s.sat=Math.max(0,s.sat-4);if(v.route)g.trk[v.route]=Math.max(5,trk(g,v.route)-5);
         if(!quiet)log(g,'bad',`Derailment: ${v.unit}`,`${d.name}'s crew is unhurt, but rerailing, cleanup and track repair cost ${money0(cost)} and the locomotive is out for 2 weeks.`,'Worn track and less experienced crews derail more often.')}}}
   // railcar leases
-  for(const id of g.deps)for(const t in g.cars[id]||{})book(g,'cars',(g.cars[id][t]||0)*CT[t].lease);
+  for(const id of g.deps)for(const t in CT){const n=carLeased(g,id,t)*CT[t].lease+carOwned(g,id,t)*CT[t].lease*CARUP;if(n)book(g,'cars',n)}
   // crews: pay, morale, quits
   for(const d of g.drv){const mk=wageMkt(g,d.lic),paid=Math.max(d.h,C.GUAR),reg=Math.min(paid,40)*d.wage,ot=Math.max(0,paid-40)*d.wage*1.5;
     book(g,'wage',reg);book(g,'ot',ot);
     const v=g.veh.find(x=>x.driver===d.id);if(v&&v.route&&c.byR[v.route])c.byR[v.route].cost+=(reg+ot)*f;
     const tgt=68+(d.wage/mk-1)*300-Math.max(0,d.h-50)*3-(d.h<10?6:0)+(g.up.benefits?10:0);
-    d.morale=clamp(d.morale+PR(.3)*(tgt-d.morale),0,100);d.last={h:d.h,pay:reg+ot};d.exp+=f/26}
+    d.morale=clamp(d.morale+PR(.3)*(tgt-d.morale),0,100);d.last={h:d.h,pay:reg+ot};d.exp+=f/52}
   for(const d of [...g.drv]){const p=d.morale<45?(45-d.morale)/80:.003;
     if(R()<PR(p)){g.drv=g.drv.filter(x=>x!==d);const v=g.veh.find(x=>x.driver===d.id);if(v)v.driver=null;c.quits++;g.quits=(g.quits||0)+1;
       if(!quiet)log(g,'bad',`${d.name}'s crew quit`,`${v?v.unit+' has no crew now.':'They were not assigned.'} ${d.morale<45?`Morale was ${Math.round(d.morale)}/100.`:'They took a job out of state.'}`,d.morale<45?`They earned $${d.wage.toFixed(2)}/hr against a market rate of $${wageMkt(g,d.lic).toFixed(2)}.`:null)}}
   book(g,'fixed',sum(g.deps.map(id=>depFixed(g,id))));
   if(g.up.benefits)book(g,'benefits',C.BENWK*g.drv.length);
+  if(g.cash<0)book(g,'int',-g.cash*C.OD*(g.cash<-C.ODMAX?2:1));
   const sg=g.stores.filter(s=>s.signed);g.rep=sg.length?sum(sg.map(s=>s.sat))/sg.length:40;
   K=1;
   if(!end)return;
@@ -368,11 +377,12 @@ function step(g,quiet,f=1,end=true){K=f;try{
       else{s.rate=Math.round(s.rate*.95);s.left=C.CON;if(!quiet)log(g,'risk',`${s.name} renewed at a discount`,`They stayed, but only at $${s.rate}/carload after uneven service.`)}}}
   const sg2=g.stores.filter(s=>s.signed);g.rep=sg2.length?sum(sg2.map(s=>s.sat))/sg2.length:40;
   for(const r of ownedRoutes(g))if(!c.byR[r.id])c.byR[r.id]={dem:0,del:0,cap:0,rev:0,cost:0,trips:0,carShort:0,closed:false,fill:1};
-  const costs=['wage','ot','fuel','maint','lease','cars','track','charge','acc','fixed','hire','benefits','pitch'].reduce((a,k)=>a+(c[k]||0),0);
+  const costs=['wage','ot','fuel','maint','lease','cars','track','charge','acc','fixed','hire','benefits','pitch','int'].reduce((a,k)=>a+(c[k]||0),0);
   c.costs=costs;c.profit=c.rev+c.spot-costs;c.cash=g.cash;c.rep=g.rep;c.fill=c.dem?c.del/c.dem:1;
   g.hist.push(c);
   if(!quiet){const short=ownedRoutes(g).filter(r=>c.byR[r.id].dem>0&&c.byR[r.id].fill<.95);
     if(short.length)log(g,'bad',`Missed ${Math.round(c.dem-c.del)} carloads`,short.map(r=>{const b=c.byR[r.id];return `${r.name}: ${Math.round(b.del)} of ${Math.round(b.dem)} moved${b.closed?' (line closed)':b.cap===0?' (no train running it)':b.carShort>=1?` (short ${Math.round(b.carShort)} cars' worth of railcars)`:''}`}).join('. ')+'.',`Each missed carload costs a $${C.CHARGE} chargeback and lowers that shipper's satisfaction.`)}
+  if(!quiet&&g.cash<0)log(g,'bad','Overdrawn',`Cash is ${money0(g.cash)}. The bank charges ${C.OD*100}% a week on the overdraft, ${C.OD*200}% past ${money0(-C.ODMAX)}, and you can't buy anything until cash covers it.`,'Return idle locomotives and railcars, sell owned equipment, or book spot jobs to raise cash.');
   if(!quiet)events(g);
   market(g);refresh(g);
   g.cur={};
@@ -387,20 +397,21 @@ function market(g){const m=g.mkt,w=cal(g.week+1);
   g.mh.push({w,spot:spotRate(g),diesel:m.diesel,main:wageMkt(g,'Main'),local:wageMkt(g,'Local')});if(g.mh.length>70)g.mh.shift()}
 function refresh(g){
   g.pool=g.pool.filter(()=>R()>.35);while(g.pool.length<5)g.pool.push(mkDriver(g,R()<.4?'Main':'Local'));
-  g.loads=[];for(let i=0;i<4;i++)g.loads.push(mkLoad(g))}
+  // spot jobs are posted at each yard you own: 4 at the first, 3 at each other
+  g.loads=[];g.deps.forEach((id,i)=>{for(let k=0;k<(i?3:4);k++)g.loads.push(mkLoad(g,id))})}
 
 function events(g){
   for(const f of g.fx)f.weeks--;g.fx=g.fx.filter(f=>f.weeks>0);
   const w=cal(g.week+1),winter=w<10||w>46,r=R();
-  if(r<.025&&!fxOn(g,'crunch')&&!fxOn(g,'slump')){g.fx.push({type:'crunch',weeks:4});log(g,'risk','Freight surge','Trucks are scarce and shippers are flooding the rails. Charter rates will climb for about 4 weeks, and crew wages follow.')}
-  else if(r<.045&&!fxOn(g,'slump')&&!fxOn(g,'crunch')){g.fx.push({type:'slump',weeks:5});log(g,'risk','Freight slowdown','Volumes are down across the network. Charter rates will sag for about 5 weeks.','Signed shippers keep paying contract rates through a slowdown.')}
+  if(r<.025&&!fxOn(g,'crunch')&&!fxOn(g,'slump')){g.fx.push({type:'crunch',weeks:4});log(g,'risk','Freight surge','Trucks are scarce and shippers are flooding the rails. Spot rates will climb for about 4 weeks, and crew wages follow.')}
+  else if(r<.045&&!fxOn(g,'slump')&&!fxOn(g,'crunch')){g.fx.push({type:'slump',weeks:5});log(g,'risk','Freight slowdown','Volumes are down across the network. Spot rates will sag for about 5 weeks.','Signed shippers keep paying contract rates through a slowdown.')}
   else if(r<.07&&!fxOn(g,'diesel')){g.fx.push({type:'diesel',weeks:4});log(g,'risk','Diesel spike','Refinery outages push diesel about 22% higher for 4 weeks.')}
   else if(r<(winter?.12:.08)&&winter&&!fxOn(g,'storm')){g.fx.push({type:'storm',weeks:1});log(g,'risk','Blizzard next week','Trains will run 30% slower, so every trip takes longer and fewer fit in a crew\'s week.','Spare train capacity is your insurance.')}
-  else if(r<.095&&!winter&&!fxOn(g,'washout')&&g.own.length){const rid=pick(g.own);g.fx.push({type:'washout',weeks:1,line:rid});log(g,'risk',`Washout on ${route(rid).name}`,'Heavy rain undercut the roadbed. The line is closed next week while crews rebuild it.','Book charter moves for idle locomotives on a closed line.')}
+  else if(r<.095&&!winter&&!fxOn(g,'washout')&&g.own.length){const rid=pick(g.own);g.fx.push({type:'washout',weeks:1,line:rid});log(g,'risk',`Washout on ${route(rid).name}`,'Heavy rain undercut the roadbed. The line is closed next week while crews rebuild it.','Book spot jobs for idle locomotives on a closed line.')}
   else if(r<.115&&!fxOn(g,'shortage')){g.fx.push({type:'shortage',weeks:5});log(g,'risk','Crew shortage','Other railroads are raising pay to fill seats. Market wages will rise for about 5 weeks.','Check every crew\'s wage against the market rate on the Crews tab.')}
   else if(r<.13){const bad=g.veh.filter(v=>v.cond<55);
     if(bad.length){for(const v of bad){v.down=Math.max(v.down,1);book(g,'maint',5000)}log(g,'bad','Federal inspection blitz',`${bad.map(v=>v.unit).join(', ')} failed inspection: $5,000 fine each and out of service next week.`,'Shop locomotives before condition drops below 55%.')}
-    else log(g,'deal','Inspection blitz: clean sheet','Every locomotive passed inspection.')}
+    else if(g.veh.length)log(g,'deal','Inspection blitz: clean sheet','Every locomotive passed inspection.')}
   if(R()<.05){const s=pick(g.stores.filter(s=>s.signed));if(s){s.mult*=1.2;log(g,'deal',`${s.name} is expanding`,`They will ship about 20% more carloads from now on.`,'Check the line still has spare trains and railcars.')}}
   if(g.mkt.lab>1.08&&R()<.12){const low=g.drv.filter(d=>d.wage<wageMkt(g,d.lic)*.97);for(const d of low)d.morale=Math.max(0,d.morale-8);
     if(low.length)log(g,'risk','Rival railroad recruiting',`A competitor is calling your crews. ${low.map(d=>d.name).join(', ')} ${low.length>1?'are':'is'} paid below market and listening.`)}
@@ -413,7 +424,7 @@ function events(g){
 function newGame(){
   const home=pick(DEPOTS).id,cash=Math.round((160000+R()*60000)/1000)*1000;
   const g={week:-11,cash,startCash:cash,rep:70,pol:{hrs:50},up:{},fx:[],offers:[],veh:[],drv:[],pool:[],loads:[],spot:[],quits:0,
-    stores:STORES.map(mkStore),deps:[home],own:[],cars:{[home]:{}},trk:{},tw:{},
+    stores:STORES.map(mkStore),deps:[home],own:[],cars:{[home]:{}},cown:{},trk:{},tw:{},
     mkt:{s:.9+R()*.2,lab:.95+R()*.1,diesel:3.5+R()*.7},mh:[],hist:[],feed:[],ytd:{},cur:{},nid:1,over:false};
   for(let i=0;i<12;i++){market(g);g.week++}
   g.week=1;g.ss={w:1,worth:cash};
@@ -438,16 +449,17 @@ function newGame(){
   return g;
 }
 const GR={A:250000,B:140000,C:50000};
+function equipVal(g){return sum(g.veh.map(locoVal))+sum(g.deps.map(id=>sum(Object.keys(CT).map(t=>carOwned(g,id,t)*carSell(t)))))}
 function grade(g){
   const ss=g.ss||{w:1,worth:g.startCash},h=g.hist.filter(x=>x.w>=ss.w),dem=sum(h.map(x=>x.dem)),fill=dem?sum(h.map(x=>x.del))/dem:1;
-  const worth=g.cash+.6*(g.ytd.capex||0)+.9*(g.ytd.prop||0),gain=worth-ss.worth,op=sum(h.map(x=>x.profit));
+  const worth=g.cash+.6*(g.ytd.capex||0)+.9*(g.ytd.prop||0)+equipVal(g),gain=worth-ss.worth,op=sum(h.map(x=>x.profit));
   let gr='D';if(gain>=GR.A&&fill>=.97)gr='A';else if(gain>=GR.B&&fill>=.94)gr='B';else if(gain>=GR.C)gr='C';
   return{worth,gain,fill,gr,op,season:g.season||1,from:ss.w,to:g.week-1};
 }
 function extend(g){const s=grade(g);g.seasons=(g.seasons||[]).concat([s]);g.ss={w:g.week,worth:s.worth};g.end=endW(g)+C.WEEKS;g.season=(g.season||1)+1;g.over=false;
   log(g,'info',`Season ${g.season} begins`,`Your railroad, cash, locomotives, cars, crews and contracts carry over. Play on to week ${g.end} for another season grade.`)}
 return{GR,depFixed,extend,endW,DEPOTS,depot,owns,ownedRoutes,buyDepot,buyRoute,C,LT,CT,ROUTES,KIND,newGame,step,book,earn,log,sum,fxOn,wageMkt,spotRate,storeMean,signedOn,
-  tripM,tripU,turns,maxCars,canDrive,canRun,drvOf,spotH,carHave,carNeed,carBooked,carFillEst,trainCap,carCap,capEst,demEst,freeEst,mkDriver,grade,route,trk,lineSpeed,unitDem};
+  tripM,tripU,turns,maxCars,canDrive,canRun,drvOf,spotH,carHave,carLeased,carOwned,carTotal,locoVal,carSell,equipVal,CARUP,cal,mkLoad,carNeed,carBooked,carFillEst,trainCap,carCap,capEst,demEst,freeEst,mkDriver,grade,route,trk,lineSpeed,unitDem};
 })();
 </script>
 
@@ -483,7 +495,7 @@ function save(){try{localStorage.setItem(KEY,JSON.stringify(g))}catch(e){}}
 function start(data){if(!clockOn){clockOn=true;setMode(mode);requestAnimationFrame(frame)}
   g=data&&data.week?data:null;
   if(!g){try{const s=localStorage.getItem(KEY);if(s)g=JSON.parse(s);else{const s0=localStorage.getItem(KEY0);if(s0)g=JSON.parse(s0)}}catch(e){g=null}}
-  if(!g||!g.pol||!g.veh||!g.cars)g=W.newGame();homeDep();
+  if(!g||!g.pol||!g.veh||!g.cars)g=W.newGame();g.cown=g.cown||{};homeDep();
   window.claude?.hot?.snapshot?.(()=>g);
   renderAll();
 }
@@ -492,7 +504,7 @@ function stats(){stats0();statsLive()}
 function stats0(){
   const h=lastH(),y=hy(),dem=W.sum(y.map(x=>x.dem)),fill=dem?W.sum(y.map(x=>x.del))/dem:null;
   const wk=Math.min(g.week,W.endW(g));
-  const season=['Winter','Winter','Spring','Spring','Spring','Summer','Summer','Summer','Fall','Harvest','Harvest','Holiday peak','Winter'][Math.floor(((2*wk-2)%52)/4.34)]||'';
+  const season=['Winter','Winter','Spring','Spring','Spring','Summer','Summer','Summer','Fall','Harvest','Harvest','Holiday peak','Holiday peak'][Math.floor((W.cal(wk)-1)/4.34)]||'';
   $('#sub').textContent=`${g.season>1?`Season ${g.season} · `:''}Week ${wk} of ${W.endW(g)} · ${season}`;
   $('#stats').innerHTML=[['Cash',kmoney(g.cash)],['Profit last week',y.length?kmoney(h.profit||0):'—'],['Profit to date',kmoney(W.sum(y.map(x=>x.profit)))],['On-time to date',fill==null?'—':(fill*100).toFixed(1)+'%'],['Reputation',Math.round(g.rep)+'/100']]
     .map(([a,b])=>`<div class="stat"><b>${b}</b><span>${a}</span></div>`).join('');
@@ -503,7 +515,7 @@ function stats0(){
 /* ---------- map ---------- */
 const map=$('#map');
 function laneState(r){const dem=W.demEst(g,r),tc=W.trainCap(g,r),cc=W.carCap(g,r),cap=Math.min(tc,cc);
-  return{dem,cap,tc,cc,st:dem<=0?'none':tc<=0?'none-cap':cap<dem*1.02?'short':'ok'}}
+  return{dem,cap,tc,cc,st:dem<=0?'none':tc<=0?'none-cap':cap<dem*.98?'short':'ok'}}
 function drawMap(){
   const Wd=map.clientWidth,H=map.clientHeight;if(!Wd)return;
   const vert=Wd<560,pad=12,h=lastH(),pos={},RS=depRoutes(),nl=Math.ceil(RS.length/2),left=RS.slice(0,nl).map(r=>r.id),right=RS.slice(nl).map(r=>r.id);
@@ -538,21 +550,21 @@ function drawMap(){
     s+=tx(x,p.y+22,vert?r.short:r.name,'font-size="14" font-weight="600" fill="var(--ink)"');
     if(!vert)s+=tx(p.x+p.w-12,p.y+22,`${r.miles} mi`,'font-size="12" fill="var(--mute)" text-anchor="end"');
     s+=tx(x,p.y+41,vert?`${ss.length} shipper${ss.length===1?'':'s'}`:`${ss.length} shipper${ss.length===1?'':'s'} · ~${fmt(L.dem)} cars/wk`,'font-size="12" fill="var(--mute)"');
-    s+=tx(x,p.y+60,vert?`cap ${fmt(L.cap)}`:L.cc<L.tc&&L.cc<L.dem*1.02?`Capacity ~${fmt(L.cap)} · short of railcars`:`Capacity ~${fmt(L.cap)} carloads`,`font-size="12" fill="${stc==='var(--ink)'?'var(--mute)':stc}"`)+bar(x,p.y+66,bw,L.dem?L.cap/L.dem/1.5:0,L.st==='ok'?'var(--yel)':L.st==='short'?'var(--off)':'var(--bad)');
+    s+=tx(x,p.y+60,vert?`cap ${fmt(L.cap)}`:L.cc<L.tc&&L.cc<L.dem*.98?`Capacity ~${fmt(L.cap)} · short of railcars`:`Capacity ~${fmt(L.cap)} carloads`,`font-size="12" fill="${stc==='var(--ink)'?'var(--mute)':stc}"`)+bar(x,p.y+66,bw,L.dem?L.cap/L.dem/1.5:0,L.st==='ok'?'var(--yel)':L.st==='short'?'var(--off)':'var(--bad)');
     if(L.dem)s+=`<line x1="${x+bw/1.5}" x2="${x+bw/1.5}" y1="${p.y+63}" y2="${p.y+76}" stroke="var(--ink)" stroke-width="1.5"/>`;
     s+=tx(x,p.y+94,vs.length?vs.map(v=>v.unit+(W.drvOf(g,v)?'':'*')+(v.svc?'u':'')).join(vert?' ':'  '):(ss.length?'No train assigned':'No contracts yet'),`font-size="12" font-weight="600" fill="${vs.length?'var(--ink)':ss.length?'var(--bad)':'var(--mute)'}"`);
     if(!vert)s+=tx(p.x+p.w-12,p.y+94,g.tw[r.id]?'Track gang':`Track ${Math.round(tc)}%`,`font-size="12" fill="${g.tw[r.id]?'var(--yel)':condCol(tc)}" text-anchor="end"`);
     if(b&&b.dem)s+=tx(x,p.y+p.h-10,vert?`${Math.round(b.fill*100)}% on time`:`On time ${Math.round(b.fill*100)}% last week`,`font-size="12" font-weight="600" fill="${b.fill<.95?'var(--bad)':'var(--ok)'}"`);
     s+='</g>'}
   {const p=D,x=p.x+14,DV=depVeh(),yard=DV.filter(v=>!v.route),idle=depDrv().filter(d=>!g.veh.some(v=>v.driver===d.id)),nodrv=DV.filter(v=>!v.driver);
-    const ncar=W.sum(Object.values(g.cars[dep]||{})),shortT=Object.keys(CT).filter(t=>W.carFillEst(g,dep,t)<.98);
+    const ncar=W.carTotal(g,dep),shortT=Object.keys(CT).filter(t=>W.carFillEst(g,dep,t)<.98);
     s+=`<g data-tab="fleet" style="cursor:pointer">${card(p,'var(--yel)')}<rect x="${p.x}" y="${p.y}" width="${p.w}" height="8" rx="4" fill="var(--yel)"/>`;
     s+=tx(x,p.y+30,depName(dep),'font-size="15" font-weight="600" fill="var(--ink)"');
-    s+=tx(x,p.y+52,`Diesel $${g.mkt.diesel.toFixed(2)} · Charter $${W.spotRate(g).toFixed(2)}/car-mi`,'font-size="12" fill="var(--mute)"');
+    s+=tx(x,p.y+52,`Diesel $${g.mkt.diesel.toFixed(2)} · Spot $${W.spotRate(g).toFixed(2)}/car-mi`,'font-size="12" fill="var(--mute)"');
     s+=tx(x,p.y+74,`Locos ${DV.length} · ${yard.length} in yard`,`font-size="13" fill="${yard.length?'var(--off)':'var(--ink)'}"`);
     s+=tx(x,p.y+94,`Crews ${depDrv().length} · ${idle.length} unassigned`,`font-size="13" fill="${idle.length?'var(--off)':'var(--ink)'}"`);
     s+=tx(x,p.y+114,nodrv.length?`${nodrv.length} loco${nodrv.length>1?'s':''} without a crew`:'Every loco has a crew',`font-size="13" fill="${nodrv.length?'var(--bad)':'var(--ok)'}"`);
-    s+=tx(x,p.y+134,shortT.length?`${ncar} cars · short: ${shortT.map(t=>CT[t].name.toLowerCase()+'s').join(', ')}`:`${ncar} railcars · enough for every load`,`font-size="13" fill="${shortT.length?'var(--bad)':'var(--mute)'}"`);
+    s+=tx(x,p.y+134,shortT.length?(shortT.length>1?`${ncar} cars · short of ${shortT.length} car types`:`${ncar} cars · short: ${CT[shortT[0]].pl.toLowerCase()}`):`${ncar} railcars · enough for every load`,`font-size="13" fill="${shortT.length?'var(--bad)':'var(--mute)'}"`);
     const ty=p.y+p.h-26;DV.forEach((v,i)=>{const vx=x+i*22;if(vx>p.x+p.w-24)return;s+=`<rect x="${vx}" y="${ty}" width="18" height="12" rx="2" fill="${COL[v.type]}" opacity="${v.route&&v.driver?1:.35}"/>`});
     s+='</g>'}
   // trains running lines: a locomotive leading a short cut of cars
@@ -570,7 +582,7 @@ map.addEventListener('click',e=>{const t=e.target.closest('[data-tab]');if(t){ta
 const mapRO=new ResizeObserver(()=>drawMap());mapRO.observe(map);
 
 /* ---------- desk ---------- */
-const TABS=[['dash','Dashboard'],['fleet','Locomotives'],['drivers','Crews'],['cars','Railcars'],['jobs','Jobs'],['locations','Lines']];
+const TABS=[['dash','Dashboard'],['fleet','Locomotives'],['drivers','Crews'],['cars','Railcars'],['jobs','Jobs'],['locations','Locations']];
 function renderPane(){
   const badge=id=>{const n=id==='jobs'?g.loads.length+g.offers.length:id==='fleet'?g.veh.filter(v=>!v.driver||!v.route||v.down>0).length:id==='drivers'?g.drv.filter(d=>d.morale<45).length:
     id==='cars'?W.sum(g.deps.map(dp=>Object.keys(CT).filter(t=>W.carFillEst(g,dp,t)<.98).length)):id==='locations'?W.ownedRoutes(g).filter(r=>{const s=laneState(r).st;return s==='none-cap'||s==='short'}).length:0;
@@ -590,16 +602,16 @@ function paneFleet(){
     const sopts=`<option value="">Manifest: all shippers</option>`+us.map(s=>`<option value="${s.id}" ${v.svc===s.id?'selected':''}>Unit train: ${esc(s.name)}</option>`).join('');
     const shopCost=Math.round((100-v.cond)*120+1500);
     const trip=r&&W.canRun(v,r)?(v.svc?W.tripU(g,r):W.tripM(g,r)+C.CARH*W.maxCars(v,r)):null;
-    return `<div class="unit"><div class="hd"><b>${v.unit}</b><span>${T.name} · ${fmt(T.hp)} hp · up to ${T.max} cars</span>${st}</div>
+    return `<div class="unit"><div class="hd"><b>${v.unit}</b><span>${T.name} · ${fmt(T.hp)} hp · up to ${T.max} cars</span><span class="chip ${v.own?'ok':'dim'}">${v.own?'Owned':'Leased'}</span>${st}</div>
     <div class="ctl"><label>Crew<select data-veh="${v.id}" data-f="driver" id="vd-${v.id}">${dopts}</select></label><label>Line<select data-veh="${v.id}" data-f="route" id="vr-${v.id}">${ropts}</select></label>
     <label>Service<select data-veh="${v.id}" data-f="svc" id="vs-${v.id}" ${us.length?'':'disabled'}>${sopts}</select></label></div>
     ${trip?`<div>${v.svc?'Unit train':'Full manifest train'} round trip ~<b>${trip.toFixed(1)} h</b>, ${W.maxCars(v,r)} cars on ${r.name}${r.grade<1?' (grades shorten trains)':''}.</div>`:''}
-    <div>Condition <b style="color:${condCol(v.cond)}">${Math.round(v.cond)}%</b>${meter(v.cond/100,condCol(v.cond))} · breakdown risk ${(((100-v.cond)/100)**2*50).toFixed(1)}%/wk${l.mi!=null?` · last week ${l.trips} train${l.trips===1?'':'s'}, ${fmt(l.carry||0)} cars, ${fmt(l.mi)} mi, ${l.hrs.toFixed(0)} h`:''}</div>
-    <div class="acts"><button class="btn sm" data-act="shop:${v.id}" ${v.shop||v.cond>=95||v.down>0?'disabled':''}>Shop it, ${money(shopCost)}</button>${g.deps.filter(id=>id!==v.depot).map(id=>`<button class="btn sm" data-act="vmove:${v.id}:${id}">Move to ${esc(depName(id))}, ${money(C.LMOVE)}</button>`).join('')}<button class="btn sm warn" data-act="ret:${v.id}">${confirm==='ret'+v.id?'Click again to return':'Return lease, '+money(3*T.lease)}</button></div></div>`}).join('');
-  return `<h3>Locomotives${g.deps.length>1?` · ${esc(depName(dep))}`:''}</h3>${depBar()}<p>Every locomotive needs a crew and a line. Run it as a <b>manifest</b> that stops at every shipper, or as a <b>unit train</b> that shuttles one big shipper's cars with no switching. Leases are paid every week, running or not.</p>${units?`<div class="units">${units}</div>`:'<p><b>No locomotives at this yard yet.</b> Lease one below; it will be based here.</p>'}
-  <h4>Lease another locomotive${g.deps.length>1?` for ${esc(depName(dep))}`:''}</h4>
-  <div class="scroll"><table><thead><tr><th>Type</th><th class="num">Max cars</th><th class="num">Per week</th><th class="num">Setup</th><th></th></tr></thead><tbody>
-  ${Object.entries(LT).map(([k,T])=>`<tr><td><b>${T.name}</b><br><span style="color:var(--mute)">${T.qual==='Main'?'Needs a mainline crew · not on light rail':k==='sw'?`Any crew · lines up to ${T.maxMi} mi`:'Any crew'} · ${fmt(T.hp)} hp</span></td><td class="num">${T.max}</td><td class="num">${money(T.lease)}</td><td class="num">${money(T.setup)}</td><td><button class="btn sm" data-act="lease:${k}">Lease</button></td></tr>`).join('')}</tbody></table></div>
+    <div>Condition <b style="color:${condCol(v.cond)}">${Math.round(v.cond)}%</b>${meter(v.cond/100,condCol(v.cond))} · breakdown risk ${(((100-v.cond)/100)**2*50).toFixed(1)}%/wk${l.mi!=null?` · last week ${fmt(l.trips||0)} train${Math.round(l.trips||0)===1?'':'s'}, ${fmt(l.carry||0)} cars, ${fmt(l.mi)} mi, ${l.hrs.toFixed(0)} h`:''}</div>
+    <div class="acts"><button class="btn sm" data-act="shop:${v.id}" ${v.shop||v.cond>=95||v.down>0?'disabled':''}>Shop it, ${money(shopCost)}</button>${g.deps.filter(id=>id!==v.depot).map(id=>`<button class="btn sm" data-act="vmove:${v.id}:${id}">Move to ${esc(depName(id))}, ${money(C.LMOVE)}</button>`).join('')}${v.own?`<button class="btn sm warn" data-act="ret:${v.id}">${confirm==='ret'+v.id?'Click again to sell':'Sell for '+money(W.locoVal(v))}</button>`:`<button class="btn sm warn" data-act="ret:${v.id}">${confirm==='ret'+v.id?'Click again to return':'Return lease, '+money(3*T.lease)}</button>`}</div></div>`}).join('');
+  return `<h3>Locomotives${g.deps.length>1?` · ${esc(depName(dep))}`:''}</h3>${depBar()}<p>Every locomotive needs a crew and a line. Run it as a <b>manifest</b> that stops at every shipper, or as a <b>unit train</b> that shuttles one big shipper's cars with no switching. Leased locomotives cost a setup fee and a weekly lease, running or not. Bought ones cost more up front but have no lease, and you can sell them later for what they are worth (less as condition drops).</p>${units?`<div class="units">${units}</div>`:'<p><b>No locomotives at this yard yet.</b> Lease one below; it will be based here.</p>'}
+  <h4>Lease or buy a locomotive${g.deps.length>1?` for ${esc(depName(dep))}`:''}</h4>
+  <div class="scroll"><table><thead><tr><th>Type</th><th class="num">Max cars</th><th class="num">Lease</th><th></th><th class="num">Buy</th><th></th></tr></thead><tbody>
+  ${Object.entries(LT).map(([k,T])=>`<tr><td><b>${T.name}</b><br><span style="color:var(--mute)">${T.qual==='Main'?'Needs a mainline crew · not on light rail':k==='sw'?`Any crew · lines up to ${T.maxMi} mi`:'Any crew'} · ${fmt(T.hp)} hp</span></td><td class="num">${T.max}</td><td class="num">${money(T.lease)}/wk<br><span style="color:var(--mute)">+ ${money(T.setup)} setup</span></td><td><button class="btn sm" data-act="lease:${k}" ${g.cash<T.setup?'disabled':''}>Lease</button></td><td class="num">${money(T.price)}<br><span style="color:var(--mute)">no lease</span></td><td><button class="btn sm" data-act="buyloco:${k}" ${g.cash<T.price?'disabled':''}>Buy</button></td></tr>`).join('')}</tbody></table></div>
   <h4>Railroad upgrades</h4>
   <p><button class="btn sm" data-act="upg:ctc" ${g.up.ctc?'disabled':''}>${g.up.ctc?'Done':'Fund'}</button> <b>Signal and dispatch system</b>, ${money(C.UP.ctc)}: switching at each shipper is 25% faster and every manifest saves an hour in the yard.</p>
   <p><button class="btn sm" data-act="upg:train" ${g.up.train?'disabled':''}>${g.up.train?'Done':'Fund'}</button> <b>Crew training and fuel management</b>, ${money(C.UP.train)}: derailment risk halves and fuel use falls 6%.</p>`;
@@ -625,15 +637,15 @@ function paneDrivers(){
 }
 function paneCars(){
   const rs=W.ownedRoutes(g).filter(r=>r.dep===dep);
-  const rows=Object.entries(CT).map(([k,T])=>{const have=W.carHave(g,dep,k),need=W.carNeed(g,dep,k),bk=W.carBooked(g,dep,k),f=need?Math.max(0,have-bk)/need:null;
+  const rows=Object.entries(CT).map(([k,T])=>{const have=W.carHave(g,dep,k),ls=W.carLeased(g,dep,k),ow=W.carOwned(g,dep,k),need=W.carNeed(g,dep,k),bk=W.carBooked(g,dep,k),f=need?Math.max(0,have-bk)/need:null;
     const users=rs.flatMap(r=>W.signedOn(g,r.id).filter(s=>KIND[s.kind].car===k).map(s=>s.name));
     const st=need<=0?(have?'<span class="chip warn">Idle</span>':'<span class="chip dim">Not needed</span>'):f<.98?'<span class="chip red">Short</span>':f>1.4?'<span class="chip warn">Surplus</span>':'<span class="chip ok">Covered</span>';
-    return `<div class="unit"><div class="hd"><b>${T.pl}</b>${st}<span>${money(T.lease)}/car/wk</span></div>
-    <div>Leased <b>${have}</b> · needed ~<b>${need?Math.ceil(need):0}</b>${bk?` · ${bk} held for charters next week`:''}</div>
+    return `<div class="unit"><div class="hd"><b>${T.pl}</b>${st}<span>lease ${money(T.lease)}/car/wk · buy ${money(T.price)}/car</span></div>
+    <div><b>${have}</b> cars (${ls} leased, ${ow} owned) · needed ~<b>${need?Math.ceil(need):0}</b>${bk?` · ${bk} held for spot jobs`:''}</div>
     <div>${users.length?'Loaded by '+users.map(esc).join(', '):'No signed shipper at this yard loads these.'}</div>
-    <div class="acts"><button class="btn sm" data-act="carlease:${k}">Lease ${C.BLOCK}, ${money(C.BLOCKSET)} setup</button><button class="btn sm warn" data-act="carret:${k}" ${have<C.BLOCK?'disabled':''}>Return ${C.BLOCK}, ${money(3*C.BLOCK*T.lease)} fee</button></div></div>`}).join('');
+    <div class="acts"><button class="btn sm" data-act="carlease:${k}">Lease ${C.BLOCK}, ${money(C.BLOCKSET)} setup</button><button class="btn sm" data-act="carbuy:${k}" ${g.cash<C.BLOCK*T.price?'disabled':''}>Buy ${C.BLOCK}, ${money(C.BLOCK*T.price)}</button><button class="btn sm warn" data-act="carret:${k}" ${ls<C.BLOCK?'disabled':''}>Return ${C.BLOCK} leased, ${money(3*C.BLOCK*T.lease)} fee</button><button class="btn sm warn" data-act="carsell:${k}" ${ow<C.BLOCK?'disabled':''}>Sell ${C.BLOCK} owned, +${money(C.BLOCK*W.carSell(k))}</button></div></div>`}).join('');
   return `<h3>Railcars${g.deps.length>1?` · ${esc(depName(dep))}`:''}</h3>${depBar()}
-  <p>Every shipper loads one kind of car. A car spends days being loaded, hauled, unloaded and brought back, so the longer the line, the fewer loads it makes a week. If a yard is short of a car type, shippers that need it miss loads no matter how many trains you run.</p>
+  <p>Every shipper loads one kind of car. A car spends days being loaded, hauled, unloaded and brought back, so the longer the line, the fewer loads it makes a week. If a yard is short of a car type, shippers that need it miss loads no matter how many trains you run. Lease cars in blocks of ${C.BLOCK}, or buy them: owned cars have no lease, only upkeep of about ${Math.round(W.CARUP*100)}% of the lease rate, and sell back for 70% of the price.</p>
   ${rs.length?`<p>Loads per car per week: ${rs.map(r=>`${esc(r.name)} <b>${W.turns(r).toFixed(1)}</b>`).join(' · ')}.</p>`:''}
   <div class="units">${rows}</div>`;
 }
@@ -655,25 +667,30 @@ function paneRoutes(){
     return `<div class="unit" style="border-style:dashed"><div class="hd"><b>${esc(x.name)}</b><span>${esc(x.town)}</span><span class="chip dim">For sale</span></div><div>${esc(x.blurb)}</div>
     <div>Price <b>${money(x.price)}</b> · overhead <b>${money(C.YARD)}/wk + ${money(C.PERLINE)} per line</b> · ${rs.length} lines for sale there (${rs.map(r=>`${r.name} ${kmoney(r.price)}`).join(', ')}) · ${an.length} shippers, about ${fmt(W.sum(an.map(s=>W.storeMean(s,g.week))))} carloads a week if you win them all.</div>
     <div class="acts"><button class="btn sm go" data-act="buydep:${x.id}" ${g.cash<x.price?'disabled':''}>Buy yard, ${money(x.price)}</button></div></div>`}).join('');
-  return `<h3>Lines</h3>${depBar()}<div class="unit" style="border-color:var(--yel)"><div class="hd"><b>${esc(D.name)}</b><span>${esc(D.town)}${dep===g.deps[0]?' · home yard':''}</span></div><div>Overhead ${money(W.depFixed(g,dep))}/wk · ${DV.length} locomotives (${yard.length} parked${yard.length?': '+yard.map(v=>v.unit).join(', '):''}) · ${depDrv().length} crews · ${W.sum(Object.values(g.cars[dep]||{}))} railcars</div></div>
-  <h4>Lines and shippers</h4><p>Shippers pay per carload moved. A missed carload costs a $${C.CHARGE} chargeback and lowers that shipper's satisfaction. Pitch a prospect for ${money(C.PITCH)}; the odds rise with your reputation (now <b>${Math.round(pitchOdds()*100)}%</b>). Heavy trains wear track down; under 60% the line runs on a slow order. A track gang restores it to 97% but halves line speed for a week.</p>
+  return `<h3>Locations: yards and lines</h3>${depBar()}<div class="unit" style="border-color:var(--yel)"><div class="hd"><b>${esc(D.name)}</b><span>${esc(D.town)}${dep===g.deps[0]?' · home yard':''}</span></div><div>Overhead ${money(W.depFixed(g,dep))}/wk · ${DV.length} locomotives (${yard.length} parked${yard.length?': '+yard.map(v=>v.unit).join(', '):''}) · ${depDrv().length} crews · ${W.carTotal(g,dep)} railcars</div></div>
+  <h4>Lines (routes) and shippers</h4><p>Shippers pay per carload moved. A missed carload costs a $${C.CHARGE} chargeback and lowers that shipper's satisfaction. Pitch a prospect for ${money(C.PITCH)}; the odds rise with your reputation (now <b>${Math.round(pitchOdds()*100)}%</b>). Heavy trains wear track down; under 60% the line runs on a slow order. A track gang restores it to 97% but halves line speed for a week.</p>
   <div class="units">${cards}</div>
   <h4>Expand: buy another yard</h4>${forSale?`<p>A new yard has its own locomotives, crews, railcars and lines. Yards and track rights count at 90% of their price in net worth.</p><div class="units">${forSale}</div>`:'<p>You own every yard on the map.</p>'}`;
 }
 const pitchOdds=()=>Math.max(.1,Math.min(.75,(g.rep-30)/80));
 function paneJobs(){
   const offers=g.offers.map(o=>{const s=g.stores.find(x=>x.id===o.sid),r=W.route(o.route),L=laneState(r);return `<div class="unit"><div class="hd"><b>${esc(o.name)}</b><span>${KIND[s.kind].l} · ${r.name}</span>${carTag(s)}</div><div>About <b>${fmt(W.storeMean(s,g.week))}</b> carloads a week at <b>$${o.rate}/carload</b> for ${C.CON} weeks. Line capacity ~${fmt(L.cap)} vs demand ~${fmt(L.dem)} now. Answer before next week.</div><div class="acts"><button class="btn sm go" data-act="accept:${o.id}">Accept</button><button class="btn sm" data-act="decline:${o.id}">Decline</button></div></div>`}).join('');
-  return `<h3>Jobs</h3><h4>Shipper contract offers</h4>${offers?`<div class="units">${offers}</div>`:'<p>No contract offers this week. Shippers reach out more often when your reputation is high, or you can pitch prospects on the Lines tab.</p>'}`+paneLoads();
+  return `<h3>Jobs</h3><h4>Shipper contract offers</h4>${offers?`<div class="units">${offers}</div>`:'<p>No contract offers this week. Shippers reach out more often when your reputation is high, or you can pitch prospects on the Locations tab.</p>'}`+paneLoads();
 }
 function paneLoads(){
   const freeCars=(v,t)=>W.carHave(g,v.depot,t)-W.carBooked(g,v.depot,t);
-  const elig=L=>g.veh.filter(v=>W.drvOf(g,v)&&v.down<=0&&LT[v.type].max>=L.cars&&freeCars(v,L.car)>=L.cars);
-  const rows=g.loads.map(L=>{const vs=elig(L);return `<div class="unit"><div class="hd"><b>${money(L.pay)}</b><span>Charter to ${esc(L.to)}</span><span class="ct">${L.cars} ${CT[L.car].name.toLowerCase()}${L.cars>1?'s':''}</span></div>
-    <div>${esc(L.goods[0].toUpperCase()+L.goods.slice(1))} · ${fmt(L.miles)} mi round trip · about <b>${L.hours} h</b> of crew time</div>
-    <div class="acts">${vs.length?`<select id="ld-${L.id}" aria-label="Locomotive for this move">${vs.map(v=>`<option value="${v.id}">${v.unit} (${LT[v.type].short}) · ~${W.freeEst(g,v).toFixed(0)} h free</option>`).join('')}</select><button class="btn sm go" data-act="bookload:${L.id}">Book</button>`:`<span style="color:var(--bad)">Needs a crewed locomotive that can pull ${L.cars} cars and ${L.cars} free ${CT[L.car].pl.toLowerCase()} in its yard.</span>`}</div></div>`}).join('');
-  const booked=g.spot.map(L=>{const v=vehBy(L.veh);return `<tr><td><b>${money(L.pay)}</b> ${esc(L.to)}<br><span style="color:var(--mute)">${L.cars} ${CT[L.car].pl.toLowerCase()} · ${L.hours} h</span></td><td>${v?v.unit:'?'}</td><td><button class="btn sm" data-act="unbook:${L.id}">Cancel</button></td></tr>`}).join('');
-  return `<h4>Charter board</h4><p>One-off moves at the charter rate (now <b>$${W.spotRate(g).toFixed(2)}/car-mile</b> for general freight). Booked charters start at the next midnight and run over the following 7 days <b>before</b> line work, so they borrow crew hours and railcars from your regular shippers. A charter you can't run costs a ${money(C.MISS)} cancellation fee.</p>
-  ${rows?`<div class="units">${rows}</div>`:'<p>No charters posted. Check back next week.</p>'}
+  const elig=L=>g.veh.filter(v=>(!L.dep||v.depot===L.dep)&&W.drvOf(g,v)&&v.down<=0&&LT[v.type].max>=L.cars&&(L.pc||freeCars(v,L.car)>=L.cars)&&g.pol.hrs-W.spotH(g,v)>=L.hours);
+  const why=L=>{const at=g.veh.filter(v=>!L.dep||v.depot===L.dep),ok=at.filter(v=>W.drvOf(g,v)&&v.down<=0),big=ok.filter(v=>LT[v.type].max>=L.cars),hrs=big.filter(v=>g.pol.hrs-W.spotH(g,v)>=L.hours),yd=L.dep?depName(L.dep):'the yard';
+    if(!ok.length)return `No crewed locomotive ready at ${yd}.`;if(!big.length)return `Needs a locomotive that can pull ${L.cars} cars (${L.cars>LT.gp.max?'a heavy hauler':'a road diesel or bigger'}).`;
+    if(!hrs.length)return `Every big enough locomotive at ${yd} already has its crew week booked on spot jobs.`;const fc=W.carHave(g,L.dep||g.deps[0],L.car)-W.carBooked(g,L.dep||g.deps[0],L.car);return `Needs ${L.cars} free ${(L.cars>1?CT[L.car].pl:CT[L.car].name).toLowerCase()} at ${yd}; ${Math.max(0,fc)} free now. Lease or buy more on the Railcars tab.`};
+  const from=L=>L.dep&&W.depot(L.dep)?W.depot(L.dep).town:'your yard';
+  const rows=g.loads.map(L=>{const vs=elig(L);return `<div class="unit"><div class="hd"><b>${money(L.pay)}</b><span>${esc(from(L))} → ${esc(L.to)}</span><span class="ct">${L.cars} ${CT[L.car].name.toLowerCase()}${L.cars>1?'s':''}</span>${L.pc?'<span class="chip ok">Shipper supplies cars</span>':''}</div>
+    <div>${esc(L.goods[0].toUpperCase()+L.goods.slice(1))} · ${fmt(L.miles)} mi round trip · about <b>${L.hours} h</b> of crew time${L.pc?'':` · uses ${L.cars} of your ${(L.cars>1?CT[L.car].pl:CT[L.car].name).toLowerCase()}${L.cars>1?'':'s'}`}</div>
+    <div class="acts">${vs.length?`<select id="ld-${L.id}" aria-label="Locomotive for this move">${vs.map(v=>`<option value="${v.id}">${v.unit} (${LT[v.type].short}) · ~${W.freeEst(g,v).toFixed(0)} h free</option>`).join('')}</select><button class="btn sm go" data-act="bookload:${L.id}">Book</button>`:`<span style="color:var(--bad)">${esc(why(L))}</span>`}</div></div>`});
+  const booked=g.spot.map(L=>{const v=vehBy(L.veh);return `<tr><td><b>${money(L.pay)}</b> ${esc(from(L))} → ${esc(L.to)}<br><span style="color:var(--mute)">${L.cars} ${CT[L.car].pl.toLowerCase()} · ${L.hours} h</span></td><td>${v?v.unit:'?'}</td><td>${L.go?`<span class="chip ok">Running · day ${Math.min(7,Math.floor((L.d||0)*7+1e-6)+1)} of 7</span>`:`<button class="btn sm" data-act="unbook:${L.id}">Cancel</button>`}</td></tr>`}).join('');
+  const byDep=g.deps.map(id=>{const rs=g.loads.filter(L=>(L.dep||g.deps[0])===id);return rs.length?(g.deps.length>1?`<h4 style="font-size:16px">From ${esc(depName(id))}</h4>`:'')+`<div class="units">${rs.map(L=>rows[g.loads.indexOf(L)]).join('')}</div>`:''}).join('');
+  return `<h4>Spot jobs</h4><p>One-off charter moves posted at each of your yards, paid at the spot rate (now <b>$${W.spotRate(g).toFixed(2)}/car-mile</b> for general freight). Only a crewed locomotive based at that yard can take the job. Some jobs come with the shipper's own cars and pay less; the rest use your railcars. Booked jobs start at the next midnight and run over the following 7 days <b>before</b> line work, so they borrow crew hours and railcars from your regular shippers. A job you can't run costs a ${money(C.MISS)} cancellation fee. New jobs are posted every week.</p>
+  ${g.loads.length?byDep:'<p>No spot jobs posted. Check back next week.</p>'}
   <h4>Booked and running</h4>${booked?`<div class="scroll"><table><tbody>${booked}</tbody></table></div>`:'<p>Nothing booked.</p>'}`;
 }
 function paneMarket(){
@@ -681,49 +698,53 @@ function paneMarket(){
   const fx=g.fx.map(f=>({crunch:'Freight surge',slump:'Freight slowdown',diesel:'Diesel spike',storm:'Blizzard',shortage:'Crew shortage',washout:'Washout on '+(f.line?W.route(f.line).name:'')})[f.type]+` (${f.weeks} wk)`);
   return `<h3>Market and rates</h3>
   <div class="scroll"><table><thead><tr><th></th><th class="num">Now</th><th class="num">vs 4 wk ago</th></tr></thead><tbody>
-  <tr><td>Charter rate</td><td class="num"><b>$${m.spot.toFixed(2)}/car-mi</b></td><td class="num">${ch(m.spot,p.spot)}</td></tr>
+  <tr><td>Spot rate</td><td class="num"><b>$${m.spot.toFixed(2)}/car-mi</b></td><td class="num">${ch(m.spot,p.spot)}</td></tr>
   <tr><td>Diesel</td><td class="num"><b>$${m.diesel.toFixed(2)}/gal</b></td><td class="num">${ch(m.diesel,p.diesel)}</td></tr>
   <tr><td>Mainline crew rate</td><td class="num"><b>$${m.main.toFixed(2)}/hr</b></td><td class="num">${ch(m.main,p.main)}</td></tr>
   <tr><td>Local crew rate</td><td class="num"><b>$${m.local.toFixed(2)}/hr</b></td><td class="num">${ch(m.local,p.local)}</td></tr></tbody></table></div>
   <p>Active conditions: <b>${fx.length?fx.join(', '):'none'}</b>.</p>
-  <h4>Charter rate and diesel</h4><div class="mini" id="mk1"></div>
+  <h4>Spot rate and diesel</h4><div class="mini" id="mk1"></div>
   <h4>Crew rates</h4><div class="mini" id="mk2"></div>`;
 }
 function lineChart(el,series,tick){if(!el)return;const draw=()=>{const Wd=el.clientWidth,H=el.clientHeight;if(!Wd)return;
-  const all=series.flatMap(s=>s.v),mx=Math.max(...all)*1.04,mn=Math.min(...all)*.96,n=series[0].v.length,l=46,r=12,t=10,b=22;
+  const all=series.flatMap(s=>s.v);if(!all.length)return;const mx=Math.max(...all)*1.04,mn=Math.min(...all)*.96,n=series[0].v.length,l=46,r=12,t=26,b=22;
   const X=i=>l+(Wd-l-r)*i/Math.max(1,n-1),Y=v=>t+(H-t-b)*(1-(v-mn)/(mx-mn||1));
   const tk=[mn+(mx-mn)*.1,mn+(mx-mn)*.5,mn+(mx-mn)*.9];
   el.innerHTML=`<svg>${tk.map(v=>`<line x1="${l}" x2="${Wd-r}" y1="${Y(v)}" y2="${Y(v)}" stroke="var(--line)"/><text x="${l-6}" y="${Y(v)+4}" text-anchor="end" font-size="12" fill="var(--mute)">${tick(v)}</text>`).join('')}
   ${series.map(s=>`<path d="${s.v.map((v,i)=>`${i?'L':'M'}${X(i)},${Y(v)}`).join('')}" fill="none" stroke="${s.c}" stroke-width="2.2"/><circle cx="${X(n-1)}" cy="${Y(s.v[n-1])}" r="4" fill="${s.c}"/>`).join('')}
-  ${series.map((s,i)=>`<text x="${l+8+i*130}" y="${t+12}" font-size="12" fill="${s.c}">${s.l}</text>`).join('')}
+  ${series.map((s,i)=>`<rect x="${l+i*150}" y="5" width="10" height="10" rx="2" fill="${s.c}"/><text x="${l+14+i*150}" y="14" font-size="12" fill="${s.c}">${s.l}</text>`).join('')}
   <text x="${l}" y="${H-5}" font-size="12" fill="var(--mute)">${n} weeks ago</text><text x="${Wd-r}" y="${H-5}" text-anchor="end" font-size="12" fill="var(--mute)">now</text></svg>`};
   draw();new ResizeObserver(draw).observe(el)}
 function drawMarket(){const h=g.mh.slice(-30);
-  lineChart($('#mk1'),[{v:h.map(x=>x.spot),c:'var(--yel)',l:'Charter $/car-mi'},{v:h.map(x=>x.diesel),c:'var(--red)',l:'Diesel $/gal'}],v=>'$'+v.toFixed(2));
+  lineChart($('#mk1'),[{v:h.map(x=>x.spot),c:'var(--yel)',l:'Spot $/car-mi'},{v:h.map(x=>x.diesel),c:'var(--red)',l:'Diesel $/gal'}],v=>'$'+v.toFixed(2));
   lineChart($('#mk2'),[{v:h.map(x=>x.main),c:'var(--rig)',l:'Mainline $/hr'},{v:h.map(x=>x.local),c:'var(--van)',l:'Local $/hr'}],v=>'$'+v.toFixed(0))}
 function paneLedger(){
-  const h=lastH(),y=g.ytd,rows=[['Shipper freight','rev',1],['Charter moves','spot',1],['Crew wages','wage'],['Overtime premium','ot'],['Fuel','fuel'],['Locomotive maintenance','maint'],['Locomotive leases','lease'],['Railcar leases','cars'],['Track work','track'],['Chargebacks and fees','charge'],['Derailments','acc'],['Yard overhead','fixed'],['Hiring','hire'],['Sales pitches','pitch'],['Benefits','benefits']];
+  const h=lastH(),y=g.ytd,rows=[['Shipper freight','rev',1],['Spot jobs','spot',1],['Crew wages','wage'],['Overtime premium','ot'],['Fuel','fuel'],['Locomotive maintenance','maint'],['Locomotive leases','lease'],['Railcar leases','cars'],['Track work','track'],['Chargebacks and fees','charge'],['Derailments','acc'],['Yard overhead','fixed'],['Hiring','hire'],['Sales pitches','pitch'],['Benefits','benefits'],['Overdraft interest','int']];
   const yh=hy(),op=k=>(k==='h'?h.profit:W.sum(yh.map(x=>x.profit)))||0,mi=W.sum(g.veh.map(v=>(v.last||{}).mi||0));
   const dem=W.sum(yh.map(x=>x.dem)),del=W.sum(yh.map(x=>x.del));
   return `<h3>Ledger</h3><div class="scroll"><table><thead><tr><th>Cash basis</th><th class="num">Last week</th><th class="num">Season to date</th></tr></thead><tbody>
   ${rows.map(([l,k,pos])=>`<tr><td>${l}</td><td class="num">${pos||!h[k]?'':'−'}${money(h[k]||0)}</td><td class="num">${pos||!y[k]?'':'−'}${money(y[k]||0)}</td></tr>`).join('')}
   <tr><td><b>Operating profit</b></td><td class="num"><b>${money(op('h'))}</b></td><td class="num"><b>${money(op('y'))}</b></td></tr>
-  <tr><td>Investments (setups, upgrades)</td><td class="num">−${money(h.capex||0)}</td><td class="num">−${money(y.capex||0)}</td></tr><tr><td>Property (yards, track rights)</td><td class="num">−${money(h.prop||0)}</td><td class="num">−${money(y.prop||0)}</td></tr></tbody></table></div>
+  <tr><td>Investments (setups, upgrades)</td><td class="num">−${money(h.capex||0)}</td><td class="num">−${money(y.capex||0)}</td></tr><tr><td>Property (yards, track rights)</td><td class="num">−${money(h.prop||0)}</td><td class="num">−${money(y.prop||0)}</td></tr><tr><td>Bought locomotives and railcars</td><td class="num">−${money(h.buy||0)}</td><td class="num">−${money(y.buy||0)}</td></tr><tr><td>Equipment sold</td><td class="num">${money(h.sale||0)}</td><td class="num">${money(y.sale||0)}</td></tr></tbody></table></div>
   <h4>Operations</h4><div class="scroll"><table><tbody>
   <tr><td>Train miles last week</td><td class="num">${fmt(mi)}</td></tr>
   <tr><td>Carloads moved last week</td><td class="num">${fmt(h.del||0)}</td></tr>
   <tr><td>Carloads moved to date</td><td class="num">${fmt(del)} of ${fmt(dem)}</td></tr>
+  <tr><td>Owned equipment, resale value</td><td class="num">${money(W.equipVal(g))}</td></tr>
   <tr><td>Crews who quit</td><td class="num">${g.quits||0}</td></tr>
   <tr><td>Shippers under contract</td><td class="num">${g.stores.filter(s=>s.signed).length} of ${g.stores.length}</td></tr></tbody></table></div>`;
 }
 function paneGuide(){
   return `<h3>How to play</h3>
-  <h4>Weekly turns or live clock</h4><p>The switch in the header picks how time moves. It is the same company and the same save either way, so you can change it whenever you like.</p><p><b>Weekly turns:</b> press <b>Next week</b> (or <b>+4 weeks</b>) and the whole week plays out at once, day by day. If you switch over part-way through a week, Next week finishes that week.</p><p><b>Live clock:</b> time runs from January 1, 2027. Pause it or run it at <b>1×</b> (a game minute each second), <b>10×</b> or <b>60×</b> (a game hour each second). The clock pauses while a window like this one is open.</p><h4>Every midnight</h4><p>The day that just ended settles: revenue, fuel, wages, hire and wear are booked at a seventh of the weekly rate, so cash moves every day and anything you change takes effect from the next midnight. Booked spot work starts at the next midnight and is paid over the following 7 days.</p><h4>Every 7 days</h4><p>Contracts count down, the market moves, news breaks, offers arrive and lapse, and the weekly report and margins update. Within each day: Charters run first, then every line: each train makes as many round trips as its crew's hours allow until the shippers' carloads are moved. Then fuel, wages and leases are paid, track and locomotives wear, and the market moves.</p>
+  <h4>Weekly turns or live clock</h4><p>The switch in the header picks how time moves. It is the same company and the same save either way, so you can change it whenever you like.</p><p><b>Weekly turns:</b> press <b>Next week</b> (or <b>+4 weeks</b>) and the whole week plays out at once, day by day. If you switch over part-way through a week, Next week finishes that week.</p><p><b>Live clock:</b> time runs from January 1, 2027. Pause it or run it at <b>1×</b> (a game minute each second), <b>10×</b> or <b>60×</b> (a game hour each second). The clock pauses while a window like this one is open.</p><h4>Every midnight</h4><p>The day that just ended settles: revenue, fuel, wages, hire and wear are booked at a seventh of the weekly rate, so cash moves every day and anything you change takes effect from the next midnight. Booked spot work starts at the next midnight and is paid over the following 7 days.</p><h4>Every 7 days</h4><p>Contracts count down, the market moves, news breaks, offers arrive and lapse, and the weekly report and margins update. Within each day: spot jobs run first, then every line: each train makes as many round trips as its crew's hours allow until the shippers' carloads are moved. Then fuel, wages and leases are paid, track and locomotives wear, and the market moves.</p>
   <h4>Moving freight takes two things</h4><p><b>Trains</b>: a crewed locomotive on the line. A switcher pulls ${LT.sw.max} cars, a road diesel ${LT.gp.max}, a heavy hauler ${LT.ac.max}; grades on hill lines cut that. <b>Railcars</b>: each shipper loads one car type, and each car only makes a few loads a week. Run short of either and loads are missed.</p>
   <h4>Manifest or unit train</h4><p>A manifest stops at every shipper on the line and spends time switching cars. A unit train serves one big shipper (grain, coal, ethanol, containers) with no switching, so it turns much faster.</p>
   <h4>Track and locomotives</h4><p>Tonnage wears track. Under 60% the line runs on a slow order, and worn track derails more trains. Shop locomotives before they break down or fail inspection.</p>
   <h4>Crews and shippers</h4><p>Pay crews near the market rate or they quit. Shippers that get their cars moved stay happy and renew; under 25 satisfaction they leave for trucks.</p>
-  <h4>Growing</h4><p>Buy track rights to new lines (anchor shippers sign on purchase), pitch prospects, then buy a second or third yard.</p>
+  <h4>Lease or buy</h4><p>Locomotives and railcars can be leased (small setup fee, weekly lease, early return fee) or bought outright (big up-front price, no lease, sold back later). Owned equipment counts toward net worth at its resale value. Buying ties up cash; leasing keeps it free for track rights and yards.</p>
+  <h4>Spot jobs</h4><p>Every week each of your yards posts one-off charter moves. A job needs a crewed locomotive based at that yard that can pull the train, crew hours not already promised to other spot jobs, and enough free cars of the right type there, unless the shipper supplies its own cars (those jobs pay less).</p>
+  <h4>Growing</h4><p>Buy track rights to new lines (anchor shippers sign on purchase), pitch prospects, then buy a second or third yard on the Locations tab. Each yard has its own locomotives, crews, railcars and spot jobs.</p>
+  <h4>Cash</h4><p>If cash goes below zero the bank charges ${W.C.OD*100}% a week on the overdraft (double past ${kmoney(W.C.ODMAX)}), and you can't buy anything until cash covers it.</p>
   <h4>Scoring</h4><p>After week 26 (the end of June) you are graded on net worth added and on-time rate. A needs about ${kmoney(W.GR.A)} added with 97% on time. Then keep going for another 26-week season with the same railroad.</p>
   <p><button class="btn sm" data-act="new">${confirm==='new'?'Click again to wipe this game':'Start a new game'}</button></p>`;
 }
@@ -741,16 +762,16 @@ function renderRM(){
 function insight(rows){const bad=rows.filter(r=>r[2]&&r[2].dem>0&&(r[1]<0||r[2].fill<.95));
   if(bad.length){const [n,,r]=bad[0];return r.closed?`<b>${n}</b> was closed by the washout.`:r.cap===0?`<b>${n}</b> has shippers but no train ran on it.`:r.carShort>=1?`<b>${n}</b> ran short of railcars. Lease more on the Railcars tab.`:r.fill<.95?`<b>${n}</b> needs more train capacity: a bigger locomotive, a unit train, or a second train.`:`<b>${n}</b> moves everything but costs more than it earns. Win more shippers to fill the trains.`}
   const idle=g.veh.filter(v=>v.route&&v.last&&v.last.hrs<g.pol.hrs*.4&&W.drvOf(g,v));
-  if(idle.length)return `${idle.map(v=>v.unit).join(', ')} used less than half the crew's week. Book charters or pitch more shippers.`;
+  if(idle.length)return `${idle.map(v=>v.unit).join(', ')} used less than half the crew's week. Book spot jobs or pitch more shippers.`;
   return 'Every line made money last week.'}
 const cf=$('#cashfig');
 function drawCash(){const Wd=cf.clientWidth,H=cf.clientHeight;if(!Wd)return;
-  const h=hy(),S0=g.startCash,pts=[{w:0,c:S0}].concat(h.map(x=>({w:x.w,c:x.cash}))),l=48,r=14,t=12,b=22;
+  const w0=W.endW(g)-C.WEEKS,prev=g.hist.filter(x=>x.w===w0)[0],S0=prev?prev.cash:g.startCash,h=hy().filter(x=>x.w>w0),pts=[{w:w0,c:S0}].concat(h.map(x=>({w:x.w,c:x.cash}))),l=48,r=14,t=12,b=22;
   const mx=Math.max(S0*2,...pts.map(p=>p.c))*1.05,mn=Math.min(0,...pts.map(p=>p.c));
-  const X=w=>l+(Wd-l-r)*w/W.endW(g),Y=v=>t+(H-t-b)*(1-(v-mn)/(mx-mn));
+  const X=w=>l+(Wd-l-r)*(w-w0)/C.WEEKS,Y=v=>t+(H-t-b)*(1-(v-mn)/(mx-mn));
   const d=pts.map((p,i)=>`${i?'L':'M'}${X(p.w)},${Y(p.c)}`).join(''),last=pts[pts.length-1];
-  const tk=[mn,(mx+mn)/2,mx].map(v=>Math.round(v/100000)*100000);
-  cf.innerHTML=`<svg>${tk.map(v=>`<line x1="${l}" x2="${Wd-r}" y1="${Y(v)}" y2="${Y(v)}" stroke="var(--line)"/><text x="${l-6}" y="${Y(v)+4}" text-anchor="end" font-size="12" fill="var(--mute)">${v/1000}k</text>`).join('')}
+  const st=mx-mn>600000?100000:mx-mn>150000?50000:10000,tk=[...new Set([mn,(mx+mn)/2,mx].map(v=>Math.round(v/st)*st))];
+  cf.innerHTML=`<svg>${tk.map(v=>`<line x1="${l}" x2="${Wd-r}" y1="${Y(v)}" y2="${Y(v)}" stroke="var(--line)"/><text x="${l-6}" y="${Y(v)+4}" text-anchor="end" font-size="12" fill="var(--mute)">${Math.round(v/1000)}k</text>`).join('')}
   <path d="${d}L${X(last.w)},${Y(Math.max(mn,0))}L${X(0)},${Y(Math.max(mn,0))}Z" fill="var(--yel)" opacity=".15"/><path d="${d}" fill="none" stroke="var(--yel)" stroke-width="2.5"/>
   <circle cx="${X(last.w)}" cy="${Y(last.c)}" r="4.5" fill="var(--red)"/>
   <text x="${l}" y="${H-5}" font-size="12" fill="var(--mute)">Week ${W.endW(g)-C.WEEKS+1}</text><text x="${Wd-r}" y="${H-5}" text-anchor="end" font-size="12" fill="var(--mute)">Week ${W.endW(g)}</text></svg>`}
@@ -760,7 +781,7 @@ function showGuide(){$('#mbody').innerHTML=paneGuide()+'<p><button class="btn" d
 function endModal(){$('#mbody').classList.remove('pane');
   const s=W.grade(g),past=(g.seasons||[]).map(x=>`<tr><td>Season ${x.season} (wk ${x.from}–${x.to})</td><td class="num">${x.gr} · ${money(x.gain)} added · ${(x.fill*100).toFixed(1)}%</td></tr>`).join('');
   $('#mbody').innerHTML=`<h2>Season ${s.season} review</h2><div class="grade">${s.gr}</div>
-  <table><tbody><tr><td>Net worth added this season</td><td class="num"><b>${money(s.gain)}</b></td></tr><tr><td>Net worth now</td><td class="num">${money(s.worth)}</td></tr><tr><td>Operating profit this season</td><td class="num">${money(s.op)}</td></tr><tr><td>On-time this season</td><td class="num">${(s.fill*100).toFixed(1)}%</td></tr><tr><td>Reputation</td><td class="num">${Math.round(g.rep)}/100</td></tr><tr><td>Shippers under contract</td><td class="num">${g.stores.filter(x=>x.signed).length} of ${g.stores.length}</td></tr><tr><td>Locomotives / crews / railcars</td><td class="num">${g.veh.length} / ${g.drv.length} / ${W.sum(g.deps.map(id=>W.sum(Object.values(g.cars[id]||{}))))}</td></tr><tr><td>Crews who quit (all seasons)</td><td class="num">${g.quits||0}</td></tr>${past}</tbody></table>
+  <table><tbody><tr><td>Net worth added this season</td><td class="num"><b>${money(s.gain)}</b></td></tr><tr><td>Net worth now</td><td class="num">${money(s.worth)}</td></tr><tr><td>Operating profit this season</td><td class="num">${money(s.op)}</td></tr><tr><td>On-time this season</td><td class="num">${(s.fill*100).toFixed(1)}%</td></tr><tr><td>Reputation</td><td class="num">${Math.round(g.rep)}/100</td></tr><tr><td>Shippers under contract</td><td class="num">${g.stores.filter(x=>x.signed).length} of ${g.stores.length}</td></tr><tr><td>Locomotives / crews / railcars</td><td class="num">${g.veh.length} / ${g.drv.length} / ${W.sum(g.deps.map(id=>W.carTotal(g,id)))}</td></tr><tr><td>Crews who quit (all seasons)</td><td class="num">${g.quits||0}</td></tr>${past}</tbody></table>
   <p style="color:var(--mute)">A needs about ${kmoney(W.GR.A)} net worth added with 97% on time; B ${kmoney(W.GR.B)} with 94%; C ${kmoney(W.GR.C)}.</p>
   <p><button class="btn go" data-act="extend">Keep going: 26 more weeks</button> <button class="btn" data-act="new2">Start a new railroad</button> <button class="btn" data-act="close">Look around</button></p>`;
   $('#modal').classList.add('on');
@@ -797,13 +818,21 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(
   if(a==='next')return advance(1);
   if(a==='next4')return advance(4);
   if(a!=='new'&&a!=='ret'&&a!=='fire')confirm=null;
-  if(a==='lease'){const T=LT[arg];if(spend(T.setup,`A ${T.name.toLowerCase()} setup`)){const used=new Set(g.veh.map(v=>v.unit));let k={sw:101,gp:201,ac:301}[arg];while(used.has(T.pre+'-'+k))k++;
-    const unit=T.pre+'-'+k;g.veh.push({id:g.nid++,type:arg,unit,cond:100,route:null,svc:'',depot:dep,driver:null,down:0,shop:false,last:null});W.log(g,'deal',`Leased ${unit}`,`A new ${T.name.toLowerCase()} is in the yard. Give it a crew and a line on the Locomotives tab.`)}}
+  const newLoco=(type,own)=>{const T=LT[type],used=new Set(g.veh.map(v=>v.unit));let k={sw:101,gp:201,ac:301}[type];while(used.has(T.pre+'-'+k))k++;
+    const v={id:g.nid++,type,unit:T.pre+'-'+k,cond:100,route:null,svc:'',depot:dep,driver:null,down:0,shop:false,last:null,own:!!own};g.veh.push(v);
+    const d=g.drv.find(d=>d.depot===dep&&!g.veh.some(x=>x.driver===d.id)&&W.canDrive(d,v));if(d)v.driver=d.id;return v};
+  if(a==='lease'){const T=LT[arg];if(T&&spend(T.setup,`A ${T.name.toLowerCase()} setup`)){const v=newLoco(arg,false);W.log(g,'deal',`Leased ${v.unit}`,`A new ${T.name.toLowerCase()} is in the yard at ${money(T.lease)}/wk.${v.driver?` ${drvBy(v.driver).name}'s crew is on it.`:''} Give it ${v.driver?'':'a crew and '}a line on the Locomotives tab.`)}}
+  if(a==='buyloco'){const T=LT[arg];if(T&&spend(T.price,`A new ${T.name.toLowerCase()}`,'buy')){const v=newLoco(arg,true);W.log(g,'deal',`Bought ${v.unit}`,`A new ${T.name.toLowerCase()} for ${money(T.price)}: no weekly lease, and it can be sold later.${v.driver?` ${drvBy(v.driver).name}'s crew is on it.`:''} Give it ${v.driver?'':'a crew and '}a line on the Locomotives tab.`)}}
   if(a==='carlease'){const T=CT[arg];if(spend(C.BLOCKSET,`A block of ${T.pl.toLowerCase()}`)){g.cars[dep]=g.cars[dep]||{};g.cars[dep][arg]=(g.cars[dep][arg]||0)+C.BLOCK;W.log(g,'deal',`Leased ${C.BLOCK} ${T.pl.toLowerCase()}`,`${depName(dep)} now has ${g.cars[dep][arg]}.`)}}
-  if(a==='carret'){const T=CT[arg],have=W.carHave(g,dep,arg);if(have>=C.BLOCK){W.book(g,'cars',3*C.BLOCK*T.lease);g.cars[dep][arg]=have-C.BLOCK;g.spot=g.spot.filter(L=>!(L.car===arg&&W.carBooked(g,dep,arg)>g.cars[dep][arg]));W.log(g,'info',`Returned ${C.BLOCK} ${T.pl.toLowerCase()}`,`Early return fee: ${money(3*C.BLOCK*T.lease)}.`)}}
+  const dropSpot=t=>{let n=0;for(const L of [...g.spot].reverse()){if(W.carBooked(g,dep,t)<=W.carHave(g,dep,t))break;const v=vehBy(L.veh);if(L.car===t&&!L.go&&v&&v.depot===dep){g.spot=g.spot.filter(x=>x!==L);g.loads.push(L);n++}}
+    if(n)W.log(g,'risk',`${n} spot job${n>1?'s':''} unbooked`,`Not enough ${CT[t].pl.toLowerCase()} left at ${depName(dep)}; the job${n>1?'s are':' is'} back on the board.`)};
+  if(a==='carret'){const T=CT[arg],ls=W.carLeased(g,dep,arg);if(T&&ls>=C.BLOCK){W.book(g,'cars',3*C.BLOCK*T.lease);g.cars[dep][arg]=ls-C.BLOCK;W.log(g,'info',`Returned ${C.BLOCK} ${T.pl.toLowerCase()}`,`Early return fee: ${money(3*C.BLOCK*T.lease)}.`);dropSpot(arg)}}
+  if(a==='carbuy'){const T=CT[arg];if(T&&spend(C.BLOCK*T.price,`${C.BLOCK} ${T.pl.toLowerCase()}`,'buy')){g.cown=g.cown||{};g.cown[dep]=g.cown[dep]||{};g.cown[dep][arg]=(g.cown[dep][arg]||0)+C.BLOCK;W.log(g,'deal',`Bought ${C.BLOCK} ${T.pl.toLowerCase()}`,`${money(C.BLOCK*T.price)}. ${depName(dep)} now has ${W.carHave(g,dep,arg)} ${T.pl.toLowerCase()}.`)}}
+  if(a==='carsell'){const T=CT[arg],ow=W.carOwned(g,dep,arg);if(T&&ow>=C.BLOCK){const v=C.BLOCK*W.carSell(arg);g.cown[dep][arg]=ow-C.BLOCK;W.earn(g,'sale',v);W.log(g,'info',`Sold ${C.BLOCK} ${T.pl.toLowerCase()}`,`Raised ${money(v)}.`);dropSpot(arg)}}
   if(a==='trackwork'){const r=W.route(arg);if(r&&!g.tw[r.id]&&spend(trackCost(r),'That track work','track')){g.tw[r.id]=true;W.log(g,'info',`Track gang booked on ${r.name}`,'Trains run at half speed next week while the crew replaces ties and rail. Track comes back at 97%.')}}
   if(a==='shop'){const v=vehBy(+arg);if(v){v.shop=true;W.log(g,'info',`${v.unit} booked into the shop`,'It will be out next week and come back at 96% condition.')}}
-  if(a==='ret'){const v=vehBy(+arg);if(v&&conf('ret'+v.id)){const T=LT[v.type];W.book(g,'lease',3*T.lease);g.veh=g.veh.filter(x=>x!==v);g.spot=g.spot.filter(L=>L.veh!==v.id);W.log(g,'info',`Returned ${v.unit}`,`Early return fee: ${money(3*T.lease)}.`)}else if(confirm)return}
+  if(a==='ret'){const v=vehBy(+arg);if(v&&conf('ret'+v.id)){const T=LT[v.type];g.veh=g.veh.filter(x=>x!==v);for(const L of g.spot.filter(L=>L.veh===v.id&&!L.go))g.loads.push(L);g.spot=g.spot.filter(L=>L.veh!==v.id);
+    if(v.own){const val=W.locoVal(v);W.earn(g,'sale',val);W.log(g,'info',`Sold ${v.unit}`,`Raised ${money(val)} at ${Math.round(v.cond)}% condition.`)}else{W.book(g,'lease',3*T.lease);W.log(g,'info',`Returned ${v.unit}`,`Early return fee: ${money(3*T.lease)}.`)}}else if(confirm)return}
   if(a==='fire'){const d=drvBy(+arg);if(d&&conf('fire'+d.id)){W.book(g,'wage',40*d.wage);g.drv=g.drv.filter(x=>x!==d);const v=g.veh.find(x=>x.driver===d.id);if(v)v.driver=null;W.log(g,'info',`${d.name} let go`,`Severance: ${money(40*d.wage)}.`)}else if(confirm)return}
   if(a==='hire'){const p=g.pool.find(x=>x.id===+arg);if(p&&spend(C.HIRE[p.lic],'Hiring a crew','hire')){g.pool=g.pool.filter(x=>x!==p);
     const d={id:p.id,name:p.name,lic:p.lic,exp:p.exp,safety:p.safety,wage:p.ask,morale:72,depot:dep,hired:g.week,last:null};g.drv.push(d);
@@ -811,11 +840,11 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(
     W.log(g,'deal',`Hired ${d.name}`,`${licL(d.lic)} crew, ${d.exp} yrs, $${d.wage.toFixed(2)}/hr.${v?` Assigned to ${v.unit}.`:' Assign them a locomotive on the Locomotives tab.'}`)}}
   if(a==='upg'&&!g.up[arg]){if(spend(C.UP[arg],'That upgrade')){g.up[arg]=true;W.log(g,'deal',{ctc:'Signal and dispatch system live',train:'Crew training complete',benefits:'Benefits package launched'}[arg],{ctc:'Manifest trains switch faster and spend less time in the yard.',train:'Derailment risk is halved and fuel use is down 6%.',benefits:'Crew morale will settle 10 points higher.'}[arg])}}
   if(a==='pitch'){const s=g.stores.find(x=>x.id===arg);if(s&&!s.signed&&s.pitched!==g.week&&spend(C.PITCH,'A sales pitch','pitch')){s.pitched=g.week;
-    if(Math.random()<pitchOdds()){s.signed=true;s.sat=75;s.left=C.CON;s.rate=s.list;W.log(g,'deal',`Won ${s.name}`,`About ${fmt(W.storeMean(s,g.week))} carloads a week on ${W.route(s.route).name} at $${s.rate}/carload for ${C.CON} weeks.`,`Check you have enough ${CT[KIND[s.kind].car].pl.toLowerCase()} and train capacity.`)}
+    if(Math.random()<pitchOdds()){s.signed=true;s.sat=75;s.left=C.CON;s.rate=s.list;g.offers=g.offers.filter(o=>o.sid!==s.id);W.log(g,'deal',`Won ${s.name}`,`About ${fmt(W.storeMean(s,g.week))} carloads a week on ${W.route(s.route).name} at $${s.rate}/carload for ${C.CON} weeks.`,`Check you have enough ${CT[KIND[s.kind].car].pl.toLowerCase()} and train capacity.`)}
     else W.log(g,'info',`${s.name} said not yet`,'They are staying with trucks for now. Better reputation improves the odds.')}}
   if(a==='bookload'){const L=g.loads.find(x=>x.id===+arg),sel=$('#ld-'+arg);if(L&&sel){g.loads=g.loads.filter(x=>x!==L);L.veh=+sel.value;g.spot.push(L);W.log(g,'info',`Booked: ${L.goods} to ${L.to}`,`${vehBy(L.veh).unit} runs it next week for ${money(L.pay)}.`)}}
-  if(a==='unbook'){const L=g.spot.find(x=>x.id===+arg);if(L){g.spot=g.spot.filter(x=>x!==L);g.loads.push(L)}}
-  if(a==='accept'){const o=g.offers.find(x=>x.id===+arg);if(o){const s=g.stores.find(x=>x.id===o.sid);s.signed=true;s.rate=o.rate;s.sat=75;s.left=C.CON;g.offers=g.offers.filter(x=>x!==o);W.log(g,'deal',`Signed ${s.name}`,`About ${fmt(W.storeMean(s,g.week))} carloads a week on ${W.route(s.route).name} at $${s.rate}/carload. Check railcars and train capacity.`)}}
+  if(a==='unbook'){const L=g.spot.find(x=>x.id===+arg);if(L&&!L.go){g.spot=g.spot.filter(x=>x!==L);g.loads.push(L)}}
+  if(a==='accept'){const o=g.offers.find(x=>x.id===+arg);if(o){const s=g.stores.find(x=>x.id===o.sid);g.offers=g.offers.filter(x=>x!==o);if(!s||s.signed||!W.owns(g,s.route))return renderAll();s.signed=true;s.rate=o.rate;s.sat=75;s.left=C.CON;g.offers=g.offers.filter(x=>x!==o);W.log(g,'deal',`Signed ${s.name}`,`About ${fmt(W.storeMean(s,g.week))} carloads a week on ${W.route(s.route).name} at $${s.rate}/carload. Check railcars and train capacity.`)}}
   if(a==='decline'){g.offers=g.offers.filter(x=>x.id!==+arg)}
   if(a==='new'){if(!conf('new'))return;g=W.newGame();homeDep();$('#modal').classList.remove('on')}
   if(a==='extend'&&g.over){W.extend(g);$('#modal').classList.remove('on')}
