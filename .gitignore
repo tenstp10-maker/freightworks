@@ -1,0 +1,4 @@
+# Signing keys and code lists never go in this repository
+*.pem
+codes/
+codes-*.txt
