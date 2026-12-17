@@ -3,58 +3,68 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Freightworks games</title>
-<meta name="claude:search" content="Home page for the Freightworks family of freight and transport tycoon games: air, trucking, rail and ocean shipping. A dark, illustrated launcher with a night scene of a plane, truck, train and container ship, and a card for each game with a Play button. Like a game studio's front page or a game launcher.">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;800&family=Barlow:wght@400;600;700&display=swap" rel="stylesheet">
+<title>Freightworks: six supply chain tycoon games</title>
+<meta name="description" content="Run an airline, a trucking company, a railroad, a shipping line, a textile mill and an apparel brand. Six tycoon games for logistics and business classes. Play in the browser. $10 for all six.">
+<meta name="claude:search" content="Home page for the Freightworks family of freight and supply chain tycoon games: air, trucking, rail, ocean shipping, a textile mill and an apparel brand. A dark, illustrated launcher with a night scene of a plane, truck, train and container ship, a card for each game, prices for the bundle and single games, and school licenses.">
+<meta property="og:title" content="Freightworks: six supply chain tycoon games">
+<meta property="og:description" content="Airline, trucking, rail, shipping, textile and apparel tycoon games. Play in the browser. $10 for all six.">
+<meta property="og:image" content="assets/hero.jpg">
+<meta property="og:type" content="website">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 34 34'%3E%3Crect width='34' height='34' rx='8' fill='%23ffd23f'/%3E%3Cpath d='M7 24 C12 16 18 20 27 10' stroke='%231b2027' stroke-width='3.5' fill='none' stroke-linecap='round'/%3E%3Ccircle cx='7' cy='24' r='3.2' fill='%231b2027'/%3E%3Ccircle cx='27' cy='10' r='3.2' fill='%231b2027'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="assets/fonts/fonts.css">
+<link rel="preload" as="image" href="assets/hero.jpg">
+<script src="pay/fw-pay.js"></script>
 <style>
 :root{color-scheme:dark;--bg:#1b2027;--bg2:#232a33;--card:#2d3641;--line:#4a5666;--ink:#f2efe8;--mute:#aeb8c4;--yel:#ffd23f;
---air:#9b74e0;--truck:#ff8a2a;--rail:#3fae7e;--ocean:#3f8be0}
+--air:#9b74e0;--truck:#ff8a2a;--rail:#3fae7e;--ocean:#3f8be0;--tex:#7f9cf0;--app:#ef7b9b}
 *{box-sizing:border-box;min-width:0}
 html,body{margin:0;background:var(--bg);color:var(--ink)}
+html{scroll-behavior:smooth}
 body{font:16px/1.55 Barlow,system-ui,sans-serif;overflow-x:clip}
 a{color:inherit}
 h1,h2,h3{font-family:"Barlow Condensed",Barlow,sans-serif;line-height:1.05;margin:0}
 .band{padding-block:clamp(28px,4vw,64px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
 .wrap{max-width:1240px;margin:0 auto}
-.sr{position:absolute!important;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+a:focus-visible,button:focus-visible{outline:3px solid var(--yel);outline-offset:2px}
+
+/* Hero: live text over the artwork */
 .hero{background:#10203a;position:relative}
 .hero-frame{position:relative;max-width:1800px;margin:0 auto}
 .hero-art{display:block;width:100%;height:auto}
 .hero-nav{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
-.logo{display:flex;align-items:center;gap:10px;font:800 24px/1 "Barlow Condensed",sans-serif;letter-spacing:.5px}
-.hero-nav .links{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
-.hero a{text-decoration:none;font-weight:600;border-radius:10px;display:inline-flex;align-items:center;justify-content:center;min-height:44px}
-.hero a:focus-visible{outline:3px solid var(--yel);outline-offset:2px}
-/* Wide screens: the artwork carries the visible text; links sit as hotspots over its drawn buttons */
+.logo{display:flex;align-items:center;gap:10px;font:800 24px/1 "Barlow Condensed",sans-serif;letter-spacing:.5px;text-decoration:none}
+.links{display:flex;gap:4px;flex-wrap:wrap;align-items:center}
+.links a{color:#dfe6ee;text-decoration:none;font-weight:600;border-radius:10px;display:inline-flex;align-items:center;min-height:44px;padding:0 12px}
+.links a:hover{background:rgba(255,255,255,.08)}
+.links a.buy{background:var(--yel);color:#14181e;padding:0 16px;margin-left:6px}
+.hero h1{font-weight:800;letter-spacing:-.5px}
+.hero p{color:#dfe6ee}
+.ctas{display:flex;gap:12px;flex-wrap:wrap}
+.cta{display:inline-flex;align-items:center;justify-content:center;min-height:48px;border-radius:10px;font-weight:700;font-size:17px;text-decoration:none;padding:0 22px}
+.cta.main{background:var(--yel);color:#14181e}
+.cta.line{border:2px solid #dfe6ee;color:var(--ink)}
 @media(min-width:880px){
- .hero-copy{position:absolute;inset:0}
- .hero-copy .logo,.hero-copy h1,.hero-copy p{position:absolute!important;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
- .hero a{position:absolute;color:transparent;min-height:0;overflow:hidden}
- .hero a:hover{background:rgba(255,255,255,.1)}
- .hot-games{left:70.4%;top:5.3%;width:5.1%;height:7.8%}
- .hot-how{left:76.2%;top:5.3%;width:7.9%;height:7.8%}
- .hot-now{left:85.6%;top:6.2%;width:6.6%;height:5.8%}
- .hot-play{left:7.7%;top:67.8%;width:10.4%;height:6.9%}
- .hot-works{left:19.3%;top:67.8%;width:9.1%;height:6.9%}
+ .hero-copy{position:absolute;inset:0;padding:2.6% 7.7% 0;display:flex;flex-direction:column}
+ .hero-copy{background:linear-gradient(90deg,rgba(14,26,46,.72) 0,rgba(14,26,46,.45) 30%,rgba(14,26,46,0) 50%)}
+ .hero-text{margin-top:4.2%;max-width:44%}
+ .hero h1{font-size:clamp(40px,4.3vw,78px)}
+ .hero p{font-size:clamp(16px,1.35vw,21px);margin:.6em 0 1.1em;max-width:34ch}
 }
-/* Narrow screens: live text, then the artwork cropped to the port scene */
 @media(max-width:879.98px){
  .hero-copy{padding:12px max(5vw,16px) 22px}
  .hero-nav{padding-block:4px 20px}
- .hero-nav .links a{color:var(--mute);padding:0 10px}
- .hero h1{font-size:clamp(40px,11vw,60px);font-weight:800;letter-spacing:-.5px;max-width:12ch}
- .hero p{font-size:17px;max-width:32ch;margin:12px 0 18px;color:#dfe6ee}
- .hero .ctas{display:flex;gap:12px;flex-wrap:wrap}
- .hero-nav .links a.hot-now,.hot-play{background:var(--yel);color:#14181e;padding:0 16px}
- .hot-play{padding:0 22px;font-size:17px}
- .hot-works{border:2px solid #dfe6ee;color:var(--ink);padding:0 20px;font-size:17px}
+ .links a{color:var(--mute);padding:0 8px}
+ .hero h1{font-size:clamp(40px,11vw,60px);max-width:13ch}
+ .hero p{font-size:17px;max-width:34ch;margin:12px 0 18px}
  .hero-pic{overflow:hidden;aspect-ratio:900/540}
  .hero-art{width:166%;max-width:none;margin:-11.1% 0 0 -66%}
  .hero-frame{display:flex;flex-direction:column-reverse}
 }
-.games{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}@media(min-width:1180px){.games{grid-template-columns:repeat(4,minmax(0,1fr))}}@media(max-width:600px){.games{grid-template-columns:minmax(0,1fr)}}
+
+/* Games */
+.games{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}
+@media(max-width:1060px){.games{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:600px){.games{grid-template-columns:minmax(0,1fr)}}
 .g{background:var(--card);border-radius:14px;overflow:hidden;display:flex;flex-direction:column}
 .g .art{height:150px;display:block;width:100%}
 .g .body{padding:18px 18px 20px;display:flex;flex-direction:column;gap:8px;flex:1}
@@ -63,25 +73,50 @@ h1,h2,h3{font-family:"Barlow Condensed",Barlow,sans-serif;line-height:1.05;margi
 .g h3{font-size:30px;font-weight:800}
 .g p{margin:0;color:#d5dbe2}
 .g .twist{color:var(--mute);font-size:15px}
-.g .foot{margin-top:auto;padding-top:10px;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.teach{font-size:14px;color:#d5dbe2;border-top:1px solid var(--line);padding-top:10px;margin-top:4px}
+.teach b{color:var(--c)}
+.g .foot{margin-top:auto;padding-top:10px;display:flex;align-items:center;gap:12px;flex-wrap:wrap}
 .play{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:48px;padding:0 22px;border-radius:10px;background:var(--c);color:#14181e;font-weight:700;font-size:17px;text-decoration:none}
 .play:hover{filter:brightness(1.1)}
-.play:focus-visible,.alt:focus-visible{outline:3px solid var(--yel);outline-offset:2px}
 .alt{color:var(--mute);font-size:15px;font-weight:600;min-height:44px;display:inline-flex;align-items:center;padding:0 4px}
-.status{font-size:13px;color:var(--mute)}
+.own{font-size:13px;font-weight:700;color:#8fe0b5}
 h2{font-size:clamp(30px,4vw,44px);font-weight:800;margin-bottom:8px}
 .lede{color:var(--mute);max-width:62ch;margin:0 0 26px}
-.loop{background:var(--bg2)}
+
+/* Pricing */
+.pricing{background:var(--bg2)}
+.plans{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}
+@media(max-width:900px){.plans{grid-template-columns:minmax(0,1fr)}}
+.plan{background:var(--card);border:2px solid var(--line);border-radius:14px;padding:22px;display:flex;flex-direction:column;gap:10px}
+.plan.best{border-color:var(--yel)}
+.plan h3{font-size:28px;font-weight:800}
+.price{font:800 46px/1 "Barlow Condensed",sans-serif}
+.price small{font:600 16px Barlow,sans-serif;color:var(--mute)}
+.plan ul{margin:0;padding-left:20px;color:#d5dbe2}
+.plan .cta{margin-top:auto}
+.cta.off{opacity:.55;pointer-events:none}
+.tag{align-self:flex-start;background:var(--yel);color:#14181e;font-weight:700;font-size:13px;border-radius:20px;padding:2px 10px}
+.have{margin-top:22px;color:var(--mute)}
+.have a{color:var(--ink);font-weight:700}
+
+/* How they play */
 .steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,190px),1fr));gap:2px;background:var(--line);border-radius:12px;overflow:hidden}
-.step{background:var(--bg2);padding:18px}
+.step{background:var(--bg);padding:18px}
 .step b{font:800 26px/1 "Barlow Condensed",sans-serif;color:var(--yel);display:block;margin-bottom:6px}
 .step span{color:#d5dbe2;font-size:15px}
-.lanes{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:14px 24px;margin-top:28px}
+.lanes{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr));gap:14px 24px;margin-top:28px}
 .lane{display:flex;align-items:center;gap:12px;font-weight:600}
+.schools{background:var(--bg2)}
+.sch{display:grid;grid-template-columns:1.2fr 1fr;gap:28px;align-items:start}
+@media(max-width:900px){.sch{grid-template-columns:minmax(0,1fr)}}
+table{width:100%;border-collapse:collapse;font-size:16px}
+th,td{text-align:left;padding:10px 8px;border-bottom:1px solid var(--line)}
+th{color:var(--mute);font-weight:600;font-size:14px}
+.sch ul{color:#d5dbe2;padding-left:20px;margin:0 0 20px}
 footer{color:var(--mute);font-size:14px;border-top:1px solid var(--line)}
 footer p{margin:0 0 6px}
+footer a{color:var(--ink)}
 @media(max-width:640px){.g .art{height:120px}}
-@media(prefers-reduced-motion:no-preference){.plane{animation:fly 14s linear infinite}@keyframes fly{from{transform:translateX(-160px)}to{transform:translateX(160px)}}}
 </style>
 </head>
 <body>
@@ -91,15 +126,17 @@ footer p{margin:0 0 6px}
     <div class="hero-pic"><img class="hero-art" src="assets/hero.jpg" width="1494" height="640" alt="Night scene of an intermodal port: a jet climbs over the airport while trucks, a freight train and a container ship move cargo below"></div>
     <div class="hero-copy">
       <nav class="hero-nav" aria-label="Main">
-        <div class="logo">
+        <a class="logo" href="./">
           <svg width="34" height="34" viewBox="0 0 34 34" aria-hidden="true"><rect width="34" height="34" rx="8" fill="#ffd23f"/><path d="M7 24 C12 16 18 20 27 10" stroke="#1b2027" stroke-width="3.5" fill="none" stroke-linecap="round"/><circle cx="7" cy="24" r="3.2" fill="#1b2027"/><circle cx="27" cy="10" r="3.2" fill="#1b2027"/></svg>
           FREIGHTWORKS
-        </div>
-        <div class="links"><a class="hot-games" href="#games">Games</a><a class="hot-how" href="#how">How they play</a><a class="hot-now" href="#games">Play Now</a></div>
+        </a>
+        <div class="links"><a href="#games">Games</a><a href="#schools">Schools</a><a href="unlock/">Enter code</a><a class="buy" href="#pricing">Buy</a></div>
       </nav>
-      <h1>Four ways to move the world</h1>
-      <p>Run an airline, a trucking company, a railroad or a shipping line. Same controls in every game.</p>
-      <div class="ctas"><a class="hot-play" href="#games">Play the Games</a><a class="hot-works" href="#how">How It Works</a></div>
+      <div class="hero-text">
+        <h1>Run the freight that moves the world</h1>
+        <p>Six tycoon games: an airline, a trucking company, a railroad, a shipping line, a textile mill and an apparel brand.</p>
+        <div class="ctas"><a class="cta main" href="#pricing">Get all 6 games &middot; $10</a><a class="cta line" href="#games">See the games</a></div>
+      </div>
     </div>
   </div>
 </header>
@@ -107,62 +144,134 @@ footer p{margin:0 0 6px}
 <section class="band" id="games">
   <div class="wrap">
     <h2>Pick a game</h2>
-    <p class="lede">Each game starts you with one base and a little cash. Win freight or passengers, put vehicles on routes, and grow the network. Every game plays in weekly turns or on a live clock from January 1, and you can switch between them any time from the game's header.</p>
+    <p class="lede">Each game starts you with one base and a little cash. Win freight or customers, put your fleet or factories to work, and grow. Play week by week, and each season is graded on what you built.</p>
     <div class="games" id="list"></div>
   </div>
 </section>
 
-<section class="band loop" id="how">
+<section class="band pricing" id="pricing">
+  <div class="wrap">
+    <h2>Buy once, play for good</h2>
+    <p class="lede">A one-time purchase. No subscription and no account. You get a code by email that unlocks the games in your browser.</p>
+    <div class="plans">
+      <div class="plan best">
+        <span class="tag">Best value</span>
+        <h3>All six games</h3>
+        <div class="price">$10 <small>one time</small></div>
+        <ul><li>Jetstream, Mile Marker, Railhead, Deep Draft, Warp &amp; Weft and Warp &amp; Weft Apparel</li><li>Save $14 over buying each game</li></ul>
+        <a class="cta main" data-buy="B" href="#">Get the bundle &middot; $10</a>
+      </div>
+      <div class="plan">
+        <h3>One game</h3>
+        <div class="price">$4 <small>each</small></div>
+        <ul><li>Pick any single game</li><li>Upgrade later by buying the others</li></ul>
+        <div class="ctas" id="singles"></div>
+      </div>
+      <div class="plan">
+        <h3>Schools and classes</h3>
+        <div class="price">from $4 <small>per student, all six games</small></div>
+        <ul><li>One code for the whole class, paid upfront</li><li>Class pack: 30 students for $150</li></ul>
+        <a class="cta line" href="#schools">See school licenses</a>
+      </div>
+    </div>
+    <p class="have">Already bought, or got a code from your teacher? <a href="unlock/">Enter your code</a>.</p>
+  </div>
+</section>
+
+<section class="band" id="how">
   <div class="wrap">
     <h2>Learn one, play them all</h2>
-    <p class="lede">Every game in the family runs the same loop, with the same panels and buttons in the same places.</p>
+    <p class="lede">Every game runs the same weekly loop, with the same panels and buttons in the same places.</p>
     <div class="steps" id="steps"></div>
     <div class="lanes" id="lanes"></div>
   </div>
 </section>
 
+<section class="band schools" id="schools">
+  <div class="wrap sch">
+    <div>
+      <h2>For schools and colleges</h2>
+      <p class="lede">Built for logistics, supply chain, aviation, maritime, fashion and business courses. Your school pays once and every student plays free with a class code.</p>
+      <table>
+        <thead><tr><th>License</th><th>All six games</th><th>One game</th></tr></thead>
+        <tbody>
+          <tr><td>Class pack, 30 students</td><td>$150</td><td>&mdash;</td></tr>
+          <tr><td>100&ndash;499 students</td><td>$4 per student</td><td>$1 per student</td></tr>
+          <tr><td>500&ndash;1,999 students</td><td>$3.50 per student</td><td>$1 per student</td></tr>
+          <tr><td>2,000+ students</td><td>$3 per student</td><td>$0.75 per student</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div>
+      <ul>
+        <li>Runs in any browser, Chromebooks included. Nothing to install.</li>
+        <li>No student accounts and no student data. Progress saves on the device.</li>
+        <li>Each season ends with a graded report: net worth and on-time delivery.</li>
+        <li>Pay by card, bank transfer or purchase order.</li>
+      </ul>
+      <div class="ctas"><a class="cta main" id="quote" href="#schools">Request a quote</a></div>
+    </div>
+  </div>
+</section>
+
 <footer class="band">
   <div class="wrap">
-    <p><b style="color:var(--ink)">Freightworks</b> is a working name for the family.</p>
-    <p>Every game runs in your browser; nothing to install or sign in to.</p>
+    <p><b style="color:var(--ink)">Freightworks</b> &middot; Six supply chain tycoon games for the browser.</p>
+    <p>Games save on your device. No accounts, no ads, no student data. <a href="unlock/">Enter a code</a> &middot; <a href="#schools">School licenses</a></p>
   </div>
 </footer>
 
 <script>
 {
 const games=[
- {key:'air',mode:'Air',name:'Jetstream',short:'Jetstream',c:'var(--air)',pitch:'Run an airline from one real US airport, flying real aircraft from the Dash 8-400 to the 777-300ER.',twist:'Aircraft wear every hour, and fares, service and rivals decide your share.',status:'Most complete build',href:'jetstream/'},
- {key:'truck',mode:'Trucking',name:'Mile Marker Freight',short:'Mile Marker',c:'var(--truck)',pitch:'Run a trucking company from one depot with cargo vans, box trucks and tractor-trailers.',twist:'Drivers are the scarce resource: wages, benefits and turnover decide who grows.',status:'Playable prototype',href:'freight-tycoon/'},
- {key:'rail',mode:'Rail',name:'Railhead Freight',short:'Railhead',c:'var(--rail)',pitch:'Run a freight railroad from one yard with switchers, road diesels and heavy haulers.',twist:'Track matters: grades limit what a locomotive can pull, and worn track brings slow orders.',status:'Playable prototype',href:'rail-tycoon/'},
- {key:'ocean',mode:'Ocean shipping',name:'Deep Draft Freight',short:'Deep Draft',c:'var(--ocean)',pitch:'Run a shipping line from one home port with container ships and bulk carriers.',twist:'Fleet speed: slow down to save fuel or run fast to win cargo, across 13 trade lanes.',status:'Playable prototype',href:'shipping-tycoon/',alts:[{label:'Web version',href:'https://tenstp10-maker.github.io/blue-ocean-/'}]}
+ {id:'J',key:'air',mode:'Air',name:'Jetstream',short:'Jetstream',c:'var(--air)',pitch:'Run an airline from one real US airport, flying real aircraft from the Dash 8-400 to the 777-300ER.',twist:'Aircraft wear every hour, and fares, service and rivals decide your share.',teach:'Network planning, fares and yield, fleet maintenance.',href:'jetstream/'},
+ {id:'M',key:'truck',mode:'Trucking',name:'Mile Marker Freight',short:'Mile Marker',c:'var(--truck)',pitch:'Run a trucking company from one depot with cargo vans, box trucks and tractor-trailers.',twist:'Drivers are the scarce resource: wages, benefits and turnover decide who grows.',teach:'Cost per mile, driver labor markets, contract vs. spot freight.',href:'freight-tycoon/'},
+ {id:'R',key:'rail',mode:'Rail',name:'Railhead Freight',short:'Railhead',c:'var(--rail)',pitch:'Run a freight railroad from one yard with switchers, road diesels and heavy haulers.',twist:'Track matters: grades limit what a locomotive can pull, and worn track brings slow orders.',teach:'Capacity, asset condition, unit trains and intermodal.',href:'rail-tycoon/'},
+ {id:'D',key:'ocean',mode:'Ocean shipping',name:'Deep Draft Freight',short:'Deep Draft',c:'var(--ocean)',pitch:'Run a shipping line from one home port with container ships and bulk carriers.',twist:'Fleet speed: slow down to save fuel or run fast to win cargo, across 13 trade lanes.',teach:'Fuel vs. speed trade-offs, trade lanes, shipper contracts.',href:'shipping-tycoon/'},
+ {id:'W',key:'tex',mode:'Textile supply chain',name:'Warp & Weft',short:'Warp & Weft',c:'var(--tex)',pitch:'Run a textile company that buys cotton yarn, weaves denim and jersey, and ships fabric to regional warehouses.',twist:'Disruptions, contracts and seasonal demand hit while you set reorder points and supplier splits.',teach:'Inventory, forecasting, the bullwhip effect, network design.',href:'textile-tycoon/'},
+ {id:'A',key:'app',mode:'Apparel sourcing',name:'Warp & Weft Apparel',short:'Apparel',c:'var(--app)',pitch:'Run a clothing brand that makes team jerseys, winter coats and everyday clothes.',twist:'Sew in your own plant or order from nearshore and overseas factories, then price each market.',teach:'Sourcing, pricing and marketing, seasonal demand, profit.',href:'textile-tycoon/apparel/'}
 ];
-const dash={air:'2 8',truck:'',rail:'14 7',ocean:'1 8'};
+const dash={air:'2 8',truck:'',rail:'14 7',ocean:'1 8',tex:'8 4 2 4',app:'4 4'};
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const line=(k,w)=>`<svg width="${w}" height="10" aria-hidden="true"><path d="M3 5 H${w-3}" stroke="var(--${k})" stroke-width="4" stroke-linecap="round" stroke-dasharray="${dash[k]}"/></svg>`;
 const art={
  air:`<rect width="400" height="150" fill="#2a2140"/><path d="M0 120 Q200 100 400 112 V150 H0Z" fill="#221a35"/><path d="M20 118 Q150 40 300 46" stroke="#c9a2ff" stroke-width="3" fill="none" stroke-dasharray="2 9" stroke-linecap="round"/><g transform="translate(300 48) rotate(-8)"><path d="M-60 5 Q-64 -6 -50 -7 H40 Q62 -7 68 4 Q62 12 40 12 H-50 Q-60 12 -60 5Z" fill="#f2efe8"/><path d="M-52 -5 L-66 -30 H-54 L-32 -5Z" fill="#9b74e0"/><path d="M-6 5 L-32 34 H-18 L18 5Z" fill="#c7cfda"/><rect x="-44" y="-2" width="84" height="4" rx="2" fill="#9b74e0"/></g>`,
  truck:`<rect width="400" height="150" fill="#3a2a1f"/><rect y="112" width="400" height="38" fill="#1d1712"/><path d="M0 130 H400" stroke="#ffd23f" stroke-width="3" stroke-dasharray="20 16"/><rect x="60" y="58" width="190" height="52" rx="3" fill="#e9edf2"/><rect x="70" y="70" width="170" height="24" rx="2" fill="#ff8a2a"/><path d="M256 110 V76 Q256 66 266 64 L292 62 Q302 62 306 72 L316 92 Q318 96 318 102 V110Z" fill="#ff8a2a"/><path d="M268 70 L292 68 L300 84 H268Z" fill="#9cc6f2"/><g fill="#14181e"><circle cx="88" cy="112" r="10"/><circle cx="112" cy="112" r="10"/><circle cx="222" cy="112" r="10"/><circle cx="270" cy="112" r="10"/><circle cx="302" cy="112" r="10"/></g>`,
  rail:`<rect width="400" height="150" fill="#1d3329"/><path d="M0 100 C120 84 260 96 400 86 V150 H0Z" fill="#183025"/><rect y="114" width="400" height="8" fill="#4a5666"/><path d="M0 116 H400 M0 120 H400" stroke="#6b7789" stroke-width="2"/><path d="M230 74 H330 Q342 74 344 86 L348 112 H230Z" fill="#3fae7e"/><rect x="296" y="62" width="34" height="14" rx="3" fill="#2a7d59"/><rect x="301" y="65" width="24" height="7" fill="#ffe9a8"/><rect x="230" y="98" width="118" height="5" fill="#ffd23f"/><rect x="118" y="80" width="106" height="32" fill="#7e5a3b"/><rect x="6" y="84" width="106" height="28" rx="12" fill="#5d6a7c"/><g fill="#14181e"><circle cx="248" cy="116" r="6"/><circle cx="330" cy="116" r="6"/><circle cx="134" cy="116" r="5"/><circle cx="208" cy="116" r="5"/><circle cx="22" cy="116" r="5"/><circle cx="96" cy="116" r="5"/></g>`,
- ocean:`<rect width="400" height="150" fill="#14304f"/><rect y="96" width="400" height="54" fill="#1d4c80"/><g stroke="#6fa8e8" stroke-width="2" opacity=".5" stroke-linecap="round"><path d="M30 128 h40 M150 136 h50 M300 126 h60"/></g><path d="M50 88 H350 L332 118 H70Z" fill="#c9372c"/><rect x="300" y="48" width="34" height="40" fill="#e9edf2"/><rect x="305" y="55" width="24" height="6" fill="#1d4c80"/><g stroke="#14304f" stroke-width="1.5"><rect x="70" y="68" width="44" height="20" fill="#3f8be0"/><rect x="114" y="68" width="44" height="20" fill="#ffd23f"/><rect x="158" y="68" width="44" height="20" fill="#3fae7e"/><rect x="202" y="68" width="44" height="20" fill="#ff8a2a"/><rect x="246" y="68" width="44" height="20" fill="#3f8be0"/><rect x="92" y="48" width="44" height="20" fill="#ff8a2a"/><rect x="136" y="48" width="44" height="20" fill="#c9a2ff"/><rect x="180" y="48" width="44" height="20" fill="#3f8be0"/><rect x="224" y="48" width="44" height="20" fill="#ffd23f"/></g>`
+ ocean:`<rect width="400" height="150" fill="#14304f"/><rect y="96" width="400" height="54" fill="#1d4c80"/><g stroke="#6fa8e8" stroke-width="2" opacity=".5" stroke-linecap="round"><path d="M30 128 h40 M150 136 h50 M300 126 h60"/></g><path d="M50 88 H350 L332 118 H70Z" fill="#c9372c"/><rect x="300" y="48" width="34" height="40" fill="#e9edf2"/><rect x="305" y="55" width="24" height="6" fill="#1d4c80"/><g stroke="#14304f" stroke-width="1.5"><rect x="70" y="68" width="44" height="20" fill="#3f8be0"/><rect x="114" y="68" width="44" height="20" fill="#ffd23f"/><rect x="158" y="68" width="44" height="20" fill="#3fae7e"/><rect x="202" y="68" width="44" height="20" fill="#ff8a2a"/><rect x="246" y="68" width="44" height="20" fill="#3f8be0"/><rect x="92" y="48" width="44" height="20" fill="#ff8a2a"/><rect x="136" y="48" width="44" height="20" fill="#c9a2ff"/><rect x="180" y="48" width="44" height="20" fill="#3f8be0"/><rect x="224" y="48" width="44" height="20" fill="#ffd23f"/></g>`,
+ tex:`<rect width="400" height="150" fill="#1c2747"/><g stroke="#2a3a66" stroke-width="6"><path d="M-20 160 L130 -10 M20 160 L170 -10 M60 160 L210 -10 M100 160 L250 -10 M140 160 L290 -10 M180 160 L330 -10 M220 160 L370 -10 M260 160 L410 -10 M300 160 L450 -10"/></g><rect y="118" width="400" height="32" fill="#141d38"/><g><rect x="40" y="70" width="34" height="48" rx="4" fill="#e9edf2"/><ellipse cx="57" cy="70" rx="17" ry="6" fill="#c7cfda"/><rect x="40" y="82" width="34" height="24" fill="#f2efe8"/><rect x="86" y="80" width="30" height="38" rx="4" fill="#e9edf2"/><ellipse cx="101" cy="80" rx="15" ry="5" fill="#c7cfda"/></g><path d="M118 100 C170 60 220 120 262 86" stroke="#7f9cf0" stroke-width="3" fill="none" stroke-dasharray="8 4 2 4"/><g transform="translate(270 66)"><rect width="100" height="52" rx="6" fill="#3d5cc4"/><path d="M0 14 H100 M0 28 H100 M0 42 H100" stroke="#2c469b" stroke-width="3"/><circle cx="0" cy="26" r="26" fill="#2f4fae"/><circle cx="0" cy="26" r="9" fill="#1c2747"/><path d="M8 4 h86" stroke="#c9372c" stroke-width="3" stroke-dasharray="6 4"/></g>`,
+ app:`<rect width="400" height="150" fill="#3a1f2e"/><rect y="120" width="400" height="30" fill="#24141d"/><path d="M40 34 H360" stroke="#c7cfda" stroke-width="4" stroke-linecap="round"/><g stroke="#c7cfda" stroke-width="2" fill="none"><path d="M90 34 v10 M170 34 v10 M250 34 v10 M320 34 v10"/></g><path d="M66 50 L80 44 Q90 52 100 44 L114 50 L120 70 L108 74 L106 112 H74 L72 74 L60 70Z" fill="#ef7b9b"/><text x="90" y="92" font-family="Barlow Condensed,sans-serif" font-weight="800" font-size="20" fill="#3a1f2e" text-anchor="middle">10</text><path d="M146 50 L160 44 Q170 54 180 44 L194 50 L200 112 H140Z" fill="#3f8be0"/><path d="M170 50 V112" stroke="#2c6bb5" stroke-width="3"/><path d="M228 52 L242 44 Q250 52 258 44 L272 52 L276 104 H224Z" fill="#ffd23f"/><path d="M300 54 L312 44 Q320 52 328 44 L340 54 L344 108 H296Z" fill="#3fae7e"/><g fill="#7e5a3b"><rect x="300" y="112" width="40" height="22" rx="2"/><rect x="346" y="116" width="34" height="18" rx="2"/></g>`
 };
+const P=window.FW||{config:{checkout:{}},owned:()=>Promise.resolve({})};
+const buyLink=id=>P.config.checkout&&P.config.checkout[id];
 document.getElementById('list').innerHTML=games.map(g=>`
  <article class="g" style="--c:${g.c}">
   <svg class="art" viewBox="0 0 400 150" preserveAspectRatio="xMidYMid slice" aria-hidden="true">${art[g.key]}</svg>
   <div class="body">
-   <div class="mode">${line(g.key,40)}${g.mode}</div>
-   <h3>${g.name}</h3>
-   <p>${g.pitch}</p>
-   <p class="twist">${g.twist}</p>
+   <div class="mode">${line(g.key,40)}${esc(g.mode)}</div>
+   <h3>${esc(g.name)}</h3>
+   <p>${esc(g.pitch)}</p>
+   <p class="twist">${esc(g.twist)}</p>
+   <p class="teach"><b>Teaches:</b> ${esc(g.teach)}</p>
    <div class="foot">
-    <a class="play" href="${g.href}" target="_blank" rel="noopener">Play ${g.short}</a>
-    ${(g.alts||[]).map(a=>`<a class="alt" href="${a.href}" target="_blank" rel="noopener">${a.label}</a>`).join('')}
+    <a class="play" href="${g.href}">Play ${esc(g.short)}</a>
+    <span class="own" data-own="${g.id}" hidden>&#10003; Unlocked</span>
+    ${buyLink(g.id)?`<a class="alt" data-price="${g.id}" href="${esc(buyLink(g.id))}">Buy for $4</a>`:`<span class="alt" data-price="${g.id}">$4, or all six for $10</span>`}
    </div>
-   <div class="status">${g.status}</div>
   </div>
  </article>`).join('');
-const steps=[['Open','Open a route, or take a contract and spot freight on the map.'],['Assign','Put vehicles on routes. Lane colour shows covered, short or empty.'],['Grow','Lease or buy vehicles, hire crews, open a new base.'],['Run','Press Next week or let the clock run. Events land on the wire.'],['Read','Route margins and the cash line tell you what worked.']];
+document.getElementById('singles').innerHTML=games.map(g=>buyLink(g.id)
+  ?`<a class="cta line" href="${esc(buyLink(g.id))}" style="min-height:44px;font-size:15px;padding:0 14px">${esc(g.short)}</a>`
+  :`<span class="cta line off" style="min-height:44px;font-size:15px;padding:0 14px">${esc(g.short)}</span>`).join('')+
+  (games.some(g=>buyLink(g.id))?'':'<p style="margin:4px 0 0;color:var(--mute);font-size:14px;width:100%">Checkout opens soon.</p>');
+document.querySelectorAll('[data-buy]').forEach(a=>{const u=buyLink(a.dataset.buy);if(u)a.href=u;else{a.classList.add('off');a.textContent='Checkout opens soon';a.removeAttribute('href');}});
+const q=document.getElementById('quote');if(P.config.schools)q.href=P.config.schools;else{q.textContent='Quotes open soon';q.classList.add('off');q.removeAttribute('href');}
+P.owned().then(have=>{for(const id in have){const o=document.querySelector(`[data-own="${id}"]`);if(o)o.hidden=false;const p=document.querySelector(`[data-price="${id}"]`);if(p)p.remove();}});
+const steps=[['Open','Take a contract, open a route or line up suppliers on the map.'],['Assign','Put vehicles, crews or factories to work.'],['Grow','Lease or buy, hire, and open a new base.'],['Run','Press Next week or let the clock run. Events land as you go.'],['Read','Margins, on-time numbers and the cash line show what worked.']];
 document.getElementById('steps').innerHTML=steps.map(s=>`<div class="step"><b>${s[0]}</b><span>${s[1]}</span></div>`).join('');
-document.getElementById('lanes').innerHTML=games.map(g=>`<div class="lane">${line(g.key,64)}<span>${g.mode} lanes</span></div>`).join('');
+document.getElementById('lanes').innerHTML=games.map(g=>`<div class="lane">${line(g.key,64)}<span>${esc(g.mode)}</span></div>`).join('');
 }
 </script>
+<noscript><p style="padding:20px">Freightworks needs JavaScript to run the games.</p></noscript>
 </body>
 </html>

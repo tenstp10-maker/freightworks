@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Unlock Freightworks</title>
+<meta name="description" content="Enter the code from your Freightworks receipt or your school to unlock the games on this device.">
+<meta name="robots" content="noindex">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 34 34'%3E%3Crect width='34' height='34' rx='8' fill='%23ffd23f'/%3E%3Cpath d='M7 24 C12 16 18 20 27 10' stroke='%231b2027' stroke-width='3.5' fill='none' stroke-linecap='round'/%3E%3Ccircle cx='7' cy='24' r='3.2' fill='%231b2027'/%3E%3Ccircle cx='27' cy='10' r='3.2' fill='%231b2027'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="../assets/fonts/fonts.css">
+<script src="../pay/fw-pay.js"></script>
+<style>
+:root{color-scheme:dark;--bg:#1b2027;--bg2:#232a33;--line:#4a5666;--ink:#f2efe8;--mute:#aeb8c4;--yel:#ffd23f}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 Barlow,system-ui,sans-serif}
+main{max-width:620px;margin:0 auto;padding:32px max(5vw,16px) 60px}
+a{color:inherit}
+.logo{display:inline-flex;align-items:center;gap:10px;font:800 22px/1 "Barlow Condensed",sans-serif;letter-spacing:.5px;text-decoration:none;margin-bottom:28px}
+h1{font:800 clamp(36px,7vw,50px)/1.02 "Barlow Condensed",sans-serif;margin:0 0 10px}
+p{color:#d5dbe2;margin:0 0 18px}
+label{display:block;font-weight:700;margin-bottom:8px}
+textarea{width:100%;min-height:110px;border-radius:12px;border:2px solid var(--line);background:#141920;color:var(--ink);padding:12px;font:15px/1.4 ui-monospace,Menlo,monospace;resize:vertical}
+button,.btn{display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:0 22px;border-radius:10px;font:700 17px Barlow,system-ui,sans-serif;border:0;cursor:pointer;text-decoration:none}
+.main{background:var(--yel);color:#14181e}
+.ghost{background:transparent;color:var(--mute);border:2px solid var(--line)}
+textarea:focus,button:focus-visible,a:focus-visible{outline:3px solid var(--yel);outline-offset:2px}
+.actions{display:flex;gap:12px;flex-wrap:wrap;margin-top:12px}
+#msg{min-height:26px;margin:14px 0 0}
+.bad{color:#ff9b8a}.good{color:#8fe0b5}
+h2{font:800 28px/1.1 "Barlow Condensed",sans-serif;margin:36px 0 12px}
+ul{list-style:none;padding:0;margin:0;display:grid;gap:10px}
+li{background:var(--bg2);border:1px solid var(--line);border-radius:12px;padding:12px 14px;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+li .note{color:var(--mute);font-size:14px}
+.empty{color:var(--mute)}
+.small{font-size:15px;color:var(--mute);margin-top:34px}
+</style>
+</head>
+<body>
+<main>
+  <a class="logo" href="../">
+    <svg width="30" height="30" viewBox="0 0 34 34" aria-hidden="true"><rect width="34" height="34" rx="8" fill="#ffd23f"/><path d="M7 24 C12 16 18 20 27 10" stroke="#1b2027" stroke-width="3.5" fill="none" stroke-linecap="round"/><circle cx="7" cy="24" r="3.2" fill="#1b2027"/><circle cx="27" cy="10" r="3.2" fill="#1b2027"/></svg>
+    FREIGHTWORKS
+  </a>
+  <h1>Unlock your games</h1>
+  <p>Paste the code from your purchase email, or the code your teacher or school gave you. Codes unlock the games in this browser on this device.</p>
+  <form id="form">
+    <label for="codes">Your code</label>
+    <textarea id="codes" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Paste one code, or several, one per line"></textarea>
+    <div class="actions"><button class="main" type="submit">Unlock</button></div>
+    <p id="msg" role="status"></p>
+  </form>
+
+  <h2>Games on this device</h2>
+  <ul id="owned"><li class="empty">Nothing unlocked yet.</li></ul>
+
+  <p class="small">Using another device or browser? Enter the same code there too. Lost your code? Search your email for your Freightworks receipt.<br>
+  <button class="ghost" id="forget" type="button" style="margin-top:12px">Remove codes from this device</button></p>
+</main>
+<script>
+(function(){
+  var G=FW.games, form=document.getElementById('form'), box=document.getElementById('codes'), msg=document.getElementById('msg'), list=document.getElementById('owned');
+  function esc(s){return String(s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
+  function fmtDate(n){var s=String(n);return s.slice(0,4)+'-'+s.slice(4,6)+'-'+s.slice(6)}
+  function render(){
+    FW.owned().then(function(have){
+      var keys=Object.keys(G).filter(function(k){return have[k]});
+      list.innerHTML=keys.length?keys.map(function(k){
+        var r=have[k], note=r.school?'School license'+(r.expires?' until '+fmtDate(r.expires):''):(r.product==='B'?'All-games bundle':'Single game');
+        return '<li><span><b>'+esc(G[k].full)+'</b><br><span class="note">'+esc(note)+'</span></span><a class="btn main" href="../'+G[k].path+'">Play</a></li>';
+      }).join(''):'<li class="empty">Nothing unlocked yet.</li>';
+    });
+  }
+  function run(text){
+    var codes=String(text).split(/[\s,]+/).filter(Boolean);
+    if(!codes.length){msg.className='bad';msg.textContent='Paste a code first.';return Promise.resolve();}
+    msg.className='';msg.textContent='Checking\u2026';
+    return Promise.all(codes.map(FW.redeem)).then(function(rs){
+      var good=rs.filter(function(r){return r.ok}), bad=rs.filter(function(r){return !r.ok});
+      if(good.length){
+        var names=[];good.forEach(function(r){r.games.forEach(function(k){if(names.indexOf(G[k].name)<0)names.push(G[k].name)})});
+        msg.className='good';msg.textContent='Unlocked: '+names.join(', ')+'.'+(bad.length?' '+bad.length+' code(s) didn\u2019t work: '+bad[0].reason:'');
+        box.value='';
+      }else{msg.className='bad';msg.textContent=bad[0].reason;}
+      render();
+    });
+  }
+  form.addEventListener('submit',function(e){e.preventDefault();run(box.value)});
+  document.getElementById('forget').addEventListener('click',function(){
+    if(confirm('Remove all Freightworks codes from this browser? You can enter them again later.')){FW.forget();msg.className='';msg.textContent='Codes removed from this device.';render();}
+  });
+  var m=/[#&]code=([^&]+)/.exec(location.hash);
+  if(m){history.replaceState(null,'',location.pathname);run(decodeURIComponent(m[1]));}
+  render();
+})();
+</script>
+</body>
+</html>
