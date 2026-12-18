@@ -142,6 +142,7 @@ svg text{font-family:Barlow,sans-serif;paint-order:stroke;stroke:var(--card);str
 <p class="foot">All companies, teams and factories are invented for the game. Progress saves in this browser.</p>
 <div class="modal" id="modal"><div id="mbody"></div></div>
 
+<script src="../../access/fw-access.js" data-game="Warp &amp; Weft Apparel"></script>
 <script id="model">
 window.AW=(()=>{
 const R=Math.random;
@@ -552,7 +553,7 @@ document.addEventListener('change',e=>{const el=e.target.closest('[data-k]');if(
   const v=el.type==='checkbox'?el.checked:el.type==='number'?Math.max(0,parseFloat(el.value)||0):el.value;
   setPath(el.dataset.k,v);const id=el.id;renderAll(false);const n=id&&document.getElementById(id);if(n)n.focus()});
 document.addEventListener('input',e=>{if(e.target.closest('#o-qty,#o-src,#o-line')){const l=$('#o-line').value,s=$('#o-src').value,q=parseFloat($('#o-qty').value)||0;$('#o-note').textContent=`${fmt(q)} × $${W.unitCost(g,l,s).toFixed(2)} = ${money(q*W.unitCost(g,l,s))}, arriving about week ${g.week+W.leadTime(g,s)-g.ys+1}.${q<C.MOQ[s]?` Minimum order is ${fmt(C.MOQ[s])}.`:''}`}});
-function advance(n){if(g.over)return;confirm=null;for(let i=0;i<n&&!g.over;i++){W.step(g,false);if(g.newCheck||(g.offers.length&&n>1))break}
+function advance(n){if(g.over)return;confirm=null;for(let i=0;i<n&&!g.over;i++){if(window.FWAccess&&!FWAccess.ok(g.week))break;W.step(g,false);if(g.newCheck||(g.offers.length&&n>1))break}
   renderAll(true);if(g.newCheck){g.newCheck=false;save();checkModal(g.checks[g.checks.length-1])}}
 document.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(!b||b.disabled)return;const [a,arg]=b.dataset.act.split(':');
   const spend=(amt,what)=>{if(!W.canSpend(g,amt)){W.log(g,'bad','Not enough cash',`${what} costs ${money(amt)} and your credit line is used up.`);return false}W.pl(g,'capex',amt);return true};

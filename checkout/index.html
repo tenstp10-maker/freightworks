@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Checkout · Freightworks</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;800&family=Barlow:wght@400;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../access/site.css">
+<script src="../access/fw-access.js"></script>
+<style>
+.grid{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:22px;margin-top:24px;align-items:start}
+@media(max-width:820px){.grid{grid-template-columns:minmax(0,1fr)}}
+.sum dl{display:grid;grid-template-columns:1fr auto;gap:8px 12px;margin:14px 0 0}
+.sum dt{color:var(--mute)}.sum dd{margin:0;text-align:right;font-weight:600}
+.sum .tot{border-top:1px solid var(--line);padding-top:10px;font-size:20px;color:var(--ink)}
+.pay{margin-top:20px;padding:14px;border:1px dashed var(--line);border-radius:10px;color:var(--mute);font-size:14px}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:12px}@media(max-width:520px){.row2{grid-template-columns:1fr}}
+.done h2{color:var(--grn)}
+.steps{margin:10px 0 0;padding-left:20px;color:#d5dbe2}
+</style>
+</head>
+<body>
+<div class="test" id="testbar" hidden>Test mode: no card is taken and no money changes hands. The licence below only works in this browser.</div>
+<header class="top">
+  <a class="logo" href="../"><svg width="30" height="30" viewBox="0 0 34 34" aria-hidden="true"><rect width="34" height="34" rx="8" fill="#ffd23f"/><path d="M7 24 C12 16 18 20 27 10" stroke="#1b2027" stroke-width="3.5" fill="none" stroke-linecap="round"/><circle cx="7" cy="24" r="3.2" fill="#1b2027"/><circle cx="27" cy="10" r="3.2" fill="#1b2027"/></svg>FREIGHTWORKS</a>
+  <nav aria-label="Main"><a href="../#games">Games</a><a href="../#colleges">For colleges</a><a href="../pricing/">Pricing</a><a href="../activate/">Enter a code</a></nav>
+</header>
+<main class="band"><div class="wrap" id="app"></div></main>
+<script>
+{
+const A=window.FWAccess,q=new URLSearchParams(location.search),$=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const safeFrom=(()=>{const f=q.get('from')||'';return /^\/(?!\/)[^\s\\]*$/.test(f)?f:''})();
+let plan=A.PLANS[q.get('plan')]?q.get('plan'):'student',billing=q.get('billing')==='monthly'?'monthly':'annual';
+const money=n=>'$'+n.toLocaleString('en-US',{minimumFractionDigits:n%1?2:0,maximumFractionDigits:2});
+function price(seats){if(plan==='student')return billing==='annual'?39:6;if(plan==='classroom')return 12*Math.max(20,seats||0);return 2400}
+const title={student:'Student plan',classroom:'Classroom licence',campus:'Campus licence'};
+function form(){
+ const cls=plan==='classroom',cam=plan==='campus';
+ $('#app').innerHTML=`<a href="../pricing/${safeFrom?'?from='+encodeURIComponent(safeFrom):''}" style="color:var(--mute);font-weight:600">← All plans</a>
+ <h1 style="margin-top:10px">${cam?'Request a Campus quote':'Checkout'}</h1>
+ <div class="grid">
+  <form class="card" id="f" novalidate>
+   <h2 style="font-size:26px">${cam?'About your college':'Your details'}</h2>
+   <div class="row2"><div><label for="nm">Full name</label><input id="nm" autocomplete="name" required></div>
+   <div><label for="em">${plan==='student'?'Email':'Work email'}</label><input id="em" type="email" autocomplete="email" required></div></div>
+   <label for="sc">${plan==='student'?'College or university (optional)':'College or university'}</label><input id="sc" autocomplete="organization" ${plan==='student'?'':'required'}>
+   ${plan==='student'?`<label for="bl">Billing</label><select id="bl"><option value="annual"${billing==='annual'?' selected':''}>Yearly, $39</option><option value="monthly"${billing==='monthly'?' selected':''}>Monthly, $6</option></select>`:''}
+   ${cls?`<label for="st">Number of student seats</label><input id="st" type="number" min="20" max="500" step="1" value="40" inputmode="numeric"><div class="hint">20-seat minimum. You can add seats later.</div>
+     <label for="cr">Course name (optional)</label><input id="cr" placeholder="e.g. SCM 301 Transportation Management">`:''}
+   ${cam?`<label for="en">Approximate students who will use it</label><select id="en"><option>Under 500</option><option>500 to 2,000</option><option>2,000 to 10,000</option><option>Over 10,000</option></select>`:''}
+   <div class="pay" id="pay">${A.TEST_MODE?(cam?'In test mode a quote request issues a trial campus code right away.':'Payment step goes here: a hosted checkout from the payment provider opens when this is live. In test mode nothing is charged and no card details are asked for.'):''}</div>
+   <div class="err" id="er" role="alert"></div>
+   <button class="btn y" type="submit" style="margin-top:16px;width:100%">${cam?'Send request':(A.TEST_MODE?'Complete test purchase':'Continue to payment')}</button>
+  </form>
+  <aside class="card sum" aria-live="polite" id="sum"></aside>
+ </div>`;
+ sum();$('#f').addEventListener('input',e=>{if(e.target.id==='bl')billing=e.target.value;sum()});$('#f').addEventListener('submit',buy);
+}
+function sum(){const seats=+($('#st')||{}).value||0,p=price(seats);
+ $('#sum').innerHTML=`<h2 style="font-size:26px">${title[plan]}</h2><dl>
+  ${plan==='classroom'?`<dt>${Math.max(20,seats)} seats × $12</dt><dd>${money(p)}</dd>`:''}
+  ${plan==='student'?`<dt>${billing==='annual'?'1 year':'1 month'}</dt><dd>${money(p)}</dd>`:''}
+  ${plan==='campus'?`<dt>Site licence, 1 year</dt><dd>from ${money(p)}</dd>`:''}
+  <dt>Free sample weeks</dt><dd>Unlocked</dd>
+  <dt class="tot">${plan==='campus'?'Estimate':'Total today'}</dt><dd class="tot">${plan==='campus'?'Quote':money(p)}</dd></dl>
+  <p class="hint" style="margin-top:14px">${plan==='student'?(billing==='annual'?'Renews yearly.':'Renews monthly.')+' Cancel any time.':'Covers one year from purchase. Invoice and purchase order available.'}</p>`}
+function buy(e){e.preventDefault();const nm=$('#nm').value.trim(),em=$('#em').value.trim(),sc=$('#sc').value.trim();
+ const bad=!nm?'Enter your name.':!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(em)?'Enter a valid email address.':plan!=='student'&&!sc?'Enter your college or university.':'';
+ if(bad){$('#er').textContent=bad;return}
+ const seats=plan==='classroom'?Math.max(20,Math.min(500,Math.round(+$('#st').value||20))):undefined;
+ const L=A.purchase(plan,{name:nm,email:em,school:sc,seats,billing});done(L)}
+function done(L){const admin=plan!=='student';
+ $('#app').innerHTML=`<div class="narrow done card"><h2>${plan==='campus'?'Campus trial ready':'You are all set'}</h2>
+  <p>${admin?`Your ${title[plan].toLowerCase()} is active${L.school?' for '+esc(L.school):''}. Share this code with your students:`:'Every Freightworks game is unlocked in this browser. Your licence code:'}</p>
+  <code class="code">${L.code}</code>
+  ${admin?`<ol class="steps"><li>Students open <b>${esc(location.origin+A.ROOT.replace(location.origin,''))}activate/</b></li><li>They type the code and press Unlock.</li><li>Every game unlocks for them${plan==='classroom'?`, up to ${L.seats} seats`:''}.</li></ol>`:'<p class="hint">Keep it: you can use it to unlock another browser from Enter a code.</p>'}
+  <p class="hint">${A.TEST_MODE?'Test mode: no money was taken. ':''}Valid until ${new Date(L.expires).toLocaleDateString('en-US',{month:'long',day:'numeric',year:'numeric'})}.</p>
+  <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:16px"><a class="btn y" href="${safeFrom||'../#games'}">${safeFrom?'Back to my game':'Play the games'}</a>${admin?'<button class="btn" type="button" id="cp">Copy code</button>':''}</div></div>`;
+ const cp=$('#cp');if(cp)cp.onclick=()=>{navigator.clipboard&&navigator.clipboard.writeText(L.code).then(()=>{cp.textContent='Copied'})}}
+if(A.TEST_MODE)$('#testbar').hidden=false;
+form();
+}
+</script>
+</body>
+</html>

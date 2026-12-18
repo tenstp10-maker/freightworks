@@ -151,6 +151,7 @@ body.wk .lvb{display:none}body:not(.wk) .wkb{display:none}
 <div class="page panel wide" id="pg-other" hidden><div class="pane" id="pane"></div></div>
 <p class="foot">All railroads, shippers, towns and people are invented for the game. Progress saves in this browser.</p>
 <div class="modal" id="modal"><div id="mbody"></div></div>
+<script src="../access/fw-access.js" data-game="Railhead Freight"></script>
 <script id="model">
 window.RF=(()=>{
 const R=Math.random;
@@ -876,7 +877,7 @@ function clockUi(){if(!g)return;ensureT();const d=dayOf(g.t);
   if(b)b.textContent=g.over?'Season over':mode==='week'&&d%7===0?`Week ${g.week}`:`Week ${g.week} · day ${d%7+1} of 7`}
 function settleDay(){const d=dayOf(g.t)-1,c0=g.cash;W.step(g,false,1/7,((d%7)+7)%7===6);g.yday=g.cash-c0}
 function runMinutes(m){let rolled=false;
-  while(m>0&&!g.over){const nx=(dayOf(g.t)+1)*DAYM,h=Math.min(m,nx-g.t);g.t+=h;m-=h;if(g.t>=nx){settleDay();rolled=true}}
+  while(m>0&&!g.over){if(window.FWAccess&&!FWAccess.ok(g.week)){if(mode==='live')setSpeed(0);break}const nx=(dayOf(g.t)+1)*DAYM,h=Math.min(m,nx-g.t);g.t+=h;m-=h;if(g.t>=nx){settleDay();rolled=true}}
   return rolled}
 const busyEl=()=>{const a=document.activeElement;return ptrDown||(a&&/^(INPUT|SELECT|TEXTAREA)$/.test(a.tagName))};
 function liveRender(){stats();renderFeed();if(busyEl())pendPane=true;else{pendPane=false;renderPane()}}

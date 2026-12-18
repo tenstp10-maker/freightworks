@@ -117,6 +117,7 @@ svg text{font-family:Barlow,sans-serif;paint-order:stroke;stroke:var(--card);str
 <p class="foot">All companies, places and prices are invented for the game. Progress saves in this browser.</p>
 <div class="modal" id="modal"><div id="mbody"></div></div>
 
+<script src="../access/fw-access.js" data-game="Warp &amp; Weft"></script>
 <script id="model">
 window.WW=(()=>{
 const R=Math.random;
@@ -582,7 +583,7 @@ document.addEventListener('change',e=>{const el=e.target.closest('[data-k]');if(
   let v=el.type==='checkbox'?el.checked:el.type==='number'||el.type==='range'||el.dataset.t==='n'?Math.max(0,parseFloat(el.value)||0):el.value;
   setPath(el.dataset.k,v);const id=el.id;renderAll(false);const n=id&&document.getElementById(id);if(n)n.focus()});
 document.addEventListener('input',e=>{const el=e.target;if(el.type==='range'&&el.dataset.k){setPath(el.dataset.k,parseFloat(el.value));const id=el.id;renderPane();const n=document.getElementById(id);if(n)n.focus()}});
-function advance(n){if(g.over)return;for(let i=0;i<n&&!g.over;i++){W.step(g,false);if(g.offers.length&&n>1)break}renderAll(true);if(g.over)endModal()}
+function advance(n){if(g.over)return;for(let i=0;i<n&&!g.over;i++){if(window.FWAccess&&!FWAccess.ok(g.week))break;W.step(g,false);if(g.offers.length&&n>1)break}renderAll(true);if(g.over)endModal()}
 document.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(!b||b.disabled)return;const [a,arg]=b.dataset.act.split(':');
   const spend=(amt,what)=>{if(g.cash<amt){W.log(g,'bad','Not enough cash',`${what} costs ${money(amt)}.`);return false}W.book(g,'capex',amt);return true};
   if(a!=='new')confirmNew=false;

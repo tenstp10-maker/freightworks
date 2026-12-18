@@ -525,6 +525,7 @@ body.scrolled #nav{box-shadow:0 -4px 14px rgba(15,29,43,.12)}
 body.scrolled #nav button{min-height:52px;font-size:11px}
 body.scrolled #nav button svg{width:20px;height:20px}
 </style>
+<script src="../access/fw-access.js" data-game="Jetstream"></script>
 <script>
 'use strict';
 /* ================= JETSTREAM — airline simulation engine ================= */
@@ -1342,7 +1343,7 @@ $('#tmode').onclick = e => { const b = e.target.closest('button'); if (b) setTim
 function advanceWeek() {
   if (!G || G.over || !$('#ovStart').hidden) return;
   const target = (Math.floor(E.dayOf(G.t) / 7) + 1) * 7 * E.DAY + 360;
-  while (G.t < target && !G.over && !(G.scn && G.scn.alert)) E.step(G, Math.min(5, target - G.t));
+  while (G.t < target && !G.over && !(G.scn && G.scn.alert)) { if (window.FWAccess && !FWAccess.ok(Math.floor(E.dayOf(G.t) / 7) + 1)) break; E.step(G, Math.min(5, target - G.t)); }
   acc = 0; renderHeader(); renderView(true); save();
 }
 $('#bWeek').onclick = advanceWeek;
@@ -2473,7 +2474,7 @@ function frame(now) {
   const dt = Math.min(0.25, (now - last) / 1000); last = now;
   if (G && tmode === 'live' && speed > 0 && $('#ovStart').hidden) {
     acc += dt * speed;
-    while (acc >= 1) { E.step(G, Math.min(5, Math.floor(acc))); acc -= Math.min(5, Math.floor(acc)); if (acc > 600) acc = 0; }
+    while (acc >= 1) { if (window.FWAccess && !FWAccess.ok(Math.floor(E.dayOf(G.t) / 7) + 1)) { acc = 0; setSpeed(0); break; } E.step(G, Math.min(5, Math.floor(acc))); acc -= Math.min(5, Math.floor(acc)); if (acc > 600) acc = 0; }
   }
   if (G && G.scn && G.scn.alert) { const a = G.scn.alert; G.scn.alert = null; scnAlert(a); }
   if (G && G.over && !overShown) { overShown = true; setSpeed(0); if (G.scn) { scnSig = ''; renderScn(); showEnd(); } else toast('Your airline has ceased operations. Start a new game in the Airline tab.'); }
