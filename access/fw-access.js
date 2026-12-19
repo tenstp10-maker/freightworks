@@ -46,15 +46,15 @@ function redeem(code,info){var c=parseCode(code);if(!c)return {ok:false,why:'Tha
 function clear(){try{localStorage.removeItem(LKEY)}catch(e){}}
 
 /* ---------- in-game gate ---------- */
-var css='.fwa-pill{position:fixed;left:12px;bottom:12px;z-index:9998;display:flex;align-items:center;gap:8px;padding:8px 12px;border-radius:999px;background:#14181e;color:#f2efe8;border:1px solid #4a5666;font:600 13px/1.2 Barlow,system-ui,sans-serif;box-shadow:0 4px 14px rgba(0,0,0,.35)}'+
- '.fwa-pill a{color:#ffd23f;text-decoration:none;font-weight:700}.fwa-pill a:focus-visible{outline:2px solid #ffd23f;outline-offset:2px}'+
+var css='.fwa-pill{position:fixed;left:12px;bottom:12px;z-index:9998;display:flex;align-items:center;gap:8px;padding:8px 12px;border-radius:999px;background:#14181e;color:#f2efe8;border:1px solid #4a5666;font:600 13px/1.2 Inter,system-ui,sans-serif;box-shadow:0 4px 14px rgba(0,0,0,.35)}'+
+ '.fwa-pill a{color:#ff9f43;text-decoration:none;font-weight:700}.fwa-pill a:focus-visible{outline:2px solid #ffd23f;outline-offset:2px}'+
  '.fwa-pill button{background:none;border:0;color:#aeb8c4;font:inherit;cursor:pointer;padding:0 2px;min-height:24px}'+
  '.fwa-ov{position:fixed;inset:0;z-index:9999;background:rgba(10,13,18,.82);display:flex;align-items:center;justify-content:center;padding:16px}'+
- '.fwa-box{max-width:520px;width:100%;background:#232a33;color:#f2efe8;border:1px solid #4a5666;border-radius:16px;padding:26px 24px;font:16px/1.5 Barlow,system-ui,sans-serif}'+
- '.fwa-box h2{font:800 32px/1.05 "Barlow Condensed",Barlow,sans-serif;margin:0 0 10px}.fwa-box p{margin:0 0 12px;color:#d5dbe2}'+
+ '.fwa-box{max-width:520px;width:100%;background:#232a33;color:#f2efe8;border:1px solid #4a5666;border-radius:16px;padding:26px 24px;font:15px/1.5 Inter,system-ui,sans-serif}'+
+ '.fwa-box h2{font:800 26px/1.1 Inter,system-ui,sans-serif;letter-spacing:-.02em;margin:0 0 10px}.fwa-box p{margin:0 0 12px;color:#d5dbe2}'+
  '.fwa-box ul{margin:0 0 18px;padding-left:20px;color:#d5dbe2}.fwa-row{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:12px}'+
- '.fwa-b{display:inline-flex;align-items:center;justify-content:center;min-height:46px;padding:0 18px;border-radius:10px;font-weight:700;text-decoration:none;border:2px solid #ffd23f;color:#ffd23f;background:none;font-size:16px;cursor:pointer}'+
- '.fwa-b.y{background:#ffd23f;color:#14181e}.fwa-b:focus-visible{outline:3px solid #fff;outline-offset:2px}.fwa-s{font-size:13px;color:#aeb8c4;margin-top:14px}';
+ '.fwa-b{display:inline-flex;align-items:center;justify-content:center;min-height:46px;padding:0 18px;border-radius:10px;font-weight:700;text-decoration:none;border:1px solid #4a5666;color:#f2efe8;background:#2d3641;font-size:16px;cursor:pointer}'+
+ '.fwa-b.y{background:#ff7a1a;border-color:#ff7a1a;color:#1b1205}.fwa-b:focus-visible{outline:3px solid #fff;outline-offset:2px}.fwa-s{font-size:13px;color:#aeb8c4;margin-top:14px}';
 var shown=false,ov=null,pill=null,game=(cs&&cs.getAttribute('data-game'))||document.title;
 function style(){if(document.getElementById('fwa-css'))return;var s=document.createElement('style');s.id='fwa-css';s.textContent=css;document.head.appendChild(s)}
 function back(){return encodeURIComponent(location.pathname+location.search)}

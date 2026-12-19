@@ -26,6 +26,10 @@ Jetstream, Mile Marker, Railhead and Deep Draft are each one game with a switch 
 
 The game remembers the last mode you picked. Trucking, rail and shipping start in weekly turns and Jetstream starts on the live clock, as each was first built. A save from the old weekly-only trucking, rail or shipping edition loads into the merged game if there is no newer save. The old `live/…` and `jetstream-weekly/` addresses now forward to the merged games; the earlier separate Jetstream weekly build is in the git history. The Jetstream copied here is from its own repo, [`jetstream-`](https://github.com/tenstp10-maker/jetstream-), with the mode switch added.
 
+## Control Tower interface
+
+Mile Marker, Railhead and Deep Draft use the shared Control Tower shell in [`shell/`](shell/),: a top bar with four key numbers, one clock dock with seven day cells (Next week or pause/play in the same place), a left rail with Map, Fleet, Crew, Work and Money (a bottom tab bar on phones), the map with an inspector beside it, Money for margins, cash and the ledger, and the wire as an Inbox drawer. Keys: 1–9 sections, Space for the main clock action, I for the Inbox. The shell only rearranges the game's own screen, so rules and saves are unchanged.
+
 ## Documents
 
 | Folder | Contents |
