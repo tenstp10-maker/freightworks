@@ -1,0 +1,141 @@
+/* Control Tower shell: one layout for every Freightworks game.
+   Map is home, one clock dock, a rail with five sections, Money and Inbox beside the map.
+   Loaded after a game's own styles; only rearranges and restyles, never changes game rules. */
+body.ct{--ct-ground:#1b2027;--ct-surface:#232a33;--ct-raised:#2d3641;--ct-ink:#f2efe8;--ct-mute:#aeb8c4;--ct-line:#3b4654;
+ --ct-act:#ff7a1a;--ct-good:#5fd39a;--ct-watch:#ff9f43;--ct-bad:#ff5b5b;--ct-acc:var(--ct-accent,#ffd23f);
+ --ct-top:68px;--ct-rail:88px;--ct-dock-h:0px;
+ --bg:var(--ct-ground);--bg2:var(--ct-surface);--card:var(--ct-raised);--ink:var(--ct-ink);--mute:var(--ct-mute);
+ font:14px/1.5 Inter,system-ui,-apple-system,"Segoe UI",sans-serif;background:var(--ct-ground)}
+body.ct h1,body.ct h2,body.ct h3,body.ct h4,body.ct .stat b,body.ct .unit .hd b,body.ct .pane h4,body.ct .nav button.t,body.ct .feed .wk,body.ct .grade{font-family:Inter,system-ui,sans-serif;letter-spacing:-.01em}
+body.ct h2{font-weight:800}
+body.ct svg text{font-family:Inter,system-ui,sans-serif}
+body.ct .btn{border-radius:10px;border:1px solid var(--ct-line);font-weight:600}
+body.ct .btn.go{background:var(--ct-act);border-color:var(--ct-act);color:#1b1205}
+body.ct .btn:focus-visible,body.ct button:focus-visible,body.ct a:focus-visible,body.ct select:focus-visible,body.ct input:focus-visible{outline:3px solid var(--ct-acc);outline-offset:2px}
+body.ct .panel,body.ct .desk,body.ct .fig,body.ct .unit{border:1px solid var(--ct-line)}
+
+/* ---------- top bar ---------- */
+body.ct .top{position:sticky;top:0;z-index:20;display:grid;grid-template-columns:auto minmax(0,1fr) auto auto;align-items:center;gap:10px 22px;
+ min-height:var(--ct-top);padding:8px 16px 8px 14px;background:var(--ct-surface);border-bottom:1px solid var(--ct-line)}
+body.ct .brand{margin:0;gap:10px}
+body.ct .brand svg{width:34px;height:auto}
+body.ct .brand h1{font-size:18px;font-weight:800;line-height:1.1}
+body.ct .brand small{font-size:12px}
+body.ct .stats{display:flex;flex-wrap:nowrap;gap:4px 22px;overflow:hidden}
+body.ct .stat{flex:none}
+body.ct .stat b{font-size:19px;font-weight:800;line-height:1.1}
+body.ct .stat span{font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--ct-mute)}
+body.ct .stat:nth-child(3){display:none}
+@media(max-width:1380px){body.ct .stat:nth-child(5){display:none}}
+
+/* ---------- clock dock ---------- */
+body.ct .adv.clk{display:flex;align-items:center;gap:8px;flex-wrap:nowrap;background:var(--ct-ground);border:1px solid var(--ct-line);border-radius:14px;padding:6px 6px 6px 8px}
+body.ct .tmode{border:1px solid var(--ct-line);border-radius:9px;margin:0;background:var(--ct-raised)}
+body.ct .clk .tmode .btn{min-height:34px;padding:4px 10px;font-size:13px;border-radius:0}
+body.ct .clk .tmode .btn.on{background:var(--ct-ink);color:var(--ct-ground)}
+body.ct .clk .when{min-width:8.6em;margin:0 2px}
+body.ct .clk .when b{font-size:14px;font-weight:700}
+body.ct .clk .when span{font-size:11px}
+.ct-days{display:flex;gap:3px;align-items:flex-end}
+.ct-days i{display:flex;flex-direction:column;align-items:center;gap:2px;font:700 9px/1 Inter,sans-serif;font-style:normal;color:var(--ct-mute)}
+.ct-days i::after{content:"";display:block;width:13px;height:16px;border-radius:3px;border:1.5px dashed var(--ct-line);background:linear-gradient(to top,var(--ct-acc) var(--f,0%),transparent var(--f,0%))}
+.ct-days i.done::after{border-style:solid;border-color:var(--ct-acc)}
+.ct-days i.now::after{border-style:solid;border-color:var(--ct-ink)}
+body.ct .clk .btn{min-height:40px;min-width:2.8em;padding:4px 10px}
+body.ct .clk .btn.go{min-width:8.4em;font-size:15px}
+body.ct .clk .btn.on:not(.go){border-color:var(--ct-acc);color:var(--ct-acc)}
+body.ct .clk .lvb[data-act="clk:0"]{background:var(--ct-act);border-color:var(--ct-act);color:#1b1205;min-width:3.4em}
+body.ct .clk .lvb[data-act="clk:0"].on{background:var(--ct-raised);color:var(--ct-act)}
+.ct-bell{position:relative;display:inline-flex;align-items:center;justify-content:center;width:46px;height:46px;border-radius:12px;border:1px solid var(--ct-line);background:var(--ct-raised);color:var(--ct-ink);cursor:pointer}
+.ct-bell b{position:absolute;top:-6px;right:-6px;min-width:20px;height:20px;padding:0 5px;border-radius:10px;background:var(--ct-act);color:#1b1205;font:800 12px/20px Inter,sans-serif}
+.ct-bell b:empty{display:none}
+
+/* ---------- rail ---------- */
+body.ct .nav{position:fixed;z-index:15;left:0;top:var(--ct-top);bottom:0;width:var(--ct-rail);flex-direction:column;flex-wrap:nowrap;align-items:stretch;gap:2px;
+ padding:10px 6px;background:var(--ct-surface);border:0;border-right:1px solid var(--ct-line);overflow-y:auto}
+body.ct .nav button.t{position:relative;flex-direction:column;justify-content:center;gap:4px;padding:8px 2px;min-height:62px;border:0;border-radius:12px;
+ font:600 12px/1.15 Inter,sans-serif;letter-spacing:0;color:var(--ct-mute);text-align:center}
+body.ct .nav button.t svg{width:22px;height:22px;flex:none}
+body.ct .nav button.t:hover{background:var(--ct-raised);color:var(--ct-ink)}
+body.ct .nav button.t[aria-selected=true]{background:var(--ct-raised);color:var(--ct-ink);box-shadow:inset 3px 0 0 var(--ct-acc)}
+body.ct .nav button.t .chip{position:absolute;top:4px;right:8px;font:700 11px/1 Inter,sans-serif;padding:3px 6px}
+body.ct .nav .sp{flex:1;margin:0}
+body.ct .nav .btn.sm{min-height:44px;border-radius:12px;font-size:12px;background:none}
+.ct-home{display:flex;flex-direction:column;align-items:center;gap:4px;padding:8px 2px;border-radius:12px;color:var(--ct-mute);text-decoration:none;font:600 12px/1.15 Inter,sans-serif}
+.ct-home:hover{background:var(--ct-raised);color:var(--ct-ink)}
+
+/* ---------- canvas ---------- */
+body.ct .page,body.ct .foot{margin-left:var(--ct-rail)}
+body.ct .wide{margin:16px 16px 24px calc(var(--ct-rail) + 16px)}
+body.ct .main{grid-template-columns:minmax(0,1fr) minmax(320px,380px);gap:14px;padding:14px 16px}
+body.ct .fig{height:calc(100vh - var(--ct-top) - 74px);min-height:420px;border-radius:14px}
+body.ct .desk{max-height:calc(100vh - var(--ct-top) - 28px);border-radius:14px;position:sticky;top:calc(var(--ct-top) + 14px)}
+body.ct .desk::before{content:"Inspector";display:block;padding:12px 16px 0;font:700 11px/1 Inter,sans-serif;letter-spacing:.08em;text-transform:uppercase;color:var(--ct-mute)}
+body.ct .legend{font-size:12px}
+body.ct .lower{display:none}
+body.ct .foot{padding:6px 16px 20px;font-size:12px}
+/* Money: the old lower half of the dashboard gets the screen */
+body.ct.ct-money .main{display:none}
+body.ct.ct-money .lower{display:grid;padding:16px 16px 8px}
+body.ct.ct-money .lower:first-of-type{padding-top:16px}
+body.ct.ct-money .ct-moneyhead{display:block}
+.ct-moneyhead{display:none;margin-left:var(--ct-rail);padding:18px 16px 0}
+.ct-moneyhead h2{font-size:26px}
+.ct-moneyhead p{margin:4px 0 0;color:var(--ct-mute)}
+
+/* ---------- inbox drawer ---------- */
+.ct-drawer{position:fixed;z-index:30;top:0;right:0;bottom:0;width:min(420px,100vw);background:var(--ct-surface);border-left:1px solid var(--ct-line);
+ transform:translateX(100%);transition:transform .2s ease;display:flex;flex-direction:column;box-shadow:-20px 0 40px rgba(0,0,0,.35)}
+.ct-drawer.on{transform:none}
+.ct-drawer header{display:flex;align-items:center;justify-content:space-between;padding:14px 16px;border-bottom:1px solid var(--ct-line)}
+.ct-drawer header h2{font-size:20px}
+.ct-drawer .feed{max-height:none;flex:1;overflow-y:auto;padding:0 16px}
+.ct-scrim{position:fixed;inset:0;z-index:29;background:rgba(10,13,18,.5);display:none}
+.ct-scrim.on{display:block}
+
+/* ---------- modal ---------- */
+body.ct .modal>div{border:1px solid var(--ct-line);border-radius:16px}
+body.ct .modal h2{font-size:30px}
+body.ct .grade{color:var(--ct-act)}
+
+/* ---------- phone and narrow ---------- */
+@media(max-width:899.98px){
+ body.ct{--ct-top:56px;--ct-rail:0px;padding-bottom:calc(132px + env(safe-area-inset-bottom,0px))}
+ body.ct .top{grid-template-columns:minmax(0,1fr) auto;padding:6px 12px}
+ body.ct .brand svg{display:none}
+ body.ct .brand h1{font-size:16px}
+ body.ct .stats{grid-column:1/-1;order:3;gap:4px 16px;padding-bottom:4px}
+ body.ct .stat b{font-size:15px}
+ body.ct .stat:nth-child(n+4){display:none}
+ body.ct .nav{top:auto;bottom:0;left:0;right:0;width:auto;height:calc(64px + env(safe-area-inset-bottom,0px));flex-direction:row;padding:4px 4px env(safe-area-inset-bottom,0px);border-right:0;border-top:1px solid var(--ct-line);overflow-x:auto}
+ body.ct .nav button.t{flex:1 0 64px;min-height:56px;font-size:11px}
+ body.ct .nav button.t[aria-selected=true]{box-shadow:inset 0 3px 0 var(--ct-acc)}
+ body.ct .nav .sp,.ct-home{display:none}
+ body.ct .nav .btn.sm{flex:none;align-self:center}
+ body.ct .adv.clk{position:fixed;z-index:16;left:8px;right:8px;bottom:calc(70px + env(safe-area-inset-bottom,0px));border-radius:14px;padding:6px;background:var(--ct-surface);box-shadow:0 8px 24px rgba(0,0,0,.4);overflow-x:auto}
+ body.ct .adv.clk .btn{flex:none}
+ body.ct .clk .btn.go{flex:1 0 auto}
+ body.ct .ct-days{display:none}
+ body.ct .clk .when{min-width:6.6em}
+ body.ct .main{grid-template-columns:minmax(0,1fr);padding:10px}
+ body.ct .fig{height:min(62vh,520px);min-height:300px}
+ body.ct .desk{position:static;max-height:none}
+ body.ct .wide{margin:10px}
+ body.ct.ct-money .lower{grid-template-columns:minmax(0,1fr);padding:10px}
+ .ct-moneyhead{padding:12px 10px 0}
+}
+@media(max-width:520px){body.ct .clk .tmode .btn{padding:4px 8px}body.ct .clk .when{display:none}}
+@media(prefers-reduced-motion:reduce){.ct-drawer{transition:none}}
+/* The free-sample pill sits above the dock on phones */
+@media(max-width:899.98px){.fwa-pill{bottom:calc(132px + env(safe-area-inset-bottom,0px))!important}}
+@media(min-width:900px){.fwa-pill{left:calc(var(--ct-rail,0px) + 12px)!important}}
+/* fixes */
+body.ct .clk .tmode .btn.on{background:var(--ct-ink)!important;color:var(--ct-ground)!important;border-color:var(--ct-ink)!important}
+.ct-home svg{width:22px;height:22px;flex:none}
+.ct-moneyhead{margin-left:0}
+body.ct.ct-money .lower{grid-template-columns:minmax(0,1fr)}
+body.ct .stats{gap:4px 18px}
+body.ct .stat b{font-size:18px}
+@media(max-width:899.98px){body.ct .fig{height:560px;max-height:none}}
+body.ct .stats{gap:4px 14px}
+@media(max-width:1500px){body.ct .stat:nth-child(5){display:none}}
