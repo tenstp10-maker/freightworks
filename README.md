@@ -7,7 +7,7 @@ Transport and logistics tycoon games. Every game is a single self-contained `ind
 | Folder | Game | Mode |
 | --- | --- | --- |
 | [`/`](index.html) | Freightworks landing page | Links to every game, plans for students and colleges |
-| [`pricing/`](pricing/) | Plans and pricing | Free sample, Student, Classroom, Campus |
+| [`pricing/`](pricing/) | Plans and pricing | Free sample, Full unlock ($12, $6 students), Classroom, Campus |
 | [`checkout/`](checkout/) | Checkout | Test mode, no money taken |
 | [`activate/`](activate/) | Enter a code | Unlocks the games with a licence or class code |
 | [`jetstream/`](jetstream/) | Jetstream Airline Tycoon | Air |
@@ -43,4 +43,4 @@ Games save progress in the browser's local storage.
 
 ## Free sample and paid plans
 
-Every game is free to the end of week 8; Student, Classroom and Campus plans unlock full seasons. The paywall is in [`access/`](access/) and currently runs in **test mode** (mock checkout, licences checked in the browser). See [`access/README.md`](access/README.md) for how it works and what is needed to take real payments.
+Every game is free to the end of week 8. One payment unlocks full seasons in all of them: $12, or $6 with a student email. Instructors can buy a Classroom licence at $6 a student and share one class code. The paywall is in [`access/`](access/) and currently runs in **test mode** (mock checkout, licences checked in the browser). See [`access/README.md`](access/README.md) for how it works and what is needed to take real payments.
