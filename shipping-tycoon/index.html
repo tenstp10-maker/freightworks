@@ -737,7 +737,7 @@ function endModal(){$('#mbody').classList.remove('pane');
   <p><button class="btn go" data-act="extend">Keep going: 26 more weeks</button> <button class="btn" data-act="new2">Start a new line</button> <button class="btn" data-act="close">Look around</button></p>`;
   $('#modal').classList.add('on');
 }
-function renderAll(){stats();renderFeed();renderPane();save();}
+function renderAll(){if(window.FWAccess)FWAccess.pill(g.week);stats();renderFeed();renderPane();save();}
 
 /* ---------- input ---------- */
 const refocus=id=>{const n=id&&document.getElementById(id);if(n)n.focus()};

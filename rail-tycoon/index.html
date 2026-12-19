@@ -111,7 +111,7 @@ svg text{font-family:Barlow,sans-serif;paint-order:stroke;stroke:var(--card);str
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 .trk{display:inline-block;width:70px;height:8px;border-radius:4px;background:var(--bg);overflow:hidden;vertical-align:middle;margin-left:4px}
 @media(max-width:600px){.nav button.t{padding:10px 8px;font-size:17px}}
-.ct{display:inline-block;padding:0 6px;border-radius:6px;font-size:12px;font-weight:600;background:var(--bg);border:1px solid var(--line);color:var(--ink);white-space:nowrap}
+.crewtag{display:inline-block;padding:0 6px;border-radius:6px;font-size:12px;font-weight:600;background:var(--bg);border:1px solid var(--line);color:var(--ink);white-space:nowrap}
 
 .clk{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
 .clk .when{display:flex;flex-direction:column;line-height:1.1;margin-right:4px;min-width:7.6em}
@@ -491,7 +491,7 @@ const satChip=s=>`<span class="chip ${s>=70?'ok':s>=45?'warn':'red'}">${Math.rou
 const condCol=c=>c>=70?'var(--ok)':c>=55?'var(--off)':'var(--bad)';
 const meter=(f,col)=>`<span class="meter"><i style="width:${Math.max(0,Math.min(1,f))*100}%;background:${col}"></i></span>`;
 const licL=l=>l==='Main'?'Mainline':'Local';
-const carTag=s=>`<span class="ct">${CT[KIND[s.kind].car].name}</span>`;
+const carTag=s=>`<span class="crewtag">${CT[KIND[s.kind].car].name}</span>`;
 const trackCost=r=>Math.round((100-W.trk(g,r.id))*r.miles*6/100)*100;
 
 function save(){try{localStorage.setItem(KEY,JSON.stringify(g))}catch(e){}}
@@ -687,7 +687,7 @@ function paneLoads(){
     if(!ok.length)return `No crewed locomotive ready at ${yd}.`;if(!big.length)return `Needs a locomotive that can pull ${L.cars} cars (${L.cars>LT.gp.max?'a heavy hauler':'a road diesel or bigger'}).`;
     if(!hrs.length)return `Every big enough locomotive at ${yd} already has its crew week booked on spot jobs.`;const fc=W.carHave(g,L.dep||g.deps[0],L.car)-W.carBooked(g,L.dep||g.deps[0],L.car);return `Needs ${L.cars} free ${(L.cars>1?CT[L.car].pl:CT[L.car].name).toLowerCase()} at ${yd}; ${Math.max(0,fc)} free now. Lease or buy more on the Railcars tab.`};
   const from=L=>L.dep&&W.depot(L.dep)?W.depot(L.dep).town:'your yard';
-  const rows=g.loads.map(L=>{const vs=elig(L);return `<div class="unit"><div class="hd"><b>${money(L.pay)}</b><span>${esc(from(L))} → ${esc(L.to)}</span><span class="ct">${L.cars} ${CT[L.car].name.toLowerCase()}${L.cars>1?'s':''}</span>${L.pc?'<span class="chip ok">Shipper supplies cars</span>':''}</div>
+  const rows=g.loads.map(L=>{const vs=elig(L);return `<div class="unit"><div class="hd"><b>${money(L.pay)}</b><span>${esc(from(L))} → ${esc(L.to)}</span><span class="crewtag">${L.cars} ${CT[L.car].name.toLowerCase()}${L.cars>1?'s':''}</span>${L.pc?'<span class="chip ok">Shipper supplies cars</span>':''}</div>
     <div>${esc(L.goods[0].toUpperCase()+L.goods.slice(1))} · ${fmt(L.miles)} mi round trip · about <b>${L.hours} h</b> of crew time${L.pc?'':` · uses ${L.cars} of your ${(L.cars>1?CT[L.car].pl:CT[L.car].name).toLowerCase()}${L.cars>1?'':'s'}`}</div>
     <div class="acts">${vs.length?`<select id="ld-${L.id}" aria-label="Locomotive for this move">${vs.map(v=>`<option value="${v.id}">${v.unit} (${LT[v.type].short}) · ~${W.freeEst(g,v).toFixed(0)} h free</option>`).join('')}</select><button class="btn sm go" data-act="bookload:${L.id}">Book</button>`:`<span style="color:var(--bad)">${esc(why(L))}</span>`}</div></div>`});
   const booked=g.spot.map(L=>{const v=vehBy(L.veh);return `<tr><td><b>${money(L.pay)}</b> ${esc(from(L))} → ${esc(L.to)}<br><span style="color:var(--mute)">${L.cars} ${CT[L.car].pl.toLowerCase()} · ${L.hours} h</span></td><td>${v?v.unit:'?'}</td><td>${L.go?`<span class="chip ok">Running · day ${Math.min(7,Math.floor((L.d||0)*7+1e-6)+1)} of 7</span>`:`<button class="btn sm" data-act="unbook:${L.id}">Cancel</button>`}</td></tr>`}).join('');
@@ -789,7 +789,7 @@ function endModal(){$('#mbody').classList.remove('pane');
   <p><button class="btn go" data-act="extend">Keep going: 26 more weeks</button> <button class="btn" data-act="new2">Start a new railroad</button> <button class="btn" data-act="close">Look around</button></p>`;
   $('#modal').classList.add('on');
 }
-function renderAll(){stats();renderFeed();renderPane();save();}
+function renderAll(){if(window.FWAccess)FWAccess.pill(g.week);stats();renderFeed();renderPane();save();}
 
 /* ---------- input ---------- */
 function setPath(path,val){const ks=path.split('.');let o=g;for(let i=0;i<ks.length-1;i++)o=o[ks[i]];o[ks[ks.length-1]]=val}

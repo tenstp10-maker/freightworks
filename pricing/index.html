@@ -131,7 +131,7 @@ const rows=[['Price',['$0','$12, or $6 for students','$6 per student','Quote']],
 $('#compare').innerHTML='<thead><tr><th scope="col"><span class="sr" style="position:absolute;left:-9999px">Feature</span></th><th scope="col">Free</th><th scope="col">Full unlock</th><th scope="col">Classroom</th><th scope="col">Campus</th></tr></thead><tbody>'+
  rows.map(r=>`<tr><th scope="row">${r[0]}</th>${r[1].map(v=>`<td>${v||'<span aria-label="Not included" style="color:var(--line)">—</span>'}</td>`).join('')}</tr>`).join('')+'</tbody>';
 const L=A.license();
-if(L){const plan=A.PLANS[L.plan].name;$('#state').innerHTML=`<div class="card"><div><b>${L.expired?'Your '+plan+' plan has expired.':'You have the '+plan+' plan on this browser.'}</b><div class="hint">Code ${L.code}${!L.expires?' · unlocked for good':''}${L.expires?' · '+(L.expired?'ended ':'valid until ')+new Date(L.expires).toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'}):''}</div></div><a class="btn${L.expired?' y':''}" href="${L.expired?'../checkout/?plan='+L.plan:'../#games'}">${L.expired?'Renew':'Play the games'}</a></div>`}
+if(L){const plan=A.planLabel(L.plan);$('#state').innerHTML=`<div class="card"><div><b>${L.expired?'Your '+plan+' has expired.':'You have the '+plan+' on this browser.'}</b><div class="hint">Code ${L.code}${!L.expires?' · unlocked for good':''}${L.expires?' · '+(L.expired?'ended ':'valid until ')+new Date(L.expires).toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'}):''}</div></div><a class="btn${L.expired?' y':''}" href="${L.expired?'../checkout/?plan='+L.plan:'../#games'}">${L.expired?'Renew':'Play the games'}</a></div>`}
 if(A.TEST_MODE)$('#testbar').hidden=false;
 render();
 }

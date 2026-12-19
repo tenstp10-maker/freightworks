@@ -183,7 +183,7 @@ const games=[
  {key:'ocean',mode:'Ocean shipping',name:'Deep Draft Freight',short:'Deep Draft',c:'var(--ocean)',pitch:'Run a shipping line from one home port with container ships and bulk carriers.',twist:'Fleet speed: slow down to save fuel or run fast to win cargo, across 13 trade lanes.',status:'Playable prototype',href:'shipping-tycoon/',alts:[{label:'Web version',href:'https://tenstp10-maker.github.io/blue-ocean-/'}]}
 ];
 const unlocked=!!(window.FWAccess&&FWAccess.licensed());
-if(unlocked){const L=FWAccess.license();document.querySelector('#strip span').innerHTML=`<b>${FWAccess.PLANS[L.plan].name} plan active.</b> Full seasons are unlocked in every game.`}
+if(unlocked){const L=FWAccess.license();document.querySelector('#strip span').innerHTML=`<b>${FWAccess.planLabel(L.plan)} active.</b> Full seasons are unlocked in every game.`}
 const dash={air:'2 8',truck:'',rail:'14 7',ocean:'1 8'};
 const line=(k,w)=>`<svg width="${w}" height="10" aria-hidden="true"><path d="M3 5 H${w-3}" stroke="var(--${k})" stroke-width="4" stroke-linecap="round" stroke-dasharray="${dash[k]}"/></svg>`;
 const art={

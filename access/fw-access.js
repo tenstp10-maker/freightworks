@@ -39,22 +39,29 @@ function isStudentEmail(e){return /@([a-z0-9-]+\.)*([a-z0-9-]+\.(edu|ac\.[a-z]{2
 // UConn offer (marketing and testing): any @uconn.edu address, including subdomains such as alumni or students, unlocks free
 function isUconnEmail(e){return /@([a-z0-9-]+\.)*uconn\.edu$/i.test(String(e||'').trim())}
 function priceFor(plan,info){info=info||{};var p=PLANS[plan];if(plan==='student')return isUconnEmail(info.email)?0:isStudentEmail(info.email)?p.studentPrice:p.price;
-  if(plan==='classroom')return p.seatPrice*Math.max(p.minSeats,+info.seats||0);return null}
+  if(plan==='classroom')return p.seatPrice*seatCount(info.seats);return null}
+// Classroom seats: whole students from the minimum up to 500, the same number the summary, the price and the licence use
+function seatCount(v){return Math.max(PLANS.classroom.minSeats,Math.min(500,Math.round(+v||PLANS.classroom.minSeats)))}
 
 // Buying: in test mode this only records the purchase in this browser
 function purchase(plan,info){var p=PLANS[plan];if(!p)throw new Error('Unknown plan');
   var code=makeCode(plan),l={code:code,plan:plan,role:plan==='student'?'student':'admin',name:info.name||'',email:info.email||'',
-    school:info.school||'',seats:plan==='classroom'?(+info.seats||p.seats):p.seats,paid:priceFor(plan,info),studentEmail:isStudentEmail(info.email),offer:plan==='student'&&isUconnEmail(info.email)?'uconn':undefined,
+    school:info.school||'',seats:plan==='classroom'?seatCount(info.seats||p.seats):p.seats,paid:priceFor(plan,info),studentEmail:isStudentEmail(info.email),offer:plan==='student'&&isUconnEmail(info.email)?'uconn':undefined,
     bought:Date.now(),expires:expiry(plan),test:TEST_MODE};
   return write(l)}
 // Redeeming a code: a student code, or a class or campus code from an instructor
 function redeem(code,info){var c=parseCode(code);if(!c)return {ok:false,why:'That code is not valid. Check it against the email or slip from your instructor.'};
+  // The same code again keeps its end date: re-entering an expired Campus code must not restart the year
+  var cur=read();if(cur&&cur.code===c.code){if(cur.expired)return {ok:false,why:'That code has expired. See plans to renew, or ask your instructor for a new code.'};return {ok:true,license:cur}}
   var l=write({code:c.code,plan:c.plan,role:c.plan==='student'?'student':'member',name:(info&&info.name)||'',school:(info&&info.school)||'',
     redeemed:Date.now(),expires:expiry(c.plan),test:TEST_MODE});return {ok:true,license:l}}
+// What to call a licence in a sentence: the Student plan is now a one-time Full unlock, not a 'plan'
+var LABELS={student:'Full unlock',classroom:'Classroom licence',campus:'Campus licence'};
+function planLabel(plan){return LABELS[plan]||'Freightworks licence'}
 function clear(){try{localStorage.removeItem(LKEY)}catch(e){}}
 
 /* ---------- in-game gate ---------- */
-var css='.fwa-pill{position:fixed;left:12px;bottom:12px;z-index:9998;display:flex;align-items:center;gap:8px;padding:8px 12px;border-radius:999px;background:#14181e;color:#f2efe8;border:1px solid #4a5666;font:600 13px/1.2 Inter,system-ui,sans-serif;box-shadow:0 4px 14px rgba(0,0,0,.35)}'+
+var css='.fwa-pill{position:fixed;left:12px;bottom:12px;z-index:8;display:flex;align-items:center;gap:8px;padding:8px 12px;border-radius:999px;background:#14181e;color:#f2efe8;border:1px solid #4a5666;font:600 13px/1.2 Inter,system-ui,sans-serif;box-shadow:0 4px 14px rgba(0,0,0,.35)}'+
  '.fwa-pill a{color:#ff9f43;text-decoration:none;font-weight:700}.fwa-pill a:focus-visible{outline:2px solid #ffd23f;outline-offset:2px}'+
  '.fwa-pill button{background:none;border:0;color:#aeb8c4;font:inherit;cursor:pointer;padding:0 2px;min-height:24px}'+
  '.fwa-ov{position:fixed;inset:0;z-index:9999;background:rgba(10,13,18,.82);display:flex;align-items:center;justify-content:center;padding:16px}'+
@@ -73,19 +80,31 @@ function paywall(){if(ov)return;style();ov=document.createElement('div');ov.clas
    '<div class="fwa-row"><a class="fwa-b y" href="'+ROOT+'pricing/?from='+back()+'">Unlock for $12 ($6 students)</a><a class="fwa-b" href="'+ROOT+'activate/?from='+back()+'">I have a code</a></div>'+
    '<p class="fwa-s">Starting a new company is still free, and you can replay the first '+FREE_WEEKS+' weeks as often as you like.</p>'+
    '<div class="fwa-row" style="margin-top:6px"><button class="fwa-b" type="button" data-fwa="close">Back to my company</button></div></div>';
-  document.body.appendChild(ov);ov.querySelector('a').focus();
-  ov.addEventListener('click',function(e){if(e.target===ov||e.target.dataset.fwa==='close'){ov.remove();ov=null}});
-  document.addEventListener('keydown',function k(e){if(e.key==='Escape'&&ov){ov.remove();ov=null;document.removeEventListener('keydown',k)}})}
+  var was=document.activeElement;document.body.appendChild(ov);ov.querySelector('a').focus();
+  // One close path: drop the key listener and give focus back to the button that was pressed (Next week), so keyboard play carries on
+  function close(){if(!ov)return;ov.remove();ov=null;document.removeEventListener('keydown',k,true);if(was&&was.focus&&document.contains(was))was.focus()}
+  function k(e){if(!ov)return;if(e.key==='Escape'){e.preventDefault();close();return}
+    if(e.key==='Tab'){var f=ov.querySelectorAll('a,button'),a=f[0],z=f[f.length-1];if(e.shiftKey&&document.activeElement===a){e.preventDefault();z.focus()}else if(!e.shiftKey&&document.activeElement===z){e.preventDefault();a.focus()}}}
+  ov.addEventListener('click',function(e){if(e.target===ov||e.target.dataset.fwa==='close')close()});
+  document.addEventListener('keydown',k,true)}
 function showPill(week){if(licensed()){if(pill){pill.remove();pill=null}return}style();
   if(!pill){pill=document.createElement('div');pill.className='fwa-pill';pill.setAttribute('role','status');document.body.appendChild(pill)}
-  var left=Math.max(0,FREE_WEEKS-(week||1)+1);if(pill._w===week)return;pill._w=week;
+  lift();var left=Math.max(0,FREE_WEEKS-(week||1)+1);if(pill._w===week)return;pill._w=week;
   pill.innerHTML='<span>Free sample'+(week?' · '+(left?left+' week'+(left===1?'':'s')+' left':'finished'):'')+'</span><a href="'+ROOT+'pricing/?from='+back()+'">Unlock</a>'}
+// Keep the pill clear of a game's own bottom bar (tab bar, Next week dock) so it never covers a button.
+// It sits under game dialogs (z-index 8) and only looks at short fixed bars, not full-screen overlays.
+function lift(){if(!pill)return;var b=12,x=Math.min(60,innerWidth/2),y=innerHeight-4;
+  pill.style.visibility='hidden';var els=document.elementsFromPoint?document.elementsFromPoint(x,y):[];pill.style.visibility='';
+  for(var i=0;i<els.length;i++){for(var e=els[i];e&&e!==document.body;e=e.parentElement){var st=getComputedStyle(e);
+    if(st.position==='fixed'||st.position==='sticky'){var r=e.getBoundingClientRect();if(r.height>0&&r.height<innerHeight*.4)b=Math.max(b,innerHeight-r.top+8);break}}}
+  pill.style.bottom=b+'px'}
+var lt;function relift(){clearTimeout(lt);lt=setTimeout(lift,150)}addEventListener('resize',relift);document.addEventListener('click',relift,true);
 // Games call ok(week) before playing into a new week. week is the week about to be played (1-based).
 function ok(week){if(licensed())return true;showPill(week);if(!week||week<=FREE_WEEKS)return true;
   if(!shown||!ov){shown=true;paywall()}return false}
 
 window.FWAccess={FREE_WEEKS:FREE_WEEKS,TEST_MODE:TEST_MODE,PLANS:PLANS,ROOT:ROOT,ok:ok,licensed:licensed,license:read,
-  purchase:purchase,redeem:redeem,priceFor:priceFor,isStudentEmail:isStudentEmail,isUconnEmail:isUconnEmail,clear:clear,parseCode:parseCode,pill:showPill};
+  purchase:purchase,redeem:redeem,priceFor:priceFor,planLabel:planLabel,seatCount:seatCount,isStudentEmail:isStudentEmail,isUconnEmail:isUconnEmail,clear:clear,parseCode:parseCode,pill:showPill};
 if(document.readyState!=='loading')init();else document.addEventListener('DOMContentLoaded',init);
-function init(){if(IN_GAME)showPill(0)}
+function init(){if(IN_GAME&&!pill)showPill(0)} // the game may already have shown its week
 })();
