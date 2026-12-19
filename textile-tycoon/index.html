@@ -575,7 +575,7 @@ function endModal(){
   $('#modal').classList.add('on');
 }
 
-function renderAll(animate){stats();drawMap(animate);renderPane();renderFeed();renderBW();drawCash();save();}
+function renderAll(animate){if(window.FWAccess)FWAccess.pill(g.week);stats();drawMap(animate);renderPane();renderFeed();renderBW();drawCash();save();}
 
 /* ---------- input ---------- */
 function setPath(path,val){const ks=path.split('.');let o=g;for(let i=0;i<ks.length-1;i++)o=o[ks[i]];o[ks[ks.length-1]]=val}

@@ -2,20 +2,21 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
+<base href="../">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Freightworks games</title>
 <meta name="claude:search" content="Home page for the Freightworks family of freight and transport tycoon games: air, trucking, rail and ocean shipping. A dark, illustrated launcher with a night scene of a plane, truck, train and container ship, and a card for each game with a Play button. Like a game studio's front page or a game launcher.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;800&family=Barlow:wght@400;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&display=swap" rel="stylesheet">
 <style>
 :root{color-scheme:dark;--bg:#1b2027;--bg2:#232a33;--card:#2d3641;--line:#4a5666;--ink:#f2efe8;--mute:#aeb8c4;--yel:#ffd23f;
 --air:#9b74e0;--truck:#ff8a2a;--rail:#3fae7e;--ocean:#3f8be0}
 *{box-sizing:border-box;min-width:0}
 html,body{margin:0;background:var(--bg);color:var(--ink)}
-body{font:16px/1.55 Barlow,system-ui,sans-serif;overflow-x:clip}
+body{font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
 a{color:inherit}
-h1,h2,h3{font-family:"Barlow Condensed",Barlow,sans-serif;line-height:1.05;margin:0}
+h1,h2,h3{font-family:Inter,system-ui,sans-serif;line-height:1.08;letter-spacing:-.02em;margin:0}
 .band{padding-block:clamp(28px,4vw,64px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
 .wrap{max-width:1240px;margin:0 auto}
 .sr{position:absolute!important;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
@@ -23,7 +24,7 @@ h1,h2,h3{font-family:"Barlow Condensed",Barlow,sans-serif;line-height:1.05;margi
 .hero-frame{position:relative;max-width:1800px;margin:0 auto}
 .hero-art{display:block;width:100%;height:auto}
 .hero-nav{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
-.logo{display:flex;align-items:center;gap:10px;font:800 24px/1 "Barlow Condensed",sans-serif;letter-spacing:.5px}
+.logo{display:flex;align-items:center;gap:10px;font:800 24px/1 Inter,sans-serif;letter-spacing:.5px}
 .hero-nav .links{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
 .hero a{text-decoration:none;font-weight:600;border-radius:10px;display:inline-flex;align-items:center;justify-content:center;min-height:44px}
 .hero a:focus-visible{outline:3px solid var(--yel);outline-offset:2px}
@@ -74,7 +75,7 @@ h2{font-size:clamp(30px,4vw,44px);font-weight:800;margin-bottom:8px}
 .loop{background:var(--bg2)}
 .steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,190px),1fr));gap:2px;background:var(--line);border-radius:12px;overflow:hidden}
 .step{background:var(--bg2);padding:18px}
-.step b{font:800 26px/1 "Barlow Condensed",sans-serif;color:var(--yel);display:block;margin-bottom:6px}
+.step b{font:800 26px/1 Inter,sans-serif;color:var(--yel);display:block;margin-bottom:6px}
 .step span{color:#d5dbe2;font-size:15px}
 .lanes{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:14px 24px;margin-top:28px}
 .lane{display:flex;align-items:center;gap:12px;font-weight:600}
@@ -86,29 +87,29 @@ footer p{margin:0 0 6px}
 .strip span{color:var(--mute)}.strip b{color:var(--ink)}
 .strip nav{display:flex;gap:4px;flex-wrap:wrap}
 .strip a{text-decoration:none;font-weight:700;min-height:40px;display:inline-flex;align-items:center;padding:0 12px;border-radius:8px;color:var(--ink)}
-.strip a.y{background:var(--yel);color:#14181e}
+.strip a.y{background:#ff7a1a;color:#1b1205}
 .strip a:focus-visible{outline:3px solid var(--yel);outline-offset:2px}
 .free{display:inline-block;font-size:13px;font-weight:700;color:#14181e;background:var(--yel);border-radius:999px;padding:2px 9px;margin-right:6px}
 .edu{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:28px;align-items:start}@media(max-width:860px){.edu{grid-template-columns:minmax(0,1fr)}}
 .outs{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));gap:14px;margin-top:6px}
 .out{background:var(--card);border-radius:12px;padding:16px}
-.out b{display:block;font:800 22px/1.1 "Barlow Condensed",sans-serif;margin-bottom:4px}
+.out b{display:block;font:800 22px/1.1 Inter,sans-serif;margin-bottom:4px}
 .out span{color:#d5dbe2;font-size:15px}
 .tiers{background:var(--card);border-radius:14px;padding:22px;display:grid;gap:14px}
 .tier{display:flex;justify-content:space-between;gap:12px;align-items:baseline;border-bottom:1px solid var(--line);padding-bottom:12px}
 .tier:last-of-type{border-bottom:0}
-.tier b{font:800 24px/1 "Barlow Condensed",sans-serif}.tier span{color:var(--mute);font-size:14px;display:block;margin-top:4px}
-.tier em{font-style:normal;font:800 24px/1 "Barlow Condensed",sans-serif;color:var(--yel);white-space:nowrap}
+.tier b{font:800 24px/1 Inter,sans-serif}.tier span{color:var(--mute);font-size:14px;display:block;margin-top:4px}
+.tier em{font-style:normal;font:800 24px/1 Inter,sans-serif;color:var(--yel);white-space:nowrap}
 .cta{display:flex;gap:10px;flex-wrap:wrap;margin-top:6px}
-.cta a{display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:0 20px;border-radius:10px;font-weight:700;text-decoration:none;border:2px solid var(--yel);color:var(--yel)}
-.cta a.y{background:var(--yel);color:#14181e}
+.cta a{display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:0 20px;border-radius:10px;font-weight:700;text-decoration:none;border:1px solid var(--line);background:var(--card);color:var(--ink)}
+.cta a.y{background:#ff7a1a;border-color:#ff7a1a;color:#1b1205}
 .cta a:focus-visible{outline:3px solid #fff;outline-offset:2px}
 </style>
 <script src="access/fw-access.js"></script>
 </head>
 <body>
 
-<div class="strip" id="strip"><span><b>Free to try.</b> Every game's first 8 weeks are free. Student and college plans unlock full seasons.</span><nav aria-label="Plans"><a href="#colleges">For colleges</a><a href="activate/">Enter a code</a><a class="y" href="pricing/">Pricing</a></nav></div>
+<div class="strip" id="strip"><span><b>Free to try.</b> Every game's first 8 weeks are free. Unlock them all once for $12, or $6 with a student email.</span><nav aria-label="Plans"><a href="#colleges">For colleges</a><a href="activate/">Enter a code</a><a class="y" href="pricing/">Pricing</a></nav></div>
 
 <header class="hero">
   <div class="hero-frame">
@@ -159,8 +160,8 @@ footer p{margin:0 0 6px}
     </div>
     <div class="tiers">
       <div class="tier"><div><b>Free sample</b><span>First 8 weeks of every game</span></div><em>$0</em></div>
-      <div class="tier"><div><b>Student</b><span>Full seasons, all games</span></div><em>$39/yr</em></div>
-      <div class="tier"><div><b>Classroom</b><span>One class code, 20-seat minimum</span></div><em>$12/seat</em></div>
+      <div class="tier"><div><b>Full unlock</b><span>Every game, one payment. $6 with a student email</span></div><em>$12</em></div>
+      <div class="tier"><div><b>Classroom</b><span>One class code, 20-student minimum, one time</span></div><em>$6/student</em></div>
       <div class="tier"><div><b>Campus</b><span>Unlimited seats, invoicing</span></div><em>Quote</em></div>
       <div class="cta"><a class="y" href="pricing/">See all plans</a><a href="checkout/?plan=classroom">Buy for a class</a></div>
     </div>
@@ -183,7 +184,7 @@ const games=[
  {key:'ocean',mode:'Ocean shipping',name:'Deep Draft Freight',short:'Deep Draft',c:'var(--ocean)',pitch:'Run a shipping line from one home port with container ships and bulk carriers.',twist:'Fleet speed: slow down to save fuel or run fast to win cargo, across 13 trade lanes.',status:'Playable prototype',href:'shipping-tycoon/',alts:[{label:'Web version',href:'https://tenstp10-maker.github.io/blue-ocean-/'}]}
 ];
 const unlocked=!!(window.FWAccess&&FWAccess.licensed());
-if(unlocked){const L=FWAccess.license();document.querySelector('#strip span').innerHTML=`<b>${FWAccess.PLANS[L.plan].name} plan active.</b> Full seasons are unlocked in every game.`}
+if(unlocked){const L=FWAccess.license();document.querySelector('#strip span').innerHTML=`<b>${FWAccess.planLabel(L.plan)} active.</b> Full seasons are unlocked in every game.`}
 const dash={air:'2 8',truck:'',rail:'14 7',ocean:'1 8'};
 const line=(k,w)=>`<svg width="${w}" height="10" aria-hidden="true"><path d="M3 5 H${w-3}" stroke="var(--${k})" stroke-width="4" stroke-linecap="round" stroke-dasharray="${dash[k]}"/></svg>`;
 const art={

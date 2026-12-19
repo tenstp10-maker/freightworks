@@ -6,7 +6,7 @@
 <title>Enter a code · Freightworks</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;800&family=Barlow:wght@400;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="../access/site.css">
 <script src="../access/fw-access.js"></script>
 </head>
@@ -36,8 +36,8 @@ const A=window.FWAccess,$=s=>document.querySelector(s),q=new URLSearchParams(loc
 const safeFrom=(()=>{const f=q.get('from')||'';return /^\/(?!\/)[^\s\\]*$/.test(f)?f:''})();
 const fmt=t=>new Date(t).toLocaleDateString('en-US',{month:'long',day:'numeric',year:'numeric'});
 function cur(){const L=A.license();if(!L){$('#cur').innerHTML='';return}
- $('#cur').innerHTML=`<div class="card"><b class="${L.expired?'err':'ok'}">${L.expired?'Expired':'Unlocked'}: ${A.PLANS[L.plan].name} plan</b>
-  <div class="hint">Code ${L.code}${L.expires?' · '+(L.expired?'ended ':'valid until ')+fmt(L.expires):''}</div>
+ $('#cur').innerHTML=`<div class="card"><b class="${L.expired?'err':'ok'}">${L.expired?'Expired':'Unlocked'}: ${A.planLabel(L.plan)}</b>
+  <div class="hint">Code ${L.code}${!L.expires?' · unlocked for good':''}${L.expires?' · '+(L.expired?'ended ':'valid until ')+fmt(L.expires):''}</div>
   <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:14px"><a class="btn y" href="${safeFrom||'../#games'}">${safeFrom?'Back to my game':'Play the games'}</a><button class="btn" type="button" id="rm">Remove from this browser</button></div></div>`;
  $('#rm').onclick=()=>{A.clear();cur()}}
 $('#f').addEventListener('submit',e=>{e.preventDefault();const r=A.redeem($('#cd').value,{name:$('#nm').value.trim()});

@@ -302,6 +302,7 @@ table.pl tr.tot td{font-weight:700}
 .specs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin:8px 0;font-size:12.5px;color:var(--dim)}
 .specs b{display:block;font:700 17px var(--fc);color:var(--ink)}
 .lbl{font:600 13px var(--f);color:var(--dim);margin:12px 0 4px;display:block}
+.lbl[hidden],.seg[hidden],.hint[hidden]{display:none}
 .slots{display:grid;gap:8px}
 .slot{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:6px 8px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 12px}
 .slot b{font:700 17px var(--f);display:block}.slot span{font:500 13.5px var(--fc);color:var(--dim)}
@@ -2290,7 +2291,7 @@ function drawMap() {
     const a = A[c], [x, y] = P(a.lat, wrapLon(a.lon)); const base = c === G.base;
     ctx.fillStyle = base ? red : ink; ctx.beginPath(); ctx.arc(x, y, base ? 5 : 3.5, 0, Math.PI * 2); ctx.fill();
     ctx.fillStyle = ink; ctx.fillText(c, x + 6, y - 5);
-    if (base) { const nm = a.name; ctx.font = '600 12px "Barlow Semi Condensed", sans-serif'; ctx.fillText(nm, x - 8 - ctx.measureText(nm).width, y - 5); ctx.font = '600 12px "Barlow Condensed", sans-serif'; }
+    if (base) { const nm = a.name, cw = ctx.measureText(c).width; ctx.font = '600 12px "Barlow Semi Condensed", sans-serif'; const nw = ctx.measureText(nm).width; ctx.fillText(nm, x - 8 - nw < 4 ? x + 12 + cw : x - 8 - nw, y - 5); ctx.font = '600 12px "Barlow Condensed", sans-serif'; }
   }
   // aircraft
   for (const p of G.fleet) {
