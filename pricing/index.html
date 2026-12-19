@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Plans and pricing · Freightworks</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;800&family=Barlow:wght@400;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../access/site.css">
+<script src="../access/fw-access.js"></script>
+<style>
+.plans{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px;margin-top:30px;align-items:stretch}
+@media(max-width:1100px){.plans{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:620px){.plans{grid-template-columns:minmax(0,1fr)}}
+.plan{background:var(--card);border-radius:14px;padding:22px 20px;display:flex;flex-direction:column;gap:10px;border:2px solid transparent;position:relative}
+.plan.best{border-color:var(--yel)}
+.flag{position:absolute;top:-13px;left:18px;background:var(--yel);color:#14181e;font-weight:700;font-size:13px;padding:3px 10px;border-radius:999px}
+.who{font-weight:700;font-size:14px;color:var(--c,var(--mute));text-transform:uppercase;letter-spacing:.8px}
+.plan h3{font-size:32px;font-weight:800}
+.price{font:800 44px/1 "Barlow Condensed",sans-serif}
+.price small{font:600 16px/1.2 Barlow,sans-serif;color:var(--mute)}
+.per{color:var(--mute);font-size:15px;min-height:2.6em;margin:0}
+.plan ul{list-style:none;margin:4px 0 8px;padding:0;display:grid;gap:7px;font-size:15px;color:#d5dbe2}
+.plan li{padding-left:24px;position:relative}
+.plan li::before{content:"";position:absolute;left:2px;top:.45em;width:12px;height:7px;border-left:3px solid var(--grn);border-bottom:3px solid var(--grn);transform:rotate(-45deg)}
+.plan li.soon{color:var(--mute)}.plan li.soon::before{border-color:var(--line)}
+.plan .btn{margin-top:auto}
+.toggle{display:inline-flex;background:#14181e;border:1px solid var(--line);border-radius:999px;padding:4px;gap:4px}
+.toggle button{border:0;background:none;color:var(--mute);font:600 15px Barlow,sans-serif;padding:0 14px;min-height:36px;border-radius:999px;cursor:pointer}
+.toggle button[aria-checked=true]{background:var(--yel);color:#14181e}
+.state{margin-top:22px}
+.state .card{display:flex;gap:14px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+table{width:100%;border-collapse:collapse;margin-top:18px;font-size:15px}
+th,td{text-align:left;padding:11px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+th{color:var(--mute);font-weight:600}
+td:not(:first-child),th:not(:first-child){text-align:center}
+.tbl{overflow-x:auto}
+.faq{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:16px;margin-top:18px}
+.faq h3{font-size:22px;margin-bottom:6px}
+.faq p{margin:0;color:#d5dbe2}
+.alt{background:var(--bg2)}
+</style>
+</head>
+<body>
+<div class="test" id="testbar" hidden>Test mode: checkout is a mock and no money changes hands.</div>
+<header class="top">
+  <a class="logo" href="../"><svg width="30" height="30" viewBox="0 0 34 34" aria-hidden="true"><rect width="34" height="34" rx="8" fill="#ffd23f"/><path d="M7 24 C12 16 18 20 27 10" stroke="#1b2027" stroke-width="3.5" fill="none" stroke-linecap="round"/><circle cx="7" cy="24" r="3.2" fill="#1b2027"/><circle cx="27" cy="10" r="3.2" fill="#1b2027"/></svg>FREIGHTWORKS</a>
+  <nav aria-label="Main"><a href="../#games">Games</a><a href="../#colleges">For colleges</a><a href="./" aria-current="page">Pricing</a><a href="../activate/">Enter a code</a></nav>
+</header>
+
+<main>
+<section class="band">
+  <div class="wrap">
+    <h1>Learn logistics by running it</h1>
+    <p class="lede">Every Freightworks game is free to try for its first 8 weeks. Students can unlock full seasons on their own, and colleges can license a class or a whole campus.</p>
+    <div class="state" id="state"></div>
+    <div style="margin-top:26px;display:flex;align-items:center;gap:12px;flex-wrap:wrap">
+      <span style="color:var(--mute);font-weight:600">Student billing</span>
+      <div class="toggle" role="radiogroup" aria-label="Student billing period">
+        <button type="button" role="radio" data-bill="annual" aria-checked="true">Yearly, save 46%</button>
+        <button type="button" role="radio" data-bill="monthly" aria-checked="false">Monthly</button>
+      </div>
+    </div>
+    <div class="plans" id="plans"></div>
+  </div>
+</section>
+
+<section class="band alt">
+  <div class="wrap">
+    <h2>Compare plans</h2>
+    <div class="tbl"><table id="compare"></table></div>
+  </div>
+</section>
+
+<section class="band">
+  <div class="wrap">
+    <h2>Questions</h2>
+    <div class="faq">
+      <div><h3>What does the free sample include?</h3><p>All six games, from day one to the end of week 8. You can start a new company as often as you like. When week 8 ends, your company is kept, so you can carry on the moment you unlock.</p></div>
+      <div><h3>How do students get access through a class?</h3><p>The instructor buys a Classroom licence and gets a class code. Students open Enter a code, type it in, and every game unlocks for the rest of the year.</p></div>
+      <div><h3>Can a college pay by invoice or purchase order?</h3><p>Yes. Classroom and Campus licences can be paid by card or invoice, with net-30 terms for accredited institutions.</p></div>
+      <div><h3>Where is my progress saved?</h3><p>In the browser you play in. Cloud saves that follow a student between computers are on the roadmap for paid plans.</p></div>
+    </div>
+  </div>
+</section>
+</main>
+
+<footer class="band"><div class="wrap"><p><b style="color:var(--ink)">Freightworks</b> · Prices in US dollars. Taxes may apply.</p><p id="foot"></p></div></footer>
+
+<script>
+{
+const A=window.FWAccess,$=s=>document.querySelector(s);
+let bill='annual';
+const P={
+ free:{who:'Anyone',c:'var(--mute)',name:'Free sample',price:()=>'$0',per:()=>'Forever. No account needed.',cta:'Play free',href:'../#games',
+   feats:['All 6 games','First 8 weeks of every game','Weekly turns and live clock','Unlimited restarts']},
+ student:{who:'Students',c:'var(--ocean)',name:'Student',best:true,price:()=>bill==='annual'?'$39<small> / year</small>':'$6<small> / month</small>',
+   per:()=>bill==='annual'?'About $3.25 a month, billed yearly.':'Billed monthly. Cancel any time.',cta:'Get Student',plan:'student',
+   feats:['Everything in Free','Full seasons in every game','Season extensions and replays','New games as they launch']},
+ classroom:{who:'Instructors',c:'var(--grn)',name:'Classroom',price:()=>'$12<small> / seat / year</small>',per:()=>'20-seat minimum, so from $240 a year per course.',cta:'Buy for a class',plan:'classroom',
+   feats:['Everything in Student, for each seat','One class code for all students','Instructor teaching guide','Pay by card or invoice',{t:'Instructor dashboard (coming soon)',soon:1}]},
+ campus:{who:'Colleges',c:'var(--truck)',name:'Campus',price:()=>'From $2,400<small> / year</small>',per:()=>'Unlimited seats across departments.',cta:'Request a quote',plan:'campus',
+   feats:['Everything in Classroom','Unlimited students and instructors','Purchase order and invoicing','Accessibility documentation (VPAT)',{t:'Single sign-on and LMS (coming soon)',soon:1}]}
+};
+function render(){
+ $('#plans').innerHTML=Object.entries(P).map(([k,p])=>`<article class="plan${p.best?' best':''}" style="--c:${p.c}">
+  ${p.best?'<span class="flag">Most popular</span>':''}
+  <div class="who">${p.who}</div><h3>${p.name}</h3>
+  <div class="price">${p.price()}</div><p class="per">${p.per()}</p>
+  <ul>${p.feats.map(f=>typeof f==='string'?`<li>${f}</li>`:`<li class="soon">${f.t}</li>`).join('')}</ul>
+  <a class="btn${p.best?' y':''}" href="${p.plan?`../checkout/?plan=${p.plan}${p.plan==='student'?'&billing='+bill:''}${from()}`:p.href}">${p.cta}</a></article>`).join('');
+ document.querySelectorAll('[data-bill]').forEach(b=>b.setAttribute('aria-checked',b.dataset.bill===bill));
+}
+function from(){const f=new URLSearchParams(location.search).get('from');return f?'&from='+encodeURIComponent(f):''}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-bill]');if(b){bill=b.dataset.bill;render()}});
+const rows=[['Games',['All 6','All 6','All 6','All 6']],['Weeks per game',['First 8','Full season','Full season','Full season']],['Seats',['1','1','20 or more','Unlimited']],
+ ['Class code for students',['','','Yes','Yes']],['Teaching guide',['','','Yes','Yes']],['Invoice or purchase order',['','','Yes','Yes']],['Instructor dashboard',['','','Coming soon','Coming soon']],['Single sign-on and LMS',['','','','Coming soon']]];
+$('#compare').innerHTML='<thead><tr><th scope="col"><span class="sr" style="position:absolute;left:-9999px">Feature</span></th><th scope="col">Free</th><th scope="col">Student</th><th scope="col">Classroom</th><th scope="col">Campus</th></tr></thead><tbody>'+
+ rows.map(r=>`<tr><th scope="row">${r[0]}</th>${r[1].map(v=>`<td>${v||'<span aria-label="Not included" style="color:var(--line)">—</span>'}</td>`).join('')}</tr>`).join('')+'</tbody>';
+const L=A.license();
+if(L){const plan=A.PLANS[L.plan].name;$('#state').innerHTML=`<div class="card"><div><b>${L.expired?'Your '+plan+' plan has expired.':'You have the '+plan+' plan on this browser.'}</b><div class="hint">Code ${L.code}${L.expires?' · '+(L.expired?'ended ':'renews ')+new Date(L.expires).toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'}):''}</div></div><a class="btn${L.expired?' y':''}" href="${L.expired?'../checkout/?plan='+L.plan:'../#games'}">${L.expired?'Renew':'Play the games'}</a></div>`}
+if(A.TEST_MODE)$('#testbar').hidden=false;
+render();
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Enter a code · Freightworks</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;800&family=Barlow:wght@400;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../access/site.css">
+<script src="../access/fw-access.js"></script>
+</head>
+<body>
+<div class="test" id="testbar" hidden>Test mode: codes are checked in this browser only.</div>
+<header class="top">
+  <a class="logo" href="../"><svg width="30" height="30" viewBox="0 0 34 34" aria-hidden="true"><rect width="34" height="34" rx="8" fill="#ffd23f"/><path d="M7 24 C12 16 18 20 27 10" stroke="#1b2027" stroke-width="3.5" fill="none" stroke-linecap="round"/><circle cx="7" cy="24" r="3.2" fill="#1b2027"/><circle cx="27" cy="10" r="3.2" fill="#1b2027"/></svg>FREIGHTWORKS</a>
+  <nav aria-label="Main"><a href="../#games">Games</a><a href="../#colleges">For colleges</a><a href="../pricing/">Pricing</a><a href="./" aria-current="page">Enter a code</a></nav>
+</header>
+<main class="band"><div class="narrow">
+  <h1>Enter a code</h1>
+  <p class="lede">Got a class code from your instructor, or a licence code from your purchase? Enter it to unlock every game in this browser.</p>
+  <div id="cur" style="margin-top:22px"></div>
+  <form class="card" id="f" style="margin-top:22px" novalidate>
+    <label for="cd" style="margin-top:0">Code</label>
+    <input id="cd" placeholder="FW-CLS-XXXX-XXXX-X" autocomplete="off" autocapitalize="characters" spellcheck="false" style="font-family:ui-monospace,Menlo,Consolas,monospace;letter-spacing:1px" aria-describedby="er">
+    <label for="nm">Your name (optional)</label><input id="nm" autocomplete="name">
+    <div class="hint">Your instructor sees this name once the instructor dashboard launches.</div>
+    <div class="err" id="er" role="alert"></div>
+    <button class="btn y" type="submit" style="margin-top:16px;width:100%">Unlock</button>
+  </form>
+  <p class="hint" style="margin-top:18px">No code? <a href="../pricing/">See plans</a>, or keep playing the free sample.</p>
+</div></main>
+<script>
+{
+const A=window.FWAccess,$=s=>document.querySelector(s),q=new URLSearchParams(location.search);
+const safeFrom=(()=>{const f=q.get('from')||'';return /^\/(?!\/)[^\s\\]*$/.test(f)?f:''})();
+const fmt=t=>new Date(t).toLocaleDateString('en-US',{month:'long',day:'numeric',year:'numeric'});
+function cur(){const L=A.license();if(!L){$('#cur').innerHTML='';return}
+ $('#cur').innerHTML=`<div class="card"><b class="${L.expired?'err':'ok'}">${L.expired?'Expired':'Unlocked'}: ${A.PLANS[L.plan].name} plan</b>
+  <div class="hint">Code ${L.code}${L.expires?' · '+(L.expired?'ended ':'valid until ')+fmt(L.expires):''}</div>
+  <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:14px"><a class="btn y" href="${safeFrom||'../#games'}">${safeFrom?'Back to my game':'Play the games'}</a><button class="btn" type="button" id="rm">Remove from this browser</button></div></div>`;
+ $('#rm').onclick=()=>{A.clear();cur()}}
+$('#f').addEventListener('submit',e=>{e.preventDefault();const r=A.redeem($('#cd').value,{name:$('#nm').value.trim()});
+ if(!r.ok){$('#er').textContent=r.why;$('#cd').setAttribute('aria-invalid','true');return}
+ $('#er').textContent='';$('#cd').removeAttribute('aria-invalid');$('#f').reset();cur();$('#cur .btn').focus()});
+const pre=q.get('code');if(pre)$('#cd').value=pre;
+if(A.TEST_MODE)$('#testbar').hidden=false;
+cur();
+}
+</script>
+</body>
+</html>

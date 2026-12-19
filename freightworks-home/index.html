@@ -82,9 +82,33 @@ footer{color:var(--mute);font-size:14px;border-top:1px solid var(--line)}
 footer p{margin:0 0 6px}
 @media(max-width:640px){.g .art{height:120px}}
 @media(prefers-reduced-motion:no-preference){.plane{animation:fly 14s linear infinite}@keyframes fly{from{transform:translateX(-160px)}to{transform:translateX(160px)}}}
+.strip{background:#14181e;border-bottom:1px solid var(--line);padding:8px max(5vw,16px);display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;font-size:15px}
+.strip span{color:var(--mute)}.strip b{color:var(--ink)}
+.strip nav{display:flex;gap:4px;flex-wrap:wrap}
+.strip a{text-decoration:none;font-weight:700;min-height:40px;display:inline-flex;align-items:center;padding:0 12px;border-radius:8px;color:var(--ink)}
+.strip a.y{background:var(--yel);color:#14181e}
+.strip a:focus-visible{outline:3px solid var(--yel);outline-offset:2px}
+.free{display:inline-block;font-size:13px;font-weight:700;color:#14181e;background:var(--yel);border-radius:999px;padding:2px 9px;margin-right:6px}
+.edu{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:28px;align-items:start}@media(max-width:860px){.edu{grid-template-columns:minmax(0,1fr)}}
+.outs{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));gap:14px;margin-top:6px}
+.out{background:var(--card);border-radius:12px;padding:16px}
+.out b{display:block;font:800 22px/1.1 "Barlow Condensed",sans-serif;margin-bottom:4px}
+.out span{color:#d5dbe2;font-size:15px}
+.tiers{background:var(--card);border-radius:14px;padding:22px;display:grid;gap:14px}
+.tier{display:flex;justify-content:space-between;gap:12px;align-items:baseline;border-bottom:1px solid var(--line);padding-bottom:12px}
+.tier:last-of-type{border-bottom:0}
+.tier b{font:800 24px/1 "Barlow Condensed",sans-serif}.tier span{color:var(--mute);font-size:14px;display:block;margin-top:4px}
+.tier em{font-style:normal;font:800 24px/1 "Barlow Condensed",sans-serif;color:var(--yel);white-space:nowrap}
+.cta{display:flex;gap:10px;flex-wrap:wrap;margin-top:6px}
+.cta a{display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:0 20px;border-radius:10px;font-weight:700;text-decoration:none;border:2px solid var(--yel);color:var(--yel)}
+.cta a.y{background:var(--yel);color:#14181e}
+.cta a:focus-visible{outline:3px solid #fff;outline-offset:2px}
 </style>
+<script src="access/fw-access.js"></script>
 </head>
 <body>
+
+<div class="strip" id="strip"><span><b>Free to try.</b> Every game's first 8 weeks are free. Student and college plans unlock full seasons.</span><nav aria-label="Plans"><a href="#colleges">For colleges</a><a href="activate/">Enter a code</a><a class="y" href="pricing/">Pricing</a></nav></div>
 
 <header class="hero">
   <div class="hero-frame">
@@ -121,10 +145,32 @@ footer p{margin:0 0 6px}
   </div>
 </section>
 
+<section class="band" id="colleges">
+  <div class="wrap edu">
+    <div>
+      <h2>Built for logistics and supply chain classes</h2>
+      <p class="lede">Students learn by running a carrier: pricing freight, matching capacity to demand, and reading the cash line every week. Assign a game as a lab, a semester project or a competition between teams.</p>
+      <div class="outs">
+        <div class="out"><b>Modes compared</b><span>Air, truck, rail and ocean side by side, with the same controls in each.</span></div>
+        <div class="out"><b>Cost and margin</b><span>Fuel, labour, leases and maintenance roll up into route margins students can explain.</span></div>
+        <div class="out"><b>Capacity planning</b><span>Too few vehicles and contracts cancel; too many and the lease bill sinks you.</span></div>
+        <div class="out"><b>Risk and service</b><span>Weather, breakdowns and rivals land on the wire and test every plan.</span></div>
+      </div>
+    </div>
+    <div class="tiers">
+      <div class="tier"><div><b>Free sample</b><span>First 8 weeks of every game</span></div><em>$0</em></div>
+      <div class="tier"><div><b>Student</b><span>Full seasons, all games</span></div><em>$39/yr</em></div>
+      <div class="tier"><div><b>Classroom</b><span>One class code, 20-seat minimum</span></div><em>$12/seat</em></div>
+      <div class="tier"><div><b>Campus</b><span>Unlimited seats, invoicing</span></div><em>Quote</em></div>
+      <div class="cta"><a class="y" href="pricing/">See all plans</a><a href="checkout/?plan=classroom">Buy for a class</a></div>
+    </div>
+  </div>
+</section>
+
 <footer class="band">
   <div class="wrap">
     <p><b style="color:var(--ink)">Freightworks</b> is a working name for the family.</p>
-    <p>Every game runs in your browser; nothing to install or sign in to.</p>
+    <p>Every game runs in your browser; nothing to install. <a href="pricing/">Plans and pricing</a> · <a href="activate/">Enter a code</a></p>
   </div>
 </footer>
 
@@ -136,6 +182,8 @@ const games=[
  {key:'rail',mode:'Rail',name:'Railhead Freight',short:'Railhead',c:'var(--rail)',pitch:'Run a freight railroad from one yard with switchers, road diesels and heavy haulers.',twist:'Track matters: grades limit what a locomotive can pull, and worn track brings slow orders.',status:'Playable prototype',href:'rail-tycoon/'},
  {key:'ocean',mode:'Ocean shipping',name:'Deep Draft Freight',short:'Deep Draft',c:'var(--ocean)',pitch:'Run a shipping line from one home port with container ships and bulk carriers.',twist:'Fleet speed: slow down to save fuel or run fast to win cargo, across 13 trade lanes.',status:'Playable prototype',href:'shipping-tycoon/',alts:[{label:'Web version',href:'https://tenstp10-maker.github.io/blue-ocean-/'}]}
 ];
+const unlocked=!!(window.FWAccess&&FWAccess.licensed());
+if(unlocked){const L=FWAccess.license();document.querySelector('#strip span').innerHTML=`<b>${FWAccess.PLANS[L.plan].name} plan active.</b> Full seasons are unlocked in every game.`}
 const dash={air:'2 8',truck:'',rail:'14 7',ocean:'1 8'};
 const line=(k,w)=>`<svg width="${w}" height="10" aria-hidden="true"><path d="M3 5 H${w-3}" stroke="var(--${k})" stroke-width="4" stroke-linecap="round" stroke-dasharray="${dash[k]}"/></svg>`;
 const art={
@@ -156,7 +204,7 @@ document.getElementById('list').innerHTML=games.map(g=>`
     <a class="play" href="${g.href}" target="_blank" rel="noopener">Play ${g.short}</a>
     ${(g.alts||[]).map(a=>`<a class="alt" href="${a.href}" target="_blank" rel="noopener">${a.label}</a>`).join('')}
    </div>
-   <div class="status">${g.status}</div>
+   <div class="status"><span class="free">${unlocked?'Unlocked':'Free: 8 weeks'}</span>${g.status}</div>
   </div>
  </article>`).join('');
 const steps=[['Open','Open a route, or take a contract and spot freight on the map.'],['Assign','Put vehicles on routes. Lane colour shows covered, short or empty.'],['Grow','Lease or buy vehicles, hire crews, open a new base.'],['Run','Press Next week or let the clock run. Events land on the wire.'],['Read','Route margins and the cash line tell you what worked.']];
