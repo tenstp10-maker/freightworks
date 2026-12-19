@@ -43,4 +43,4 @@ Games save progress in the browser's local storage.
 
 ## Free sample and paid plans
 
-Every game is free to the end of week 8. One payment unlocks full seasons in all of them: $12, or $6 with a student email. Instructors can buy a Classroom licence at $6 a student and share one class code. The paywall is in [`access/`](access/) and currently runs in **test mode** (mock checkout, licences checked in the browser). See [`access/README.md`](access/README.md) for how it works and what is needed to take real payments.
+Every game is free to the end of week 8. One payment unlocks full seasons in all of them: $12, or $6 with a student email, and free for UConn students and alumni (@uconn.edu). Instructors can buy a Classroom licence at $6 a student and share one class code. The paywall is in [`access/`](access/) and currently runs in **test mode** (mock checkout, licences checked in the browser). See [`access/README.md`](access/README.md) for how it works and what is needed to take real payments.

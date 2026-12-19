@@ -36,13 +36,15 @@ function yearFromNow(){return Date.now()+365*864e5}
 function expiry(plan){return plan==='campus'?yearFromNow():null}
 // Student email: .edu, or a college domain abroad such as .ac.uk or .edu.au
 function isStudentEmail(e){return /@([a-z0-9-]+\.)*([a-z0-9-]+\.(edu|ac\.[a-z]{2}|edu\.[a-z]{2}))$/i.test(String(e||'').trim())}
-function priceFor(plan,info){info=info||{};var p=PLANS[plan];if(plan==='student')return isStudentEmail(info.email)?p.studentPrice:p.price;
+// UConn offer (marketing and testing): any @uconn.edu address, including subdomains such as alumni or students, unlocks free
+function isUconnEmail(e){return /@([a-z0-9-]+\.)*uconn\.edu$/i.test(String(e||'').trim())}
+function priceFor(plan,info){info=info||{};var p=PLANS[plan];if(plan==='student')return isUconnEmail(info.email)?0:isStudentEmail(info.email)?p.studentPrice:p.price;
   if(plan==='classroom')return p.seatPrice*Math.max(p.minSeats,+info.seats||0);return null}
 
 // Buying: in test mode this only records the purchase in this browser
 function purchase(plan,info){var p=PLANS[plan];if(!p)throw new Error('Unknown plan');
   var code=makeCode(plan),l={code:code,plan:plan,role:plan==='student'?'student':'admin',name:info.name||'',email:info.email||'',
-    school:info.school||'',seats:plan==='classroom'?(+info.seats||p.seats):p.seats,paid:priceFor(plan,info),studentEmail:isStudentEmail(info.email),
+    school:info.school||'',seats:plan==='classroom'?(+info.seats||p.seats):p.seats,paid:priceFor(plan,info),studentEmail:isStudentEmail(info.email),offer:plan==='student'&&isUconnEmail(info.email)?'uconn':undefined,
     bought:Date.now(),expires:expiry(plan),test:TEST_MODE};
   return write(l)}
 // Redeeming a code: a student code, or a class or campus code from an instructor
@@ -67,7 +69,7 @@ function back(){return encodeURIComponent(location.pathname+location.search)}
 function paywall(){if(ov)return;style();ov=document.createElement('div');ov.className='fwa-ov';ov.setAttribute('role','dialog');ov.setAttribute('aria-modal','true');ov.setAttribute('aria-labelledby','fwa-h');
   ov.innerHTML='<div class="fwa-box"><h2 id="fwa-h">Your free sample is over</h2>'+
    '<p>You have played the first '+FREE_WEEKS+' weeks of '+(game||'this game')+'. Your company is saved, so you can pick up right here.</p>'+
-   '<ul><li>One payment unlocks full seasons in every game, for good</li><li>$12, or $6 with a student email</li><li>Or enter a class code from your instructor</li></ul>'+
+   '<ul><li>One payment unlocks full seasons in every game, for good</li><li>$12, or $6 with a student email</li><li>UConn students and alumni: free with your @uconn.edu email</li><li>Or enter a class code from your instructor</li></ul>'+
    '<div class="fwa-row"><a class="fwa-b y" href="'+ROOT+'pricing/?from='+back()+'">Unlock for $12 ($6 students)</a><a class="fwa-b" href="'+ROOT+'activate/?from='+back()+'">I have a code</a></div>'+
    '<p class="fwa-s">Starting a new company is still free, and you can replay the first '+FREE_WEEKS+' weeks as often as you like.</p>'+
    '<div class="fwa-row" style="margin-top:6px"><button class="fwa-b" type="button" data-fwa="close">Back to my company</button></div></div>';
@@ -83,7 +85,7 @@ function ok(week){if(licensed())return true;showPill(week);if(!week||week<=FREE_
   if(!shown||!ov){shown=true;paywall()}return false}
 
 window.FWAccess={FREE_WEEKS:FREE_WEEKS,TEST_MODE:TEST_MODE,PLANS:PLANS,ROOT:ROOT,ok:ok,licensed:licensed,license:read,
-  purchase:purchase,redeem:redeem,priceFor:priceFor,isStudentEmail:isStudentEmail,clear:clear,parseCode:parseCode,pill:showPill};
+  purchase:purchase,redeem:redeem,priceFor:priceFor,isStudentEmail:isStudentEmail,isUconnEmail:isUconnEmail,clear:clear,parseCode:parseCode,pill:showPill};
 if(document.readyState!=='loading')init();else document.addEventListener('DOMContentLoaded',init);
 function init(){if(IN_GAME)showPill(0)}
 })();
